@@ -228,9 +228,9 @@ const SPEC = {
       else { st.push(s('read_ticket')); st.push(s('prep', { game: 'chop', data: d })); if (d.cook === 'fry') st.push(s('fry', { game: 'fry', data: d })); }
       st.push(s('plate_up', { game: 'plate', data: d, item: 'box' })); return { title: 'Ticket: ' + d.name + (T3 < 2 && d.cook === 'grill' ? ' (Dot grills)' : ''), steps: st }; };
     const prep = { id: 'prep', tier: 2, every: [20, 28], first: 9, max: 1, make: () => ({ title: 'Lorraine: "We are out of onions!"', steps: [s('prep', { game: 'chop', data: { prep: ['onion'] } })] }) };
-    const exped = { id: 'exped', tier: 3, every: [24, 32], first: 6, max: 1, patience: 50, make: () => ({ title: 'Tee has plates up', steps: [s('expedite', { game: 'pass' })] }) };
+    const exped = { id: 'exped', tier: 3, every: [24, 32], first: 6, max: 1, patience: 125, make: () => ({ title: 'Tee has plates up', steps: [s('expedite', { game: 'pass' })] }) };
     const dishes = { id: 'dishes', filler: 1, make: () => ({ title: 'Between tickets', steps: [s('wash_dishes', { game: 'dishes' })] }) };
-    const tk = (a, b) => ({ id: 'ticket', every: [a, b], first: 1, max: T3 >= 2 ? 2 : 1, patience: 55, make: ticket });
+    const tk = (a, b) => ({ id: 'ticket', every: [a, b], first: 1, max: T3 >= 2 ? 2 : 1, patience: 130, make: ticket });
     return [
       { id: 'open', name: 'Mise en place', share: .1, say: 'Dot: "Apron. Hat. Rule one: hot plate, you say hot plate."', must: [
         { id: 'top', tier: 2, make: () => ({ title: 'Season the flat top', steps: [s('scrape_grill', { game: 'dishes', data: { grill: 1 } })] }) },
@@ -238,7 +238,7 @@ const SPEC = {
         { id: 'oil', make: () => ({ title: 'Test the fryer', steps: [s('fry', { name: 'Test Batch', game: 'fry' })] }) }] },
       { id: 'rush', name: 'Lunch rush', share: .28, say: 'Lorraine: "Doors! Burn one, take it through the garden, and pin a rose on it!"', stream: [tk(10, 14), prep, exped] },
       { id: 'lull', name: 'Afternoon lull', share: .2, say: 'Dot: "If you are standing still, wipe something."', stream: [tk(22, 30),
-        { id: 'quill', every: [16, 24], first: 10, limit: 1, patience: 70, make: () => ({ title: 'A traveler in a hat', steps: [s('read_ticket'), s('plate_up', { name: 'Plate the Pie', game: 'plate', data: PIE, item: 'box' })] }) },
+        { id: 'quill', every: [16, 24], first: 10, limit: 1, patience: 145, make: () => ({ title: 'A traveler in a hat', steps: [s('read_ticket'), s('plate_up', { name: 'Plate the Pie', game: 'plate', data: PIE, item: 'box' })] }) },
         { id: 'dinner', every: [26, 34], first: 20, max: 1, make: () => ({ title: 'Prep for dinner', steps: [s('prep', { name: 'Cut for Dinner', game: 'chop' })] }) }, dishes] },
       { id: 'rush2', name: 'Dinner rush', share: .26, say: 'Lorraine: "Yard crew is in. They want everything and they want it together."', stream: [tk(10, 14), exped], must: [
         { id: 'six', tier: 3, make: () => ({ title: 'Yard crew: table of six', steps: [s('fire_table', { as: 'fire', run: async ctx => { const a = await ctx.play('fire'); if (a === null) return null; const b = await ctx.play('pass'); return b === null ? null : (a + b) / 2; } })] }) }] },

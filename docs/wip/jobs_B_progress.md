@@ -67,3 +67,35 @@ that chain several games at the real stations of the existing rooms (the player 
 - Games (`--noshift`): gate_agent 7, dock_worker 7, firefighter 8: ALL PASS (bot 1.00; idle <= .17; auto .60).
 - Shifts, one level at a time, L1-4 each: ALL PASS, 5 phases, every must ticket. Steps / real seconds: gate 46-49 / 130-205 s, dock 45-48 / 118-158 s, firefighter 32-34 / 80-134 s.
 - Not done: no human-played shift; the `hint` step option is not used; round 1 baggage_handler cadence (68 steps) was not retuned.
+
+# ROUND 3 (fitness_trainer, radio_dj) + re-tune of the six earlier jobs for the new pacing
+Files: `src/sim/jobgames/radio_dj.js`, `fitness_trainer.js`; kit gained `arrow()` (a drawn arrow glyph).
+Testing note: jobs not yet on the lead's READY list only run with `?jobwip=1` in the URL (the check tool sets it; my own shot.mjs evals need it too).
+
+## radio_dj (8 games, ALL PASS)
+- Every game carries the same strip: ON AIR lamp, the studio clock, DEAD AIR so far this show (one total per shift, module state `AIR`).
+- cue T1 (NEXT UP sleeve, track, START on the run-out; late = dead air, 4 s = Hattie starts it), post T1 (one tap starts your line: it must end at the VOCAL; tier 2 adds a horn stab and a
+  short / long line), pull T1 (fill the hour card: energy dots, no artist twice, undo), weather T1 (finish each line from Silas's card: the real G.weather sky and temperature),
+  fader T2 (tap the notch that keeps the needle in the green as the song changes; the strip shows what is coming), caller T2 (tempo + mood from what they say; line three = say nothing),
+  save T3 (the right recovery in about 4 seconds), wheel T3 (paint the clock wheel from Hattie's memo, lock it).
+- Set piece `onAir` ('show'): a set = cue -> post -> fader (T2+); the request hour (T2+) = caller at the phone -> cue -> post.
+- Phases: Handover (must) > The ten o'clock hour > The request hour > After midnight > Sign-off (must). Filler = the show goes on (cue / post alternately, one tea).
+
+## fitness_trainer (7 games, ALL PASS)
+- spot T1 (COUNT at the top of each rep, HELP only when the bar stalls), rerack T1 (dumbbell to the peg with its number), wipe T1 (every sweat patch takes two passes),
+  calls T2 (tap the next move of the routine once per beat; from level 3 the card shows only the pose), form T2 (tap the member whose stick-figure form is off),
+  plan T3 (warm-up + two exercises for the member's goal and knees), coach T3 (the reply that is FOR them).
+- Set piece `leadClass` ('class', on the old lead_class task): walk to the studio -> calls -> form.
+- Phases: Open the floor (must) > Morning regulars > The noon class > After the class > Close the floor (must).
+
+## Fillers (all eight jobs touched in round 3)
+With the lead's new pacing (a stream game step costs minutes + 14) the plain filler repeated many times in a row. Fillers now rotate, mostly short station games (they pace themselves):
+station_agent (a departure / a desk question / the stuck ticket), baggage_handler (stragglers on the belt / an unclaimed bag / walk the belt), gate_agent (a lost passenger / pre-check passes /
+the board), dock_worker (square up a pallet / a manifest / read the manifest; now also in Tea break and Last boat out), firefighter (walk the bay: bottles / wash + roll the spare hose; the bunk
+stays the filler of the small hours), radio_dj, fitness_trainer. courier unchanged (a run is always open).
+
+## Round 3 final test state (2026-11-28, after the last edit, new pacing)
+- radio_dj: 8 games ALL PASS; shifts L1-4 ALL PASS (14 steps, about 245-250 s, must 5/5). fitness_trainer: 7 games ALL PASS; shifts L1-4 ALL PASS (18-22 steps, 111-145 s, must 4/4).
+- L3 shift re-runs of the earlier six, all PASS, every must ticket: station_agent 22 steps / 172 s (5/5), courier 19 / 79 s (3/3), baggage_handler 23 / 244 s (4/4),
+  gate_agent 20 / 203 s (3/3), dock_worker 24 / 183 s (3/3), firefighter 23 / 143 s (4/4).
+- Not re-run after the filler edits: the game-level checks and L1 / L2 / L4 shifts of the six earlier jobs (only their shift tables changed).

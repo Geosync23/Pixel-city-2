@@ -202,7 +202,7 @@ const SPEC = {
     const table = gold => () => { const nm = h.pick(TABLES), dish = h.pick(DISHES), st = []; if (T3 >= 2) st.push(s('fire_table', { game: 'fire', data: { table: nm } })); else if (Math.random() < .4) st.push(s('walk_in', { game: 'walkin' }));
       st.push(s('plate', { game: 'plate', data: { dish, gold }, item: 'box' })); return { title: nm + (gold ? ' (the gold gull)' : ': ' + dish[0].toLowerCase()), steps: st }; };
     const tk = (a, b, max) => ({ id: 'table', every: [a, b], first: 2, max, patience: 110, make: table(false) });
-    const sauce = { id: 'sauce', tier: 2, every: [34, 46], first: 12, max: 1, make: () => ({ title: 'Mo has a spoon for you', steps: [s('season', { game: 'season' })] }) };
+    const sauce = { id: 'sauce', tier: 2, every: [70, 90], first: 30, max: 1, make: () => ({ title: 'Mo has a spoon for you', steps: [s('season', { game: 'season' })] }) };
     const chk = { id: 'chk', tier: 3, every: [26, 34], first: 8, max: 1, patience: 80, make: () => ({ title: 'The commis has a plate up', steps: [s('check_plate', { game: 'check' })] }) };
     const again = { id: 'again', filler: 1, make: () => ({ title: 'Shallots. Again.', steps: [s('mise', { name: 'Dice It Twice', game: 'brunoise' })] }) };
     return [
@@ -214,7 +214,7 @@ const SPEC = {
       { id: 'build', name: 'First tables', share: .2, say: 'Celeste: "Doors. Table two are celebrating. Cook accordingly."', stream: [tk(18, 24, 1), sauce, again] },
       { id: 'rush', name: 'A full book', share: .28, say: 'Chef whispers: "Full book. Nobody runs. Nobody is sorry."', must: [
         { id: 'board', tier: 3, par: true, make: () => ({ title: 'Five tickets at once', steps: [s('call_board', { game: 'board' })] }) },
-        { id: 'gold', par: true, make: () => { const t = table(true)(); return t; } }], stream: [tk(10, 14, 2), chk, sauce] },
+        { id: 'gold', par: true, make: () => { const t = table(true)(); return t; } }], stream: [tk(10, 14, 2), chk] },
       { id: 'lull', name: 'Last tables', share: .16, say: 'Sol: "It is Tuesday somewhere. There is tart. Chef has had two slices."', stream: [tk(20, 28, 1), chk, again] },
       { id: 'close', name: 'Close down', share: .16, say: 'Mo: "A clean plate coming back is the only review that I read."', must: [
         { id: 'away', make: () => ({ title: 'Label, date, put away', steps: [s('walk_in', { name: 'Pull for Tomorrow', game: 'walkin' })] }) },
