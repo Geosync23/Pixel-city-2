@@ -78,7 +78,7 @@ function gRepot(E) {
   g.draw = c => { R(c, 0, 0, E.W, E.H, '#e8dcc0'); R(c, 0, 58, E.W, 3, '#8a5a2b'); for (let x = 2; x < 178; x += 4) R(c, x, 56, 1, x % 20 === 2 ? 3 : 1, DIM);
     pl.forEach((p, i) => { if (p.at >= 0 || (drag && drag.i === i)) return; plant(c, p, px(i), 40); T(c, p.nm, px(i), 4, INK, { align: 'c' }); if (nums) T(c, 'ROOT ' + p.r, px(i), 48, DIM, { align: 'c' }); });
     pots.forEach((q, j) => { const x = qx(j), w = rw(q.sz); R(c, x - w / 2 - 3, 70, w + 6, 3, INK); R(c, x - w / 2 - 2, 71, w + 4, 2, '#d98a4a'); R(c, x - w / 2 - 1, 73, w + 2, 18, INK); R(c, x - w / 2, 73, w, 17, POT); R(c, x - w / 2, 73, w, 3, SOIL); if (nums) T(c, 'POT ' + q.sz, x, 95, DIM, { align: 'c' }); const p = pl.find(o => o.at === j); if (p) plant(c, p, x, 74); });
-    T(c, 'ONE SIZE UP', 176, 62, BAD, { align: 'r' }); if (drag) plant(c, pl[drag.i], drag.x, drag.y); g.fx(c); };
+    T(c, 'POT = ROOT + 1', 4, 12, BAD); if (drag) plant(c, pl[drag.i], drag.x, drag.y); g.fx(c); };
   g.want = () => { if (g.busy()) return NO; const i = pl.findIndex(p => p.at < 0); if (i < 0) return NO; const j = pots.findIndex(q => !q.full && q.sz === pl[i].r + 1); return { type: 'drag', x: px(i), y: 38, tx: qx(j), ty: 80, ready: true }; };
   return g;
 }

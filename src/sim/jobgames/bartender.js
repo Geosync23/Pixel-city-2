@@ -175,7 +175,7 @@ function gSpecial(E) {
       else { mood = -1; g.bad(90, 60); said = 'HM. ' + fb.join('. ') + '.'; if (sips >= 4) { E.cap('Kit: "I will take it from here. It was teal-adjacent."'); g.finish(.3, 1.1); } } } } };
   g.down = (x, y) => { if (g.busy() || sip > 0) return; for (let i = 0; i < 3; i++) { if (K.hit(minus(i), x, y, 1)) { v[i] = Math.max(0, v[i] - 1); E.beat(.5); return; } if (K.hit(plus(i), x, y, 1)) { v[i] = Math.min(4, v[i] + 1); E.beat(.5); return; } } if (K.hit(TASTE, x, y, 2)) { sips++; sip = 1; said = '...'; mood = 0; } };
   g.draw = c => { bigFace(c, 5, 5, who, mood, 2); K.bubble(c, 34, 4, 142, K.wrap(said, 34), { tail: false });
-    AX.forEach((a, i) => { const y = 58 + i * 24; T(c, a, 4, y + 6, INK); K.btn(c, minus(i), '-', { dim: sip > 0 }); K.btn(c, plus(i), '+', { dim: sip > 0 }); for (let k = 0; k < 5; k++) box(c, 58 + k * 14, y + 3, 12, 12, k <= v[i] ? ['#f3b0a8', '#ffe94a', '#c9762b'][i] : '#ffffff'); T(c, WORDS[i][v[i]], 154, y + 6, DIM); });
+    AX.forEach((a, i) => { const y = 58 + i * 24; T(c, a, 4, y + 6, INK); K.btn(c, minus(i), '-', { dim: sip > 0 }); K.btn(c, plus(i), '+', { dim: sip > 0 }); for (let k = 0; k < 5; k++) box(c, 58 + k * 14, y + 3, 12, 12, k <= v[i] ? ['#f3b0a8', '#ffe94a', '#c9762b'][i] : '#ffffff'); T(c, '= ' + WORDS[i][v[i]], 58, y + 17, DIM); });
     K.btn(c, TASTE, sip > 0 ? 'SIPPING...' : 'LET THEM TASTE', { col: LITE, dim: sip > 0 }); T(c, 'SIPS ' + sips + '/4', 174, 139, DIM, { align: 'r' }); g.fx(c); };
   g.want = () => { if (g.busy() || sip > 0) return NO; const i = v.findIndex((x, k) => x !== tg[k]); return i < 0 ? mid(TASTE) : mid(v[i] < tg[i] ? plus(i) : minus(i)); };
   return g;

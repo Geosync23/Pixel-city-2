@@ -225,14 +225,14 @@ const SPEC = {
     return [
       { id: 'open', name: 'Gloves on', share: .12, say: 'Lena: "Read the tag, not the bag. Wheels down, handles in."', must: [{ id: 'first', make: () => cart('The first cart from the ramp') }] },
       { id: 'build', name: 'Afternoon arrivals', share: .22, say: 'Abdi: "Two more on approach. I can tell them by the sound now."', stream: [
-        { id: 'cart', every: [26, 36], first: 2, make: () => cart(K.pick(['A cart from the ramp', 'The Northgate flight is down', 'Abdi brings a full cart'])) }, { id: 'claim', every: [40, 60], first: 15, patience: 70, make: () => claim('Somebody cannot find their bag') }, odd, walk] },
+        { id: 'cart', every: [26, 36], first: 2, make: () => cart(K.pick(['A cart from the ramp', 'The Northgate flight is down', 'Abdi brings a full cart'])) }, { id: 'claim', every: [40, 60], first: 15, patience: 170, make: () => claim('Somebody cannot find their bag') }, odd, walk] },
       { id: 'rush', name: 'The evening bank', share: .3, say: 'Lena: "Three flights down at once. Eat something now. The belt will not wait."', stream: [
         { id: 'cart', every: [14, 20], first: 0, max: 2, make: () => cart(K.pick(['Carts back to back', 'Two flights on one belt', 'The belt is filling up'])) },
         { id: 'hold', tier: 2, every: [40, 55], first: 10, make: () => ({ title: 'An outbound cart to pack', steps: [s('load_hold', { game: 'stack' })] }) },
         { id: 'ramp', tier: 3, every: [55, 75], first: 22, make: () => ({ title: 'Three carts, one tug', steps: [s('ramp_plan', { game: 'ramp' })] }) }, walk] },
       { id: 'lull', name: 'Crossword time', share: .18, say: 'Lena: "Fourteen across. Goes round and comes back. Eight letters."', stream: [
-        { id: 'claim', every: [18, 28], first: 2, patience: 80, make: () => claim('One bag left going round', 'Take the Last Bag to Mr. Gale') }, Object.assign({}, odd, { every: [35, 50], first: 8 }),
-        { id: 'trace', tier: 3, every: [45, 60], first: 5, patience: 90, make: () => ({ title: 'A bag went to the wrong city', custAt: { tag: 'lost_found' }, steps: [s('trace_bag', { game: 'trace' })] }) },
+        { id: 'claim', every: [18, 28], first: 2, patience: 190, make: () => claim('One bag left going round', 'Take the Last Bag to Mr. Gale') }, Object.assign({}, odd, { every: [35, 50], first: 8 }),
+        { id: 'trace', tier: 3, every: [45, 60], first: 5, patience: 220, make: () => ({ title: 'A bag went to the wrong city', custAt: { tag: 'lost_found' }, steps: [s('trace_bag', { game: 'trace' })] }) },
         { id: 'cart', every: [45, 60], first: 20, make: () => cart('A late cart') }, walk] },
       { id: 'close', name: 'Last bag', share: .18, say: 'Mr. Gale: "Nothing is lost, only early. Bring me whatever is still going round."', must: [
         { id: 'last_cart', make: () => cart('The last cart of the night') },

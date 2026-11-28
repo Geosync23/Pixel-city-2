@@ -149,10 +149,10 @@ function gCheck(E) {
     else if (kind === 'moved') { const a = Math.atan2(-e.y, -e.x) + K.rnd(-.6, .6); e.x += Math.cos(a) * 11; e.y += Math.sin(a) * 11; diffs.push({ x: e.x, y: e.y, why: 'MOVED' }); } else { e.k = e.k === 3 ? 5 : e.k === 5 ? 3 : e.k === 1 ? 2 : e.k === 2 ? 1 : e.k === 0 ? 0 : 3; if (e.k === 0) e.col = '#5a321c'; diffs.push({ x: e.x, y: e.y, why: 'WRONG' }); } }
   g.timeup = () => g.finish(found / nd * .5);
   g.update = dt => { g.tick(dt); };
-  g.down = (x, y) => { if (g.busy() || Math.hypot(x - RX, y - CY) > PR + 6) return; const d = diffs.find(q => !q.hit && Math.hypot(x - RX - q.x, y - CY - q.y) <= 10); if (d) { d.hit = 1; found++; g.good(x, y); E.prog(found, nd); } else { wrong++; g.bad(x, y); }
+  g.down = (x, y) => { if (g.busy() || Math.hypot(x - RX, y - CY) > PR + 6) return; const d = diffs.find(q => !q.hit && Math.hypot(x - RX - q.x, y - CY - q.y) <= 10); if (d) { d.hit = 1; found++; g.good(x, y); E.prog(found, nd); E.cap('Fault ' + found + ' of ' + nd + ': ' + ({ RIM: 'a smudge on the rim', MISSING: 'something is missing', MOVED: 'that has moved', WRONG: 'that is the wrong thing' })[d.why] + '.'); } else { wrong++; g.bad(x, y); }
     if (found >= nd) { E.cap(wrong ? 'Sent back, with one apology you did not owe.' : 'Chef: "You see it now. You cannot stop seeing it. I am sorry."'); g.finish(g.mark(K.clamp(1 - wrong * .15, 0, 1), 12), .9); } };
   g.draw = c => { T(c, 'SKETCH', LX, 6, DIM, { align: 'c' }); T(c, 'TAP ' + nd + ' FAULTS', RX, 6, BAD, { align: 'c' }); plateDisc(c, LX, CY, PR, 1); plateDisc(c, RX, CY, PR); for (const e of els) drawEl(c, e.k, LX + e.x, CY + e.y, e.col); for (const e of mine) if (!e.gone) drawEl(c, e.k, RX + e.x, CY + e.y, e.col);
-    for (const d of diffs) { if (d.smudge && !d.hit) disc(c, RX + d.x, CY + d.y, 2, '#c98f4e'); if (d.hit) { ring(c, RX + d.x, CY + d.y, 8, BAD); T(c, d.why, RX + d.x, CY + d.y + 10, BAD, { align: 'c', bg: '#ffffff' }); } } T(c, dish[0], 90, 94, INK, { align: 'c' }); g.fx(c); };
+    for (const d of diffs) { if (d.smudge && !d.hit) disc(c, RX + d.x, CY + d.y, 2, '#c98f4e'); if (d.hit) { ring(c, RX + d.x, CY + d.y, 8, BAD); ring(c, RX + d.x, CY + d.y, 9, BAD); } } T(c, dish[0], 90, 94, INK, { align: 'c' }); g.fx(c); };
   g.want = () => { if (g.busy()) return NO; const d = diffs.find(q => !q.hit); return d ? tap(RX + d.x, CY + d.y) : NO; };
   E.prog(0, nd); return g;
 }

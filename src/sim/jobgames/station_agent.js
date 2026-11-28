@@ -328,25 +328,25 @@ const SPEC = {
     try { if (G.scene && G.scene.id === 'int:central_station') { toast('Up through the gates: your shift is on Platform 1.', 'info', 4200); G.navGoals.set({ room: 'central_station:platforms', label: 'Up to the platforms: your shift is on Platform 1', short: 'the platforms', name: 'the platforms', done: () => G.scene.id === 'int:central_station:platforms' }); } } catch (e) { /* optional */ }
     const ask = title => ({ title, custAt: { tag: 'station_info' }, steps: [s('which_platform', { game: 'desk' })] });
     const train = (title, runner) => ({ title, steps: [t >= 2 && s('gladys', { game: 'announce' }), s('dispatch', { game: 'dispatch', data: { runner: !!runner, name: title.toUpperCase().slice(0, 30) } })] });
-    const fare = { id: 'fare', tier: 2, every: [26, 38], first: 9, patience: 55, make: () => ({ title: 'No ticket at the gate', custAt: { tag: 'ticket_gate' }, steps: [s('sell_fare', { game: 'window' })] }) };
+    const fare = { id: 'fare', tier: 2, every: [26, 38], first: 9, patience: 130, make: () => ({ title: 'No ticket at the gate', custAt: { tag: 'ticket_gate' }, steps: [s('sell_fare', { game: 'window' })] }) };
     const gate = { id: 'gate', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1); return n % 3 === 0 ? { title: 'A ticket is stuck in the validator', steps: [s('stuck_ticket')] } : n % 3 === 1 ? train(K.pick(['A local is ready on Platform 1', 'The stopping train wants away'])) : ask('Somebody by the board looks lost'); } };
     return [
       { id: 'open', name: 'First light', share: .12, say: 'Ada: "Good morning. You are four minutes early. Naturally."', must: [
         { id: 'first_ask', make: () => ask('The first traveler of the day') },
         { id: 'six42', make: () => train('The 6:42 (Mrs. Santos is running)', true) }] },
       { id: 'build', name: 'Morning build-up', share: .2, say: 'Tick: "The train now approaching... I do the pause for dramatic reasons."', stream: [
-        { id: 'ask', every: [20, 30], first: 2, patience: 45, make: () => ask(K.pick(['Somebody is lost', 'A traveler at the help point', 'A tourist with a paper map'])) },
+        { id: 'ask', every: [20, 30], first: 2, patience: 110, make: () => ask(K.pick(['Somebody is lost', 'A traveler at the help point', 'A tourist with a paper map'])) },
         { id: 'train', every: [18, 26], first: 8, make: () => train(K.pick(['A train is in on Platform 1', 'The stopping train is ready', 'Doors open on Platform 1'])) }, fare, gate] },
       { id: 'rush', name: 'The 8:15', share: .3, say: 'Ada: "The 8:15. Along the train, not at it. Then get on it."', stream: [
         /* the set piece, twice at most: the 8:15 itself, then (late in the rush) the next long train on the board */
         { id: 'board', every: [60, 75], first: 1, limit: 2, make(w) { const tt = timetable(w.sh && w.sh.in ? Math.floor(w.sh.in) : 77), second = (w.n['rush:board'] || 0) >= 1, tr = (second && tt.find(r => r.t > 515 && r.st >= 0 && r.d < 4)) || tt.find(r => r.t === 495) || tt[0], nm = hhmm(tr.t).replace(/^0/, '').replace(':', ':'), to = LINES[tr.d].to;
           return { title: 'The ' + nm + ' to ' + nice(to), steps: [t >= 3 && s('hold_call', { game: 'hold' }), s('board_train', { run: boardTrain, as: 'inspect', data: { train: tr } }), s('dispatch', { game: 'dispatch', name: 'Give the ' + nm + ' the Right-Away', data: { name: 'THE ' + hhmm(tr.t) + ' TO ' + to } })] }; } },
-        { id: 'ask', every: [16, 24], first: 5, patience: 40, make: () => ask(K.pick(['A commuter in a hurry', 'Two questions at once', 'Somebody missed their train'])) },
+        { id: 'ask', every: [16, 24], first: 5, patience: 100, make: () => ask(K.pick(['A commuter in a hurry', 'Two questions at once', 'Somebody missed their train'])) },
         { id: 'train', every: [24, 32], first: 30, make: () => train('A local squeezes in behind it') }, Object.assign({}, fare, { every: [22, 30], first: 14 }), gate] },
       { id: 'lull', name: 'Mid-morning lull', share: .2, say: 'Tick: "Quiet. Gladys and I are in the booth if the board misbehaves."', stream: [
-        { id: 'lost', tier: 2, every: [18, 28], first: 2, patience: 60, make: () => ({ title: 'Somebody wants something back', custAt: { tag: 'lost_property' }, steps: [s('match_lost', { game: 'lost' })] }) },
+        { id: 'lost', tier: 2, every: [18, 28], first: 2, patience: 140, make: () => ({ title: 'Somebody wants something back', custAt: { tag: 'lost_property' }, steps: [s('match_lost', { game: 'lost' })] }) },
         { id: 'replat', tier: 3, every: [34, 48], first: 5, make: () => ({ title: 'A late train: the board will clash', steps: [s('replatform', { game: 'replat' }), s('gladys', { game: 'announce', name: 'Announce the Changes' })] }) },
-        { id: 'ask', every: [28, 40], first: 6, patience: 50, make: () => ask('A day tripper with a map') },
+        { id: 'ask', every: [28, 40], first: 6, patience: 120, make: () => ask('A day tripper with a map') },
         { id: 'train', every: [28, 36], first: 10, make: () => train('A quiet departure') }, gate,
         { id: 'log', filler: 1, make: () => ({ title: 'Handed in on Platform 1', steps: [s('log_lost')] }) }] },
       { id: 'close', name: 'Handover', share: .18, say: 'Ada: "Hand the platform over as you found it. Preferably better."', must: [

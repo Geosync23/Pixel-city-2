@@ -225,7 +225,8 @@ function spawn(t) {
   const steps = m.steps.filter(Boolean).map(sp => { const task = taskOf(sp.t); if (!task || task.unlockLevel > W.level || (W.spec && task.tier > W.tier)) return null; const st = Object.assign({ task, tag: task.station, name: task.name }, sp);
     if (W.spec && (sp.game || sp.run)) { st.mini = JG.miniFor(W, sp); st.jg = true; } return st; }).filter(Boolean); if (!steps.length) return null;
   const o = { id: ++W.seq, tpl: t.id, title: m.title, steps, i: 0, t0: G.state.t, patience: t.patience || 0, due: t.patience ? G.state.t + t.patience : 0, qs: [], cust: null, custAt: null };
-  W.n[t.id] = (W.n[t.id] || 0) + 1; W.orders.push(o); if (W.spec) JG.onSpawn(W, o, t);
+  W.n[t.id] = (W.n[t.id] || 0) + 1; if (t.must) W.orders.unshift(o); else W.orders.push(o);   /* REAL-PLAY QA: a checklist ticket goes to the top of the HUD (it was hidden under a running stream ticket and the phase ran out) */
+  if (W.spec) JG.onSpawn(W, o, t);
   if (m.custAt) { if (inRoom() && W.custs.length < MAX_CUSTOMERS) o.cust = spawnCust(); moveCust(o, m.custAt); }
   activate(o); return o;
 }
@@ -310,6 +311,7 @@ export function sync() {
     const st = o.steps[o.i]; if (!st) continue;
     if (st.city) { if (!ct) ct = Object.assign({}, st.city, { label: st.name, use: () => stepUse(o) }); continue; }
     if (!inRoom()) continue;
+    if (st.fi === undefined && !st.opts) resolve(o, st);   /* REAL-PLAY QA: a step that became current while the player was out of the room (the courier back from a run, a ticket spawned meanwhile) had no fixture yet and could not be tapped */
     (st.opts || [{ fi: st.fi }]).forEach((op, k) => { const fx = fxList(st.tag)[op.fi]; if (!fx) return; const ps = posOf(fx, st);
       const it = { x: fx.x, y: fx.y, h: Math.min(1.6, (fx.ob.size && fx.ob.size[2]) || 1), label: st.name, spot: ps.spot, range: ps.spot ? undefined : 2.2, use: () => stepUse(o, st.opts ? k : undefined), _fx: fx, _color: op.color ? COLORS[op.color] : st.play ? '#ff9ad5' : null, _o: o };
       W.scene.interactables.unshift(it); W.its.push(it); });

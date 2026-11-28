@@ -199,7 +199,7 @@ const SPEC = {
   shift: (level, h) => {
     const s = h.s, t = h.tier;
     const one = (id, task, game, title, o, so) => Object.assign({ id, make: () => ({ title: typeof title === 'function' ? title() : title, steps: [s(task, Object.assign({ game, any: 1 }, so))] }) }, o);
-    const spot = (id, o) => Object.assign({ id, patience: 70, make: () => { const who = K.pick(LIFTER); return { title: who[0][0] + who[0].slice(1).toLowerCase() + ' needs a spotter', custAt: { tag: 'weights', mode: 'pose', anim: 'lift' }, steps: [s('spot_lifter', { game: 'spot', data: { who } })] }; } }, o);
+    const spot = (id, o) => Object.assign({ id, patience: 170, make: () => { const who = K.pick(LIFTER); return { title: who[0][0] + who[0].slice(1).toLowerCase() + ' needs a spotter', custAt: { tag: 'weights', mode: 'pose', anim: 'lift' }, steps: [s('spot_lifter', { game: 'spot', data: { who } })] }; } }, o);
     /* nothing else open: the floor always needs something (a station game costs game time, so these pace themselves) */
     const towels = { id: 'towels', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1); return n % 3 === 1 ? { title: 'Somebody never puts them back', steps: [s('rerack_weights', { game: 'rerack', any: 1 })] } : n % 3 === 2 ? { title: 'A bench wants wiping', steps: [s('wipe_down', { game: 'wipe', any: 1 })] } : { title: 'Quiet floor', steps: [s('greet_member'), s('restock_towels')] }; } };
     return [

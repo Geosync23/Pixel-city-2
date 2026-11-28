@@ -53,15 +53,17 @@ async function gameTick() {
   else if (w.type === 'bin' && s.bin) { await M.move(s.bin.x, s.bin.y); await M.down(); await M.up(); } lastAct = Date.now();
 }
 const R = { job, level: lvl, secs: {}, games: {}, toasts: [], stalls: [], stuck: [], covered: [], cards: [], phases: [], errors: [] }, add = (k, dt) => { R.secs[k] = (R.secs[k] || 0) + dt; };
-const t0 = Date.now(); let gshot = 0, gshots = 0, prev = Date.now(), phase = '', gameOpen = '', stallAt = 0, stallWhat = '', stepKey = '', stepSince = Date.now(), lastTap = 0, taps = 0, ended = false, sawShift = false, cardClicks = 0;
+const t0 = Date.now(); let lastTitle = '', gshot = 0, gshots = 0, prev = Date.now(), phase = '', gameOpen = '', stallAt = 0, stallWhat = '', stepKey = '', stepSince = Date.now(), lastTap = 0, taps = 0, ended = false, sawShift = false, cardClicks = 0;
 while ((Date.now() - t0) / 1000 < MAX) {
   const s = await look(), now = Date.now(), dt = (now - prev) / 1000; prev = now; let state = 'wait';
-  if (s.on) sawShift = true;
+  if (s.on) sawShift = true; if (s.on && s.title && s.title !== lastTitle) { lastTitle = s.title; (R.tickets = R.tickets || []).push(s.title); }
   if (s.on && s.plan && s.plan !== phase) { phase = s.plan; R.phases.push([Math.round((now - t0) / 1000), phase, s.clock]); log(`  ${((now - t0) / 1000).toFixed(0)}s  phase: ${phase} (${s.clock})`); await shot(phase); }
   if (gshot && now > gshot) { gshot = 0; await shot('game_' + gameOpen); }
   if (s.game) { state = 'play'; if (gameOpen !== s.game.title) { gameOpen = s.game.title; if (gshots++ < 4) gshot = now + 1500; const id = s.game.id || s.game.title; R.games[id] = (R.games[id] || 0) + 1; if (s.sheet !== null && s.psy !== null && s.psy > s.sheet + 6) R.covered.push([id, 'player at y ' + s.psy + ' under the sheet (top ' + s.sheet + ')']); } await gameTick(); }
   else { gameOpen = ''; if (holding) { await M.up(); holding = false; }
-    if (s.btns.length) { state = 'card'; if (now - lastTap > 900) { const b = s.btns.find(q => /work the shift/i.test(q.t)) || s.btns.find(q => !/^x$|skip|auto|end shift|sure/i.test(q.t)) || s.btns[0]; R.cards.push(b.t); cardClicks++; await M.move(b.x, b.y); await M.down(); await sleep(40); await M.up(); lastTap = Date.now(); if (!s.on && sawShift && s.last) { ended = true; } } }
+    if (!s.on && sawShift) { await sleep(700); await shot('paycard'); R.payCardButtons = s.btns.map(b => b.t); ended = true; state = 'card'; }
+    else if (s.btns.length) { state = 'card'; if (now - lastTap > 900) { const old = s.btns.find(q => q.t === 'Auto'); if (old) R.oldPlay = (R.oldPlay || 0) + 1;   /* the job's old PLAY (the pink ticket, a DOM game the driver cannot play): take its Auto */
+        const b = old || s.btns.find(q => /work the shift/i.test(q.t)) || s.btns.find(q => !/^x$|skip|auto|end shift|sure/i.test(q.t)) || s.btns[0]; R.cards.push(b.t); cardClicks++; await M.move(b.x, b.y); await M.down(); await sleep(40); await M.up(); lastTap = Date.now(); if (!s.on && sawShift && s.last) { ended = true; } } }
     else if (s.story || s.cut || s.modal) { state = 'card'; if (now - lastTap > 650) {   /* a story beat: pick the first wide choice button, else tap the dialogue box to go on */
         const c = await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].map(e => [e, e.getBoundingClientRect()]).filter(q => q[1].width > 180 && q[1].top > 300 && q[1].height > 20 && getComputedStyle(q[0]).visibility !== 'hidden')[0]; return b ? { x: b[1].left + b[1].width / 2, y: b[1].top + b[1].height / 2, t: b[0].textContent.trim().slice(0, 50) } : null; });
         if (c) R.cards.push(c.t); await M.move(c ? c.x : 195, c ? c.y : 690); await M.down(); await sleep(30); await M.up(); lastTap = Date.now(); } }
@@ -86,7 +88,7 @@ while ((Date.now() - t0) / 1000 < MAX) {
   add(state, dt); R.missed = s.missed || R.missed || 0;
   if (ended) break; await sleep(state === 'play' ? 45 : 160);
 }
-await sleep(900); await shot('paycard');
+await sleep(300);
 const fin = await pg.evaluate(() => { const s = G.jobs.lastSummary && G.jobs.lastSummary(); return { toasts: window.__toasts, sum: s ? { score: s.score, pay: s.pay, tasks: s.tasks, card: s.card ? { must: s.card.mustDone + '/' + s.card.must, goals: s.card.goals.map(g => (g.ok ? 'Y ' : 'n ') + g.text), games: s.card.games.map(g => g.id + ' x' + g.n + ' ' + g.avg.toFixed(2)) } : null } : null, on: !!G.jobs.onShift(), hold: G.clockHold || 0 }; });
 R.real = Math.round((Date.now() - t0) / 1000); R.ended = ended; R.toasts = fin.toasts.map(t => t[1]); R.summary = fin.sum; R.stillOn = fin.on; R.clockHold = fin.hold; R.errors = [...new Set(errs)].slice(0, 12); for (const k in R.secs) R.secs[k] = Math.round(R.secs[k]);
 fs.writeFileSync(path.join(ROOT, 'out/realplay', tag + '.json'), JSON.stringify(R, null, 1));

@@ -73,7 +73,7 @@ function gAisle(E) {
   g.down = () => { if (g.busy()) return; open = !open; E.beat(.5); };
   g.draw = c => { R(c, 0, 0, E.W, 36, live ? '#c98f4e' : '#8a6a4a'); R(c, 0, 34, E.W, 2, INK); ring(c, 90, 18, 9, '#ffffff'); if (live) { const bx = 90 + Math.sin(g.t * 3) * 60; disc(c, bx, 18 - Math.abs(Math.sin(g.t * 9)) * 8, 3, '#e05a3a'); T(c, 'BALL IS LIVE', 4, 4, '#ffffff'); } else { T(c, 'WHISTLE!', 90, 6, GOLD, { align: 'c', s: 2 }); K.bar(c, 50, 24, 80, ph / dead0, GOLD); }
     R(c, 0, 36, E.W, 70, NAVY); R(c, 62, 36, 56, 70, '#3b4a6a'); for (let k = 0; k < 5; k++) R(c, 62, 66 + k * 8, 56, 1, '#2a3550'); for (let k = 0; k < Math.min(6, N - passed - walkers.length); k++) person(c, 76 + (k % 3) * 14, 44 - Math.floor(k / 3) * 3 + (k % 2), COLS[k % 5], null, 1.2);
-    for (const w of walkers) person(c, 90, w.y, w.col, null, 1.4); R(c, 58, 52, 3, 10, GOLD); R(c, 119, 52, 3, 10, GOLD); if (!open) { R(c, 60, 55, 60, 2, BAD); T(c, 'HELD', 90, 46, '#ffb0a8', { align: 'c' }); } else T(c, 'OPEN', 90, 46, '#9fe08a', { align: 'c' });
+    for (const w of walkers) person(c, 90, w.y, w.col, null, 1.4); R(c, 58, 52, 3, 10, GOLD); R(c, 119, 52, 3, 10, GOLD); if (!open) { R(c, 60, 55, 60, 2, BAD); T(c, 'ROPE UP', 150, 48, '#ffb0a8', { align: 'c' }); } else T(c, 'ROPE DOWN', 150, 48, '#9fe08a', { align: 'c' });
     T(c, 'TAP: ROPE', 4, 60, '#9fb4c8'); T(c, 'UP / DOWN', 4, 67, '#9fb4c8'); T(c, passed + '/' + N, 176, 60, '#ffffff', { align: 'r' }); g.fx(c); };
   g.want = () => { if (g.busy()) return NO; const should = !live && ph > .9 && passed + walkers.length < N; return should !== open ? tap(90, 54) : NO; };
   E.prog(0, N); return g;

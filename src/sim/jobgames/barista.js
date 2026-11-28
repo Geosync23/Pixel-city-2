@@ -204,7 +204,7 @@ function gDial(E) {
     box(c, 84, 28, 16, 22, '#ffffff'); const f = run > 0 ? 1 - run / 1.5 : tests ? 1 : 0; R(c, 85, 49 - f * 20, 14, f * 20, COFFEE); if (run > 0) R(c, 91, 14, 2, 14, COFFEE); R(c, 82, 10, 20, 4, STEEL2);
     disc(c, 140, 30, 17, INK); disc(c, 140, 30, 16, '#ffffff'); R(c, 138, 10, 5, 4, INK); T(c, run > 0 ? Math.round(sec * (1 - run / 1.5)) : tests ? sec : '--', 140, 24, INK, { align: 'c', s: 2 }); T(c, 'SEC', 140, 37, '#6b5a3a', { align: 'c' });
     T(c, 'AIM: 26-28 SEC', 140, 52, INK, { align: 'c' }); T(c, verdict, 124, 60, verdict[1] === 'W' ? GOOD : BAD, { align: 'c' }); T(c, 'TESTS ' + tests + '/5', 140, 68, '#6b5a3a', { align: 'c' });
-    log.slice(-3).forEach((l, i) => T(c, l, 66, 6 + i * 6, '#6b5a3a')); K.btn(c, FIN, 'FINER', { dim: run > 0 }); K.btn(c, COA, 'COARSER', { dim: run > 0 }); K.btn(c, TEST, 'TEST SHOT', { col: LITE, dim: run > 0 }); g.fx(c); };
+    if (log.length) T(c, 'LAST ' + log[log.length - 1], 4, 73, '#6b5a3a'); K.btn(c, FIN, 'FINER', { dim: run > 0 }); K.btn(c, COA, 'COARSER', { dim: run > 0 }); K.btn(c, TEST, 'TEST SHOT', { col: LITE, dim: run > 0 }); g.fx(c); };
   g.want = () => (g.busy() || run > 0 ? NO : mid(cur > target ? FIN : cur < target ? COA : TEST));
   return g;
 }

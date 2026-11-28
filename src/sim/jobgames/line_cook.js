@@ -67,7 +67,7 @@ function gFry(E, ctx) {
   g.down = () => { if (!g.busy() && wait <= 0) held = true; };
   g.up = () => { if (!held) return; held = false; if (c0 < .12) return; if (c0 >= lo && c0 <= hi) next(Math.max(.4, 1 - dunks * .15)); else if (c0 > hi) next(0); else { dunks++; verdict = 'PALE. BACK IN.'; g.fl = .2; g.flc = BAD; } };
   const col = q => (q < lo ? mix('#f6e7b0', '#e8a93a', q / lo) : mix('#e8a93a', '#3a2416', (q - lo) / (1 - lo) * 1.3));
-  g.draw = c => { box(c, 30, 46, 110, 50, STEEL); R(c, 34, 52, 102, 38, '#d99a1c'); R(c, 34, 52, 102, 2, '#f2c230'); const by = 14 + y * 36;
+  g.draw = c => { box(c, 30, 46, 110, 50, STEEL); R(c, 34, 52, 102, 38, '#d99a1c'); R(c, 34, 52, 102, 2, '#f2c230'); const by = 28 + y * 24;
     if (y > .5) for (let k = 0; k < 7 * (1 - c0) + 2; k++) R(c, 50 + Math.random() * 70, 52 + Math.random() * 6, 2, 2, '#ffe680');
     R(c, 89, by - 12, 3, 14, INK); box(c, 60, by, 60, 30, '#8a8f99'); R(c, 63, by + 3, 54, 24, col(c0)); for (let k = 0; k < 6; k++) R(c, 64 + k * 9, by + 1, 1, 28, '#5b5566'); R(c, 61, by + 14, 58, 1, '#5b5566');
     T(c, list[i][0], 6, 8, INK, { s: 2 }); T(c, i + 1 < n ? 'NEXT: ' + list[i + 1][0] : 'LAST BATCH', 6, 22, DIM); T(c, verdict, 90, 36, verdict === 'GOLDEN!' ? GOOD : BAD, { align: 'c' });
