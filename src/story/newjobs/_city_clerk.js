@@ -1,0 +1,85 @@
+// CITY CLERK — Maple Bay City Hall, the Permits & Records hall (room `cityhall_records`). One self-contained NEW JOB file (docs/wip/new_jobs_howto.md): the job row,
+// where its stations are, the cast, the ambient lines, the boss texts and a short arc. The shift itself (phases, station games) is src/sim/jobgames/city_clerk.js.
+import { bundle, who, n, o, pick, B, L, P } from '../_jobs_kit.js';
+import { L4, T } from './_kit.js';
+
+const ID = 'city_clerk', [PR, DE, TI, HA] = who('prudence', 'desmond', 'tilly', 'halloran');
+export const JOB = {
+  row: { id: ID, name: 'City Clerk', venue: 'cityhall', room: 'cityhall_records', boss: 'prudence', listedOn: 'computer',
+    blurb: 'City Hall, Permits & Records. Dog licences, market stalls, street parties. Somebody has to find the right form. It could be you.',
+    hoursNote: 'Monday to Friday, nine till five. The doors shut at five exactly.',
+    requires: {}, shifts: { days: [0, 1, 2, 3, 4], start: 9, end: 17 },
+    levels: L4(['Counter Assistant', 15, {}], ['Permits Clerk', 18, { logic: 2 }], ['Records Officer', 23, { logic: 4, charisma: 2 }], ['Deputy City Clerk', 29, { logic: 6, charisma: 4 }]),
+    trains: { primary: 'logic', secondary: 'charisma', xpPerHour: { logic: 11, charisma: 7 } },
+    uniform: 'office', workDrain: { energy: -1, fun: -1.5, social: 4, hygiene: 0 }, tips: null,
+    perk: 'Your own permits are stamped while you wait, and you learn which drawer everything in this town lives in.',
+    workLoop: { summary: 'The right form, every box filled, stamped, filed where it can be found again.', stations: ['clerk_window', 'clerk_forms', 'clerk_shelves', 'clerk_ticket', 'clerk_notices'], targetTasksPerHour: 3,
+      tasks: [
+        T('serve_window', 'Serve the Window', 'clerk_window', 4, 'talk', 1, 'What they say they need, the form that it really is, and the fee.'),
+        T('check_form', 'Check a Form', 'clerk_forms', 3, 'work', 0.75, 'Every box. There is always one.'),
+        T('file_away', 'Stamp and File', 'clerk_shelves', 4, 'work', 0.75, 'By reference number, where the next clerk will look.'),
+        T('find_record', 'Find a Record', 'clerk_shelves', 5, 'read', 1.25, 'A deed, from half an address and a blue door.', { unlockLevel: 2 }),
+        T('post_notice', 'Post the Public Notices', 'clerk_notices', 4, 'work', 0.75, 'Everything the law says must be pinned up, pinned up.'),
+        T('call_number', 'Call the Next Number', 'clerk_ticket', 2, 'wave', 0.5, 'Now serving.'),
+      ],
+      flow: 'Open the windows, the morning queue, the quiet filing hour after lunch, and the five-to-five rush.', special: 'The week before the Maple Festival: street party forms by the armful.' },
+    texts: { offer: 'Prudence Oyelaran, Permits & Records. The post is yours. Nine o\'clock, window three. Bring a pen that works. We have forty that do not.',
+      firstDay: 'First day. Tilly has window two and Desmond has the drawers. Ask them anything. Ask me if it involves a stamp.',
+      goodShift: 'Every form complete and the doors shut at five. I looked for something to correct and found nothing. I shall look again tomorrow.',
+      promotion: ['{level}. You may now go into the records drawers alone. Desmond has agreed, which took a week.', '{level}. You take the minutes at council. Write what they said, not what they meant.', '{level}. When two permits collide, you decide. Decide as if both of them were your neighbors.'],
+      warning: 'Three forms went into the drawer with a box empty. An empty box is a promise that nobody made. What happened?',
+      lastWarning: 'This is the second conversation. The counter has been open since 1911. It needs the person behind it to be here.',
+      letGo: 'I have to give window three to somebody else. Leave the date stamp on the pad. I am sorry. I do not say that on forms.' } },
+  stations: { clerk_window: ['ch_window'], clerk_forms: ['ch_forms'], clerk_shelves: ['ch_shelves'], clerk_ticket: ['ch_ticket'], clerk_notices: ['ch_notices'] },
+  story: bundle(ID, {
+    cast: { boss: 'prudence', place: 'cityhall_records', people: [
+      P('prudence', 'Prudence Oyelaran', 'Ms. Oyelaran', 'Head of Permits & Records', 'Fifties, exact, quietly funny. Believes a form is a kindness that somebody wrote down. Reads every box.', { look: 'Tall, navy cardigan, reading glasses on a beaded chain, a brass date stamp, hair in a neat gray wrap.' }),
+      P('desmond', 'Desmond Pruitt', 'Desmond', 'Records clerk, forty-one years in the drawers', 'Sixties, slow, certain. Knows every drawer by number and most of the town by deed.', { look: 'Round, brown waistcoat, sleeve protectors, a pencil behind each ear, a ring of small brass keys.' }),
+      P('tilly', 'Tilly Brennan', 'Tilly', 'Counter clerk, window two', 'Twenty-four, quick, kind, talks to the queue as if it were one person. Keeps sweets for the children under the counter.', { look: 'Short red hair, green blouse, a lanyard of pens, a badge that says HERE TO HELP in her own handwriting.' }),
+      P('halloran', 'Gus Halloran', 'Mr. Halloran', 'Number nine, Larch Street. Applies every spring.', 'Seventy-three, hopeful, stubborn. Has applied for a street party eleven years running and never once filled in box nine.', { look: 'Small, flat cap, tweed jacket with a rosette, a folded form held like a ticket to something.' }),
+    ] },
+    arc: { title: 'Box Nine', premise: 'A street party form that has been refused eleven springs running, for one empty box.', beats: [
+      B('window', 'Window Three', { shifts: 1 }, 'clockin', [
+        PR('Good morning. This is window three. People come to it with a need and leave with a form. Our work is the part in between.'),
+        TI('I\'m Tilly, window two! If they say "it\'s for my dog" it\'s a D-1. If they say "it\'s complicated" it\'s Desmond.'),
+        DE('Desmond. Drawers. If it was ever written down in this town, I can put my hand on it. Give me a minute. Give me four.'),
+        PR('One rule. An empty box goes back across the counter, kindly. We do not file a promise that nobody made.'),
+        pick('clerk_start', o('kindly', 'Kindly. Even at five to five?', [PR('Especially then. At five to five people are their truest selves. So are we.')], { rel: { prudence: 2 } }),
+          o('boxes', 'Every box. I will read them all.', [DE('Then you and I shall get on. I read the backs as well.')], { rel: { desmond: 2 } })),
+      ], { rel: { prudence: 1 }, mood: 'job_belong', text: 'clerk_tilly_sweets' }),
+      B('nine', 'Box Nine', { shifts: 5 }, 'mid', [
+        n('A folded S-2, soft at the creases. Street party, Larch Street. Every box filled in a careful hand, except one.'),
+        HA('Good morning. Street party. Same as last year. I have done all of it this time. Very nearly all of it.'),
+        TI('Box nine. "Signature of a second household on the street." Oh, Mr. Halloran. It\'s always box nine.'),
+        HA('There is no second household. Number eleven went to the coast and number seven is a hedge. It is a short street.'),
+        pick('clerk_nine', o('drawer', '(Ask Desmond what the rule says about a street of one.)', [DE('By-law 62, drawer F. "Where a street has one household, an officer of this counter may countersign." Nobody has asked since 1962.'), PR('Then somebody has asked now. Find me a pen that works.')], { rel: { desmond: 2, halloran: 2 }, flag: 'clerk_bylaw' }),
+          o('refuse', 'I am sorry. I have to hand it back. Box nine.', [HA('Of course. I shall try again in the spring. I always do.'), DE('...Leave that with me a moment, would you. Drawer F. I have a feeling about drawer F.')], { rel: { halloran: 1, desmond: 1 } })),
+        PR('Eleven springs, and the answer was in our own drawer. Write that down somewhere I will see it.'),
+      ], { rel: { halloran: 1 }, mood: 'job_tender', text: 'clerk_desmond_drawer' }),
+      B('party', 'Larch Street', { promoted: 2, orShifts: 13 }, 'clockin', [
+        PR('Before you open the window. There is a permit on the notice board with your signature in box nine.'),
+        n('Saturday. Larch Street is closed to traffic by one sawhorse. There is one table, a cloth, and far too much cake.'),
+        HA('You came! All of you! I made a seating plan. There are four chairs. I did not expect to need the plan.'),
+        TI('I brought the bunting from the stores. It says ELECTION DAY on the back. Nobody look at the back.'),
+        DE('I have filed the permit under "Parties, street, successful". It is a new folder. It is a thin folder. It will fill.'),
+        PR('Mr. Halloran, your form is complete. In eleven years it is the nicest thing I have had to say across that counter.'),
+      ], { rel: { prudence: 2, halloran: 3 }, flag: 'clerk_arc_done', mood: 'job_proud' }),
+    ] },
+    lines: [
+      L('prudence', 'A form is a kindness that somebody wrote down.'), L('prudence', 'Read the box they left empty first. That is where the story is.'), L('prudence', 'We shut at five. Not five past. Five past is how it starts.'),
+      L('prudence', 'Stamp square to the corner. A crooked stamp looks like doubt.'), L('prudence', 'Rain. They will all come in to renew something, simply to be indoors.', 'weather:rain'), L('prudence', 'If you do not know, say "let me find out". Then find out.'),
+      L('prudence', 'Good. The same again tomorrow, please.', 'level:>=2'), L('prudence', 'I countersigned a box nine today. I may make a habit of it.', 'flag:clerk_arc_done'),
+      L('desmond', 'Drawer F is everything that was ever decided about a street.'), L('desmond', 'Somebody filed 1987 under 1978. I found it in four minutes. I timed myself.'), L('desmond', 'A deed is only a house, lying flat.'),
+      L('desmond', 'They ask for "the old map". There are sixty old maps. I bring the right one. They never ask how.'), L('desmond', 'I have never lost a paper. I have mislaid two. They came back.'), L('desmond', 'Cold in the basement today. The paper likes it. My knees do not.', 'weather:snow'),
+      L('desmond', 'The new folder has three permits in it now.', 'flag:clerk_arc_done'),
+      L('tilly', 'Number forty-one! Forty-one? Going once.'), L('tilly', 'A man asked for a licence for his parrot. There is no form. I drew one. He was thrilled.'), L('tilly', 'If a child cries at the counter, the sweets are in the drawer marked ENVELOPES.'),
+      L('tilly', 'Market stall season. Everybody suddenly makes jam.'), L('tilly', 'I can tell a dog licence from the door. They bring the dog.'), L('tilly', 'The ticket machine is out of paper again. I have been shouting numbers. I quite like it.'),
+      L('halloran', 'Good morning! Nothing today. I only came to look at the notice board. I am on it.', 'flag:clerk_arc_done'), L('halloran', 'Is the spring form out yet? I like to get it early and worry about it properly.'), L('halloran', 'Larch Street is a short street. But it is all there.'),
+    ],
+    texts: {
+      clerk_tilly_sweets: { from: 'tilly', after: 4, text: 'Tilly here! You gave the right form to the man with the goat. There IS a goat form. Nobody finds it on day one. I told Ms. Oyelaran.' },
+      clerk_desmond_drawer: { from: 'desmond', after: 8, text: 'Desmond. Drawer F, folder 62. I have left a ribbon in it at the page. In case somebody on a short street ever asks again.' },
+      clerk_coda: { from: 'prudence', on: 'promoted:4', text: 'Deputy City Clerk. Your name goes on the door under mine, in the same paint. Read every box. Then look up at the person. - P. O.' },
+    },
+  }),
+};

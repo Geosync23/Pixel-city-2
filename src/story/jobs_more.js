@@ -8,8 +8,11 @@ import { JOB as postal_clerk } from './newjobs/_postal_clerk.js';
 import { JOB as lifeguard } from './newjobs/_lifeguard.js';
 import { JOB as stagehand } from './newjobs/_stagehand.js';
 import { JOB as lighthouse_keeper } from './newjobs/_lighthouse_keeper.js';
+import { JOB as fishmonger } from './newjobs/_fishmonger.js';
+import { JOB as conservatory_gardener } from './newjobs/_conservatory_gardener.js';
+import { JOB as arena_usher } from './newjobs/_arena_usher.js';
 
-const LIST = [postal_clerk, lifeguard, stagehand, lighthouse_keeper];
+const LIST = [postal_clerk, lifeguard, stagehand, lighthouse_keeper, fishmonger, conservatory_gardener, arena_usher];
 
 export const MORE_JOBS = LIST.map(j => j.row);
 export const MORE_GROUP = LIST.map(j => j.story);
