@@ -31,7 +31,7 @@ const mean = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 function register(E, ctx) {
   const lv = ctx.level, n = Math.min(7, 3 + lv), names = K.sample(CLASS, n + 1), sd = seeds(n), absent = lv >= 2, show = K.lerp(4.6, 3.2, E.d), AB = [118, 88, 58, 17];
   E.cap('Look at the names while they show. Then tap each child as the register calls them.');
-  const pos = k => [16 + (k % 4) * 40 + (k >= 4 ? 20 : 0), 26 + Math.floor(k / 4) * 34];
+  const pos = k => [16 + (k % 4) * 40 + (k >= 4 ? 20 : 0), 24 + Math.floor(k / 4) * 30];
   return rounds(E, { n: 1, time: show + n * 4 + 6, by: 96, pause: 1.2,
     make() { const call = K.shuffle([...Array(n).keys()].concat(absent ? [n] : [])); return { call, i: 0, res: [], said: -1, st: 0, wrong: -1 }; },
     update(r, dt) { r.st = Math.max(0, r.st - dt); },
@@ -185,12 +185,12 @@ function carpet(E, ctx) {
       return { segs, who: names[i], face: sd[i], end: t };
     },
     state(r, S) { const a = S.age; for (let k = 0; k < r.segs.length; k++) { const s = r.segs[k]; if (a < s.t0) return ['gap', k]; if (a < s.t1) return ['talk', k]; } return ['done', r.segs.length - 1]; },
-    update(r, dt, S) { if (S.age > r.end + 2.2) S.end(.5, 'THE CIRCLE STARTED TO FIDGET'); },
+    update(r, dt, S) { if (S.age > r.end + 2.2) S.end(.2, 'THE CIRCLE STARTED TO FIDGET'); },
     draw(g, r, S) {
       R(g, 0, 8, 180, 102, '#e8dcc0'); K.disc(g, 90, 70, 58, '#c04a3a'); K.disc(g, 90, 70, 54, '#d86a4a'); R(g, 0, 86, 180, 24, '#e8dcc0');
       [0, 1, 2, 3].forEach(k => { const x = 20 + k * 44, cur = k === S.i; K.face(g, x, cur ? 58 : 64, sd[k], k < S.i ? 1 : 0); if (cur) { K.disc(g, x + 16, 70, 3, '#f6d3b3'); K.ring(g, x + 16, 70, 4, '#c9962f', 1); T(g, r.who, x + 6, 78, '#fff', { align: 'c', bg: INK }); } });
       const [st, k] = this.state(r, S), lines = []; for (let q = 0; q <= k; q++) { const s = r.segs[q]; if (S.age < s.t0) break; const n = s.shy ? 1 : Math.min(s.w.length, Math.floor((S.age - s.t0) / wps) + 1); lines.push(s.w.slice(0, n).join(' ')); }
-      if (lines.length) K.bubble(g, 14, 12, 152, lines.slice(-3).map(l => l.slice(0, 36)), { tail: false }); else T(g, r.who + ' HAS THE SHELL', 90, 20, '#7a6a55', { align: 'c' });
+      if (lines.length) K.bubble(g, 14, 12, 152, lines.slice(-3).map(l => l.slice(0, 36)), { tail: false }); else T(g, r.who + ' HAS THE SHELL', 90, 12, INK, { align: 'c', bg: PAPER });
       K.btn(g, NEXT, 'THANK YOU, NEXT', { col: st === 'talk' ? '#fff' : '#ffd84a' });
     },
     down(r, x, y, S) {
@@ -245,7 +245,7 @@ function parents(E, ctx) {
     draw(g, r, S) {
       R(g, 0, 8, 180, 152, '#3b4a7a'); K.card(g, 4, 10, 84, 32, PAPER); T(g, 'RECORD: ' + r.kid, 8, 13, '#b8452f'); r.rec.forEach((q, k) => { T(g, q[0], 8, 21 + k * 7, INK); T(g, q[1], 85, 21 + k * 7, q[1] === 'STRONG' ? '#3a7a34' : q[1] === 'WOBBLY' ? '#b8452f' : '#7a6a55', { align: 'r' }); });
       const ok = S.fb > 0 && S.ok; K.face(g, 94, 12, r.face, S.fb > 0 ? (ok ? 1 : -1) : 0); K.face(g, 108, 13, r.face + 913, S.fb > 0 ? (ok ? 1 : -1) : 0); K.bubble(g, 92, 27, 86, K.wrap(r.ask, 20).slice(0, 2), { tail: false });
-      ['FIRST', 'THEN', 'LAST'].forEach((l, k) => { const b = SX(k), c = r.slots[k]; box(g, b[0], b[1], b[2], b[3], c >= 0 ? '#ffe9a8' : '#5a6aa0', S.fb > 0 ? (c >= 0 && r.cards[c].k === k ? GOOD : BAD) : INK); T(g, c >= 0 ? (k + 1) + ' SET' : l, b[0] + 18, b[1] + 6, c >= 0 ? INK : '#cfd6ff', { align: 'c' }); });
+      ['FIRST', 'THEN', 'LAST'].forEach((l, k) => { const b = SX(k), c = r.slots[k]; box(g, b[0], b[1], b[2], b[3], c >= 0 ? '#ffe9a8' : '#5a6aa0', S.fb > 0 ? (c >= 0 && r.cards[c].k === k ? GOOD : BAD) : INK); T(g, c >= 0 ? r.cards[c].t.slice(0, 8) : l, b[0] + 18, b[1] + 6, c >= 0 ? INK : '#cfd6ff', { align: 'c' }); });
       K.btn(g, SAY, 'SAY IT', { col: r.slots.every(v => v >= 0) ? '#ffd84a' : '#fff', dim: r.slots.some(v => v < 0) });
       r.cards.forEach((c, k) => { const y = CY(k), at = r.slots.indexOf(k); box(g, 4, y, 172, 14, at >= 0 ? '#ffe9a8' : PAPER, S.fb > 0 && c.k >= 0 ? GOOD : INK); T(g, c.t, 22, y + 5, INK); if (at >= 0) { K.disc(g, 12, y + 7, 5, '#b8452f'); T(g, at + 1, 11, y + 5, '#fff'); } });
     },

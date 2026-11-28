@@ -224,9 +224,10 @@ const SPEC = {
   shift: (level, h) => {
     const s = h.s, T3 = h.tier;
     const ticket = () => { const d = h.pick(DISHES), st = [];
-      if (T3 >= 2) { st.push(s('read_ticket', { game: 'ticket', data: d })); st.push(d.cook === 'fry' ? s('fry', { game: 'fry', data: d }) : s('grill', { game: 'grill', data: d })); }
-      else { st.push(s('read_ticket')); st.push(s('prep', { game: 'chop', data: d })); if (d.cook === 'fry') st.push(s('fry', { game: 'fry', data: d })); }
-      st.push(s('plate_up', { game: 'plate', data: d, item: 'box' })); return { title: 'Ticket: ' + d.name + (T3 < 2 && d.cook === 'grill' ? ' (Dot grills)' : ''), steps: st }; };
+      if (T3 >= 2) { st.push(s('read_ticket', { game: 'ticket', data: d })); st.push(d.cook === 'fry' ? s('fry', { game: 'fry', data: d }) : s('grill', { game: 'grill', data: d })); st.push(s('plate_up', { item: 'box' })); }
+      else { st.push(s('read_ticket')); st.push(d.cook === 'fry' ? s('fry', { game: 'fry', data: d }) : s('prep', { game: 'chop', data: d })); st.push(s('plate_up', { game: 'plate', data: d, item: 'box' })); }
+      return { title: 'Ticket: ' + d.name + (T3 < 2 && d.cook === 'grill' ? ' (Dot grills)' : ''), steps: st }; };
+    const plates = { id: 'plates', tier: 2, every: [30, 40], first: 14, max: 1, patience: 120, make: () => ({ title: 'Dot has plates waiting', steps: [s('plate_up', { name: 'Plate for Dot', game: 'plate', item: 'box' })] }) };
     const prep = { id: 'prep', tier: 2, every: [20, 28], first: 9, max: 1, make: () => ({ title: 'Lorraine: "We are out of onions!"', steps: [s('prep', { game: 'chop', data: { prep: ['onion'] } })] }) };
     const exped = { id: 'exped', tier: 3, every: [24, 32], first: 6, max: 1, patience: 125, make: () => ({ title: 'Tee has plates up', steps: [s('expedite', { game: 'pass' })] }) };
     const dishes = { id: 'dishes', filler: 1, make: () => ({ title: 'Between tickets', steps: [s('wash_dishes', { game: 'dishes' })] }) };
@@ -236,11 +237,11 @@ const SPEC = {
         { id: 'top', tier: 2, make: () => ({ title: 'Season the flat top', steps: [s('scrape_grill', { game: 'dishes', data: { grill: 1 } })] }) },
         { id: 'mise', make: () => ({ title: 'Mise en place', steps: [s('prep', { name: 'Cut for Lunch', game: 'chop' })] }) },
         { id: 'oil', make: () => ({ title: 'Test the fryer', steps: [s('fry', { name: 'Test Batch', game: 'fry' })] }) }] },
-      { id: 'rush', name: 'Lunch rush', share: .28, say: 'Lorraine: "Doors! Burn one, take it through the garden, and pin a rose on it!"', stream: [tk(10, 14), prep, exped] },
+      { id: 'rush', name: 'Lunch rush', share: .28, say: 'Lorraine: "Doors! Burn one, take it through the garden, and pin a rose on it!"', stream: [tk(10, 14), prep, exped, plates] },
       { id: 'lull', name: 'Afternoon lull', share: .2, say: 'Dot: "If you are standing still, wipe something."', stream: [tk(22, 30),
         { id: 'quill', every: [16, 24], first: 10, limit: 1, patience: 145, make: () => ({ title: 'A traveler in a hat', steps: [s('read_ticket'), s('plate_up', { name: 'Plate the Pie', game: 'plate', data: PIE, item: 'box' })] }) },
         { id: 'dinner', every: [26, 34], first: 20, max: 1, make: () => ({ title: 'Prep for dinner', steps: [s('prep', { name: 'Cut for Dinner', game: 'chop' })] }) }, dishes] },
-      { id: 'rush2', name: 'Dinner rush', share: .26, say: 'Lorraine: "Yard crew is in. They want everything and they want it together."', stream: [tk(10, 14), exped], must: [
+      { id: 'rush2', name: 'Dinner rush', share: .26, say: 'Lorraine: "Yard crew is in. They want everything and they want it together."', stream: [tk(10, 14), exped, plates], must: [
         { id: 'six', tier: 3, make: () => ({ title: 'Yard crew: table of six', steps: [s('fire_table', { as: 'fire', run: async ctx => { const a = await ctx.play('fire'); if (a === null) return null; const b = await ctx.play('pass'); return b === null ? null : (a + b) / 2; } })] }) }] },
       { id: 'close', name: 'Closing', share: .16, say: 'Dot: "Last ticket is in. I am not tired. This is my face."', must: [
         { id: 'top', tier: 2, make: () => ({ title: 'Scrape the flat top', steps: [s('scrape_grill', { game: 'dishes', data: { grill: 1 } })] }) },

@@ -257,11 +257,11 @@ const SPEC = {
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier, PICK = { tag: 'pickup_counter' };
-    const drink = quick => () => { const o = anyOrder(T3), st = [s('take_order', { game: 'order', data: o }), s('make_drink', { name: 'Pull the Shot', game: 'pull', data: o })];
-      if (o.milk && !(quick && Math.random() < .4)) st.push(s('steam_milk', { game: 'steam', data: o }));
-      st.push(T3 >= 2 && Math.random() < .35 ? s('hand_off', { game: 'handoff', cust: PICK }) : s('serve', { cust: PICK })); return { title: o.size + ' ' + o.name, custAt: { tag: 'till' }, steps: st }; };
+    const drink = quick => () => { const o = anyOrder(T3), st = [s('take_order', { game: 'order', data: o }), o.milk ? s('steam_milk', { name: 'Shot and Milk', game: 'steam', data: o }) : s('make_drink', { name: 'Pull the Shot', game: 'pull', data: o }), s('serve', { cust: PICK })];
+      return { title: o.size + ' ' + o.name, custAt: { tag: 'till' }, steps: st }; };
+    const cups = { id: 'cups', tier: 2, every: [22, 30], first: 10, max: 1, patience: 120, make: () => ({ title: 'Cups piling up at pickup', steps: [s('hand_off', { game: 'handoff' })] }) };
     const pastry = () => ({ title: 'Pastries to go', custAt: { tag: 'till' }, steps: [s('take_order'), s('plate_pastry', { game: 'pastry', item: 'box' }), s('serve', { cust: PICK })] });
-    const forHere = () => { const o = mkOrder(h.pick(DRINKS.slice(3, 8))); return { title: 'For here: ' + o.name, custAt: { tag: 'till' }, steps: [s('take_order', { game: 'order', data: o }), s('steam_milk', { game: 'steam', data: o }), s('latte_art', { game: 'art', data: o }), s('serve', { cust: PICK })] }; };
+    const forHere = () => { const o = mkOrder(h.pick(DRINKS.slice(3, 8))); return { title: 'For here: ' + o.name, custAt: { tag: 'till' }, steps: [s('take_order'), s('steam_milk', { game: 'steam', data: o }), s('latte_art', { game: 'art', data: o }), s('serve', { cust: PICK })] }; };
     const usual = () => { const o = Object.assign(mkOrder(DRINKS[6]), { size: 'Small', milkKind: 'Whole', shotN: 2, usual: 'MR. LINDGREN: SMALL CORTADO, WHOLE' }); return { title: 'Mr. Lindgren, table two', custAt: { tag: 'till' }, steps: [s('take_order', { name: 'The Usual', game: 'order', data: o }), s('make_drink', { name: 'Pull the Shot', game: 'pull', data: o }), s('serve', { cust: PICK })] }; };
     const wipe = { id: 'wipe', filler: 1, make: () => ({ title: 'Quiet moment', steps: [s('wipe_tables', { any: 1 })] }) };
     return [
@@ -272,7 +272,7 @@ const SPEC = {
       { id: 'build', name: 'First regulars', share: .2, say: 'Marlow: "Doors. Warm the cup. If the cup is cold the coffee has already lost."', stream: [
         { id: 'order', every: [9, 13], first: 1, max: 2, patience: 120, make: drink(false) }, { id: 'usual', every: [14, 20], first: 10, limit: 1, patience: 130, make: usual }, wipe] },
       { id: 'rush', name: 'The 8:15', share: .28, say: 'Tobi: "The 8:15 is in. They are ALL looking at their watches."', stream: [
-        { id: 'order', every: [4, 7], first: 0, max: 3, patience: 110, make: drink(true) }, { id: 'pastry', every: [14, 20], first: 6, max: 1, patience: 110, make: pastry }] },
+        { id: 'order', every: [4, 7], first: 0, max: 3, patience: 110, make: drink(true) }, cups, { id: 'pastry', every: [14, 20], first: 6, max: 1, patience: 110, make: pastry }] },
       { id: 'lull', name: 'Mid-morning lull', share: .22, say: 'Suki: "It has gone quiet. Do not look at my screen."', stream: [
         { id: 'here', tier: 2, every: [12, 18], first: 2, max: 1, patience: 130, make: forHere }, { id: 'order', every: [11, 16], first: 5, max: 2, patience: 125, make: drink(false) },
         { id: 'pastry', every: [16, 24], first: 9, max: 1, patience: 120, make: pastry }, wipe] },

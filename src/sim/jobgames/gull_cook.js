@@ -211,10 +211,10 @@ const SPEC = {
         { id: 'dice', make: () => ({ title: 'Mise en place', steps: [s('mise', { game: 'brunoise' })] }) },
         { id: 'base', tier: 2, make: () => ({ title: 'The mother sauces', steps: [s('season', { name: 'Season the Base', game: 'season' })] }) },
         { id: 'gull', make: () => ({ title: 'Four o\'clock. Somebody is at the door.', steps: [s('sardine', { game: 'sardine' })] }) }] },
-      { id: 'build', name: 'First tables', share: .2, say: 'Celeste: "Doors. Table two are celebrating. Cook accordingly."', stream: [tk(18, 24, 1), sauce, again] },
+      { id: 'build', name: 'First tables', share: .2, say: 'Celeste: "Doors. Table two are celebrating. Cook accordingly."', stream: [tk(22, 30, 1), sauce, again] },
       { id: 'rush', name: 'A full book', share: .28, say: 'Chef whispers: "Full book. Nobody runs. Nobody is sorry."', must: [
         { id: 'board', tier: 3, par: true, make: () => ({ title: 'Five tickets at once', steps: [s('call_board', { game: 'board' })] }) },
-        { id: 'gold', par: true, make: () => { const t = table(true)(); return t; } }], stream: [tk(10, 14, 2), chk] },
+        { id: 'gold', par: true, make: () => { const t = table(true)(); return t; } }], stream: [tk(16, 22, 1), chk] },
       { id: 'lull', name: 'Last tables', share: .16, say: 'Sol: "It is Tuesday somewhere. There is tart. Chef has had two slices."', stream: [tk(20, 28, 1), chk, again] },
       { id: 'close', name: 'Close down', share: .16, say: 'Mo: "A clean plate coming back is the only review that I read."', must: [
         { id: 'away', make: () => ({ title: 'Label, date, put away', steps: [s('walk_in', { name: 'Pull for Tomorrow', game: 'walkin' })] }) },
