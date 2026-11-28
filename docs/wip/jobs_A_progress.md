@@ -44,3 +44,16 @@ Files: `src/sim/jobgames/barista.js`, `line_cook.js`, `bartender.js`, shared bas
 - Open: round-1 ticket chains have 3 game steps (barista order+pull+steam, line_cook ticket+cook+plate); under the new clock few are finished per shift. They pass, but should be cut to 2 games.
 - CORRECTION: hair_stylist shift L4 FAILS in the tool (reproduced 3 times): the first game (sweep) never ends within the bot's 120 s, 1 step, must 0/2. The same game at L4 alone passes (4 runs). A screenshot of a L4 shift started at 10:00
   shows the "You got woozy ... Bayside Clinic" collapse dialog, so the suspected cause is the needs collapse opening a modal that freezes the game (harness / engine side), not verified further. L1-L3 pass.
+
+## ROUND 3 (retail_associate, hotel_bell) + follow-ups: complete
+- hair_stylist L4 reconfirmed after the tool fix: passes (25 steps, must 7/7).
+- Round-1 chains cut to two games: barista drink = order + (steam for milk drinks, else pull); handoff is its own tier-2 ticket; for-here = steam + art. line_cook T2+ = ticket + cook, plate plain; T1 = (chop or fry) + plate;
+  plating is its own tier-2 ticket "Dot has plates waiting". gull_cook: one table at a time, longer gaps. L3 reruns pass: barista 6/6, line_cook 8/8, gull_cook 9/9 (fire x6, plate x5).
+- retail_associate (order 143), 7 games: T1 `fold` (drag fold handles in the garment's own order), `rail` (turn hangers, drag into size order, pick the missing size), `till` (return: find the receipt line, count the refund out);
+  T2 `fitting` (count hangers in and out, how many still inside), `suit` (one piece fits three things they said); T3 `tags` (percent off in your head), `window` (theme + budget + a hat for Lord Byron: the responsibility game).
+  Phases: Opening the floor > The noon walkers (wave on lap three) > The sale afternoon (tags T3) > A quiet hour (window T3) > Closing. Shifts L1-L4 pass (5/5, 5/5, 7/7, 7/7).
+- hotel_bell (order 144), 8 games: T1 `cart` (stack heavy under light, balance two sides), `keys` (lookalike room numbers), `bell` (710: fetch two, answer the third);
+  T2 `checkin` (what you notice vs what they say), `where` (real city places), `lost` (booking under another name); T3 `evening` (dinner + show + ride with times that join up), `board` (suite and walk on a full night: the responsibility game).
+  Phases: Before check-in > Check-in time > The evening rush (lost T2, board T3) > The brass bell > Night handover. Shifts L1-L4 pass (4/4, 5/5, 7/7, 7/7).
+- Bug found by the L4 shift and fixed: `lost` could drop the right booking from the list (scored 0.00); fixed, rerun 3 times + L2 and L4 shifts.
+- Not rerun after the `lost` fix: hotel_bell L1 and L3 shifts (L1 has no `lost`).
