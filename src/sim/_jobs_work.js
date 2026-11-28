@@ -190,6 +190,8 @@ export function start(job, level, sh) {
   try { const b = G.social && G.social.boss && G.social.boss(job.id); if (b && G.social.meet && !(G.social.known() || []).includes(b)) { G.social.meet(b); const nm = (CAST_BY_ID[b] && CAST_BY_ID[b].short) || b; for (const it of (G.scene && G.scene.interactables) || []) if (it.npc === b && it.label === 'Say hello') it.label = 'Talk to ' + nm; } } catch (e) { /* optional */ }
   if (inRoom() && G.crowd && G.crowd.reserve) for (const tag of job.workLoop.stations) for (const fx of fxList(tag)) if (fx.staff || tag === 'own_desk') { try { G.crowd.reserve(fx); W.res.push(fx); } catch (e) { /* optional */ } }
   update(0);
+  /* REAL-PLAY QA: a job with a SPEC has no desk step, so a shift clocked in in job.deskRoom (the station hall) needs to be shown the way to job.room: nothing spawns until the player is there */
+  if (W.spec && job.deskRoom && G.scene && G.scene.id === 'int:' + job.deskRoom) safe(() => { const c = G.navGoals.current(); if (!c || c.id !== 'pin') G.navGoals.set({ room: job.room, label: 'This way to your post: the shift is worked through here', short: 'your post', name: 'your post', done: () => !W || G.scene.id === W.roomId }); W.pin = true; });
   if (W.desk) safe(() => { const fx = fxList('station_info')[0] || null; if (fx) { G.navGoals.set({ room: job.deskRoom, find: { x: fx.x, y: fx.y, h: 2 }, label: 'Information desk: a traveller is waiting', short: 'Information desk', name: 'the Information desk', near: 2.2 }); W.pin = true; } });
 }
 /** the desk step is over (answered, or skipped by walking into job.room first): the rest of the shift runs in job.room as usual */
@@ -210,7 +212,10 @@ export function stop() {
   city.set('shift', null); dropCarry(); W = null; G.emit('jobs:hud');
 }
 /** pause the stream (auto-work): customers leave, tickets are cleared */
-export function pause(b) { if (!W) return; W.paused = b; if (b) { for (const o of W.orders) if (o.cust) leave(o.cust); W.orders = []; dropCarry(); } sync(); }
+export function pause(b) { if (!W) return; W.paused = b; if (b) { for (const o of W.orders) { if (o.cust) leave(o.cust);
+    /* REAL-PLAY QA: a checklist (must) ticket that is cleared here (the clock-in card pauses the stream right after the opening ticket spawned) must be able to come back:
+       it has limit 1 and blocks the next one through mustOpen, so without this the whole opening checklist was lost and the HUD stayed empty until the next phase */
+    if (o.must) W.n[o.tpl] = Math.max(0, (W.n[o.tpl] || 1) - 1); } if (W.spec) W.mustOpen = 0; W.orders = []; dropCarry(); } sync(); }
 export function onScene() { if (!W) return; if (W.desk && G.scene.id === 'int:' + (W.job.room || W.job.venue)) handOff(true);   /* walked up before the desk ticket: skip it */
   if (G.scene.id === W.roomId && G.scene !== W.scene) { const old = W.scene; if (old && old.ents) for (const c of W.custs) { const i = old.ents.indexOf(c); if (i >= 0) old.ents.splice(i, 1); }   /* no customer left standing in the room we came from */
     W.scene = G.scene; W.custs = []; W.its = []; for (const o of W.orders) { o.cust = null; const st = o.steps[o.i]; if (st && !st.city) resolve(o, st); } } sync(); }
@@ -248,7 +253,10 @@ function stepUse(o, oi) {
     G.startActivity({ label: st.name, anim: t.anim, minutes: mins, rate: mins / dur, at: ps.at || undefined, jobTask: true, done: () => { back(); if (W && W.orders.indexOf(o) >= 0) complete(o, q); }, cancel: back });
   };
   if (!st.mini) return go(st.wrong ? .5 : 1);
-  W.lock = true; (typeof st.mini === 'function' ? Promise.resolve().then(st.mini).catch(e => { console.error(e); return .5; }) : mini(st.mini)).then(q => { if (!W) return; W.lock = false; if (q === null || q === undefined || W.orders.indexOf(o) < 0 || o.steps[o.i] !== st) return; go(q); });
+  /* REAL-PLAY QA: a `run` set piece (it may take the player into another room: the commuter coach, the lantern room) switches the work loop's own guidance off while it runs:
+     no "back to work" guide arrow pointing at the way out, no station arrows. W.paused does exactly that (nothing spawns or expires meanwhile: the clock is held anyway). */
+  const setPiece = !!st.run && !W.paused; if (setPiece) { W.paused = true; safe(() => G.emit('jobs:hud')); }
+  W.lock = true; (typeof st.mini === 'function' ? Promise.resolve().then(st.mini).catch(e => { console.error(e); return .5; }) : mini(st.mini)).then(q => { if (!W) return; if (setPiece) W.paused = false; W.lock = false; if (q === null || q === undefined || W.orders.indexOf(o) < 0 || o.steps[o.i] !== st) return; go(q); });
 }
 /** a step is finished with quality q 0..1 (the UI path and debugStep both end here) */
 export function complete(o, q = 1) {

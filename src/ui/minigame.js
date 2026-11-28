@@ -681,6 +681,11 @@ export function play(def) {
     const sheet = el('div.mg' + (innerWidth > innerHeight * 1.15 ? '.side' : ''), { role: 'dialog', 'aria-label': def.title || 'Mini-game' },
       el('div.mg-head', null, def.icon ? iconEl(def.icon, 2) : null, el('div.mg-tt', null, el('b', { text: def.title || '' }), el('small', { text: def.sub || `Level ${lvl}` })), autoBtn, pauseBtn, quitBtn), hint, stage, cap, binsEl, pips);
     root().append(sheet); offTip(sheet);
+    /* REAL-PLAY QA: in portrait the sheet covers the lower half of the screen, and the character (the middle of the screen) with it. While a game is open the camera looks a
+       little past the player so that they stand in the free strip above the sheet. Nothing is done when somebody else already steers the camera (G.camTarget set). */
+    let camMine = null; const liftCam = () => { try { if (sheet.classList.contains('side') || G.camTarget || !G.player || !G.toScreen || open !== me) return; const r = sheet.getBoundingClientRect(), p = G.player, a = G.toScreen(p.x, p.y, p.z || 0), b = G.toScreen(p.x + 1, p.y + 1, p.z || 0), per = b.y - a.y, want = Math.max(150, r.top * .62), k = per > 2 ? (a.y - want) / per : 0;
+      if (k > .4) G.camTarget = camMine = { get x() { return G.player.x + k; }, get y() { return G.player.y + k; }, get z() { return G.player.z || 0; } }; } catch (e) { /* cosmetic */ } };
+    setTimeout(liftCam, 60);
     let paused = false, done = false, raf = 0, last = performance.now(), t = 0, count = def.count === 0 ? 0 : .9, pipN = 0, held = false;
     const env = { W: CW, H: CH, lvl, d, def, theme, rnd: Math.random, icon: drawIcon,
       beat: (q, tag) => { try { def.onBeat && def.onBeat(q, tag); } catch (e) { /* cosmetic */ } },
@@ -712,6 +717,7 @@ export function play(def) {
     }
     function finish(res, fromEnd) {
       if (open !== me) return; if (!fromEnd && done && !res.aborted) return; done = true; cancelAnimationFrame(raf); if (paused) { paused = false; G.modal--; }
+      if (camMine && G.camTarget === camMine) G.camTarget = null;
       removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKeyUp, true); open = null; MG.cur = null; sheet.classList.add('out'); setTimeout(() => sheet.remove(), 160);
       resolve(Object.assign({ score: 0, stars: 0, auto: false, quit: false, stats: {} }, res));
     }

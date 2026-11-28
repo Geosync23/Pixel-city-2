@@ -65,3 +65,4 @@
 - The developer's firm is "Slack Water Software" ("Tidepool" is already a clothing brand).
 - city_clerk SPEC written (src/sim/jobgames/city_clerk.js, order 139, 33.7 KB): 8 games (counter, checkform, file, rush | records, minutes | clash, notice), all pass bot / idle / auto; shifts not yet run.
 - software_developer SPEC written (src/sim/jobgames/software_developer.js, order 140, 28.6 KB): 7 games (bug, pipe, standup | review, bisect | launch, rootcause), all pass bot / idle / auto; shifts not yet run.
+- cinema_projectionist SPEC written (src/sim/jobgames/cinema_projectionist.js, order 141, 29.6 KB): 7 games (thread, frame, house | changeover, splice | sync, week) + the premiere run set piece at tier 3; all games pass bot / idle / auto. Final run of all games + all shift levels for the three new jobs started.

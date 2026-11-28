@@ -17,7 +17,7 @@
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast } from '../../ui/kit.js';
-import { shell, frame, walkToStation, man } from './_station_agent_kit.js';
+import { shell, frame, walkToStation, man, arrow } from './_station_agent_kit.js';
 
 const JOB = 'dock_worker', COL = { RED: '#d8342e', BLUE: '#3b82d6', GREEN: '#3fae5a', YELLOW: '#f2c230' }, COLK = Object.keys(COL), WOOD = '#c99a62', WOODD = '#8a5a3a';
 function crate(g, x, y, w, h, stripe, o = {}) { K.box(g, x, y, w, h, o.heavy ? '#a8784a' : WOOD); K.R(g, x + 1, y + Math.floor(h / 2) - 1, w - 2, 3, stripe || WOODD); K.R(g, x + 3, y + 1, 1, h - 2, WOODD); K.R(g, x + w - 4, y + 1, 1, h - 2, WOODD); if (o.heavy) K.text(g, 'H', x + w / 2, y + h - 7, '#3a2a1a', { align: 'c' }); }
@@ -132,7 +132,7 @@ function forkGame(E, ctx) {
       const r = S.r; K.R(g, OX - 2, OY - 2, W * CS + 4, H * CS + 4, K.INK); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const px = OX + x * CS, py = OY + y * CS, t = r.grid[y][x]; K.R(g, px, py, CS - 1, CS - 1, (x + y) % 2 ? '#b9b2a4' : '#c2bbad');
         if (x === W - 1 && y === 0) { K.R(g, px, py, CS - 1, CS - 1, K.GOLD); K.text(g, 'RAMP', px + 10, py + 7, K.INK, { align: 'c' }); } if (t === 1 || t === 2) crate(g, px + 2, py + 3, 15, 13, COL[COLK[t]]); else if (t === 3) man(g, px + 5, py + 2, 5, 2, '#f2c230'); else if (t === 4) K.sprite(g, ['k...k...', 'kk.kk..o', 'ooooo..o', 'ooooooo.', '.oooooo.', '.o.o.o..'], { o: '#e8843a', k: '#e8843a' }, px + 2, py + 5, 2); }
       const px = OX + r.x * CS + (r.bump > 0 ? Math.round(Math.sin(r.bump * 60) * 2) : 0), py = OY + r.y * CS; K.box(g, px + 3, py + 5, 13, 11, '#f2c230'); K.R(g, px + 5, py + 2, 8, 4, K.INK); K.disc(g, px + 5, py + 16, 2, K.INK); K.disc(g, px + 13, py + 16, 2, K.INK); crate(g, px + 6 + DIRS[r.dir][0] * 5, py + 1 + DIRS[r.dir][1] * 3, 9, 7, WOODD);
-      AB.forEach((q, k) => K.btn(g, q, AT[k], { col: '#f2d470' })); K.text(g, 'MOVES ' + r.moves, 4, 118, K.INK); K.text(g, 'BEST ' + r.par, 4, 126, '#5b5566'); if (r.err) K.text(g, 'BUMPS ' + r.err, 176, 118, '#8f1f1b', { align: 'r' });
+      AB.forEach((q, k) => { K.btn(g, q, null, { col: '#f2d470' }); arrow(g, q[0] + 14, q[1] + 9, k, K.INK, 2); }); K.text(g, 'MOVES ' + r.moves, 4, 118, K.INK); K.text(g, 'BEST ' + r.par, 4, 126, '#5b5566'); if (r.err) K.text(g, 'BUMPS ' + r.err, 176, 118, '#8f1f1b', { align: 'r' });
     },
     down(x, y, S) { const r = S.r, k = AB.findIndex(q => K.hit(q, x, y, 1)); if (k < 0) return; const nx = r.x + DIRS[k][0], ny = r.y + DIRS[k][1]; r.dir = k; if (nx < 0 || ny < 0 || nx >= W || ny >= H) return; const t = r.grid[ny][nx];
       if (t) { r.err++; r.bump = .3; S.buzz(); E.cap(t === 3 ? 'Kip: "Sorry! That was me. I was standing."' : t === 4 ? 'The orange cat does not move. You do.' : 'Gus: "Yellow line."'); return; } r.x = nx; r.y = ny; r.moves++;

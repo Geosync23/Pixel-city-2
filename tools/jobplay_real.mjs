@@ -39,7 +39,7 @@ const look = () => pg.evaluate(() => {
     plan: h && h.plan ? h.plan.name : '', n: h ? h.orders.length : 0, title: o ? o.title : '', step: cur ? cur.name : '', color: cur ? cur.color : null, oid: o ? o.id : 0, tk: tk && vis(tk) ? { x: tk.getBoundingClientRect().left + 60, y: tk.getBoundingClientRect().top + 14 } : null, missed: (G.state.jobs.shift || {}).missed || 0, clock: G.now().clock, last: !G.jobs.onShift() && G.jobs.lastSummary ? !!G.jobs.lastSummary() : false, sheet: (() => { const r = G.minigame.sheetRect && G.minigame.sheetRect(); return r ? Math.round(r.top) : null; })(), psy: (() => { try { const q = G.toScreen(p.x, p.y, 1); return Math.round(q.y); } catch (e) { return null; } })() };
 });
 const snap = () => pg.evaluate(() => { const c = G.minigame.MG.cur; if (!c) return null; const s = c.state(), w = s.want || {}, P = (x, y) => c.toClient(x, y); let bin = null; if (w.type === 'bin' && c.bins && c.bins.children[w.i]) { const r = c.bins.children[w.i].getBoundingClientRect(); bin = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
-  return { done: s.done, counting: s.counting, w, a: w.x !== undefined ? P(w.x, w.y) : null, b: w.tx !== undefined ? P(w.tx, w.ty) : null, bin }; });
+  return { done: s.done, counting: s.counting, w, a: w.x !== undefined ? P(w.x, w.y) : null, b: w.tx !== undefined ? P(w.tx, w.ty) : null, via: (w.via || []).map(v => P(v[0], v[1])), bin }; });
 const M = pg.mouse; let holding = false, lastAct = 0;
 /* one human-paced input into the open game (called every loop tick while a game is open) */
 async function gameTick() {
@@ -49,19 +49,22 @@ async function gameTick() {
   if (w.type === 'hold' && s.a) { if (!holding && since > 250) { await M.move(s.a.x, s.a.y); await M.down(); holding = true; } return; }
   if (since < 380) return;   /* a person needs a moment between two inputs (timing games tell us the moment through ready) */
   if (w.type === 'tap' && s.a) { await M.move(s.a.x, s.a.y); await M.down(); await sleep(30); await M.up(); }
-  else if (w.type === 'drag' && s.a && s.b) { await M.move(s.a.x, s.a.y); await M.down(); await M.move(s.b.x, s.b.y, { steps: 8 }); await sleep(30); await M.up(); }
+  else if (w.type === 'drag' && s.a && s.b) { await M.move(s.a.x, s.a.y); await M.down(); for (const v of s.via) await M.move(v.x, v.y, { steps: 6 }); await M.move(s.b.x, s.b.y, { steps: 8 }); await sleep(30); await M.up(); }
   else if (w.type === 'bin' && s.bin) { await M.move(s.bin.x, s.bin.y); await M.down(); await M.up(); } lastAct = Date.now();
 }
 const R = { job, level: lvl, secs: {}, games: {}, toasts: [], stalls: [], stuck: [], covered: [], cards: [], phases: [], errors: [] }, add = (k, dt) => { R.secs[k] = (R.secs[k] || 0) + dt; };
-const t0 = Date.now(); let prev = Date.now(), phase = '', gameOpen = '', stallAt = 0, stallWhat = '', stepKey = '', stepSince = Date.now(), lastTap = 0, taps = 0, ended = false, sawShift = false, cardClicks = 0;
+const t0 = Date.now(); let gshot = 0, gshots = 0, prev = Date.now(), phase = '', gameOpen = '', stallAt = 0, stallWhat = '', stepKey = '', stepSince = Date.now(), lastTap = 0, taps = 0, ended = false, sawShift = false, cardClicks = 0;
 while ((Date.now() - t0) / 1000 < MAX) {
   const s = await look(), now = Date.now(), dt = (now - prev) / 1000; prev = now; let state = 'wait';
   if (s.on) sawShift = true;
   if (s.on && s.plan && s.plan !== phase) { phase = s.plan; R.phases.push([Math.round((now - t0) / 1000), phase, s.clock]); log(`  ${((now - t0) / 1000).toFixed(0)}s  phase: ${phase} (${s.clock})`); await shot(phase); }
-  if (s.game) { state = 'play'; if (gameOpen !== s.game.title) { gameOpen = s.game.title; const id = s.game.id || s.game.title; R.games[id] = (R.games[id] || 0) + 1; if (s.sheet !== null && s.psy !== null && s.psy > s.sheet + 6) R.covered.push([id, 'player at y ' + s.psy + ' under the sheet (top ' + s.sheet + ')']); } await gameTick(); }
+  if (gshot && now > gshot) { gshot = 0; await shot('game_' + gameOpen); }
+  if (s.game) { state = 'play'; if (gameOpen !== s.game.title) { gameOpen = s.game.title; if (gshots++ < 4) gshot = now + 1500; const id = s.game.id || s.game.title; R.games[id] = (R.games[id] || 0) + 1; if (s.sheet !== null && s.psy !== null && s.psy > s.sheet + 6) R.covered.push([id, 'player at y ' + s.psy + ' under the sheet (top ' + s.sheet + ')']); } await gameTick(); }
   else { gameOpen = ''; if (holding) { await M.up(); holding = false; }
     if (s.btns.length) { state = 'card'; if (now - lastTap > 900) { const b = s.btns.find(q => /work the shift/i.test(q.t)) || s.btns.find(q => !/^x$|skip|auto|end shift|sure/i.test(q.t)) || s.btns[0]; R.cards.push(b.t); cardClicks++; await M.move(b.x, b.y); await M.down(); await sleep(40); await M.up(); lastTap = Date.now(); if (!s.on && sawShift && s.last) { ended = true; } } }
-    else if (s.story || s.cut) { state = 'card'; if (now - lastTap > 700) { await M.move(195, 300); await M.down(); await sleep(30); await M.up(); lastTap = Date.now(); } }
+    else if (s.story || s.cut || s.modal) { state = 'card'; if (now - lastTap > 650) {   /* a story beat: pick the first wide choice button, else tap the dialogue box to go on */
+        const c = await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].map(e => [e, e.getBoundingClientRect()]).filter(q => q[1].width > 180 && q[1].top > 300 && q[1].height > 20 && getComputedStyle(q[0]).visibility !== 'hidden')[0]; return b ? { x: b[1].left + b[1].width / 2, y: b[1].top + b[1].height / 2, t: b[0].textContent.trim().slice(0, 50) } : null; });
+        if (c) R.cards.push(c.t); await M.move(c ? c.x : 195, c ? c.y : 690); await M.down(); await sleep(30); await M.up(); lastTap = Date.now(); } }
     else if (!s.on) { if (sawShift) { ended = true; } state = 'card'; }
     else if (s.busy) state = s.busy.job ? 'task' : 'wait';
     else if (s.moving) state = 'walk';
@@ -71,7 +74,11 @@ while ((Date.now() - t0) / 1000 < MAX) {
         /* the HUD ticket, exactly as a finger: a real click on .jh-tk. A colored step (several marked fixtures) is tapped in the room instead. */
         if (s.color) await pg.evaluate(col => { const it = (G.scene.interactables || []).find(i => i._o && i._color === col) || (G.scene.interactables || []).find(i => i._o); if (it) G.useInteractable(it); }, s.color);
         else if (s.tk) { await M.move(s.tk.x, s.tk.y); await M.down(); await sleep(30); await M.up(); }
-        else await pg.evaluate(id => G.jobs.goStep(id), s.oid); }
+        else await pg.evaluate(id => G.jobs.goStep(id), s.oid);
+        /* the ticket is somewhere else: do what the toast says, the way a player would (the exit mat / the workplace door) */
+        await sleep(200); const hint = await pg.evaluate(() => { const t = window.__toasts[window.__toasts.length - 1]; return t && performance.now() - t[0] < 1500 ? t[1] : ''; });
+        if (/Head out into the city/i.test(hint)) { await pg.evaluate(() => { const it = (G.scene.interactables || []).find(i => i.exit); if (it) G.useInteractable(it); }); R.exits = (R.exits || 0) + 1; }
+        else if (/Back at the workplace/i.test(hint)) { await pg.evaluate(j => { const job = G.jobs.job(j), poi = 'door:' + job.venue, it = (G.scene.interactables || []).find(i => i.poi && (i.poi === poi || i.poi.id === poi)); if (it) G.useInteractable(it); else window.__toasts.push([performance.now(), 'DRIVER: no door interactable for ' + poi]); }, job); R.enters = (R.enters || 0) + 1; } }
       if (now - stepSince > 25000) { R.stuck.push([Math.round((now - t0) / 1000), s.title + ' > ' + s.step, s.scene]); log(`  STUCK ${s.title} > ${s.step} in ${s.scene}`); await shot('stuck'); await pg.evaluate(() => { try { G.jobs.debugStep(); } catch (e) { /* gone */ } }); stepSince = now; } } }
   if (state !== 'wait' && state !== 'idle') { stepSince = now; }
   /* a stretch where nothing can be done: empty HUD, or waiting without walking / working / playing */

@@ -34,7 +34,7 @@ function gValves(E) {
 
 /* ---------- 2. prune: just above the highest bud that faces out. Dead wood at the base ---------- */
 function gPrune(E) {
-  const n = 4 + (E.d > .6 ? 1 : 0), g = base(E, 12 + n * 6), CX = 90, stems = Array.from({ length: n }, (_, i) => { const x = 18 + i * (144 / (n - 1)), out = x < CX ? -1 : x > CX ? 1 : (Math.random() < .5 ? -1 : 1), dead = Math.random() < .2, buds = [22, 36, 50, 64].map(y => ({ y, side: Math.random() < .5 ? 1 : -1 })); if (!buds.some(b => b.side === out)) buds[K.irnd(1, 3)].side = out; if (buds[0].side === out && Math.random() < .6) buds[0].side = -out;
+  const n = 4 + (E.d > .6 ? 1 : 0), g = base(E, 12 + n * 6), CX = 90, stems = Array.from({ length: n }, (_, i) => { const x = 18 + i * (144 / (n - 1)), out = x < CX ? -1 : x > CX ? 1 : (Math.random() < .5 ? -1 : 1), dead = Math.random() < .2, buds = [22, 36, 50, 64].map(y => ({ y, side: Math.random() < .5 ? 1 : -1 })); if (!buds.some(b => b.side === out)) buds[K.irnd(1, 3)].side = out; if (buds[0].side === out && Math.random() < .6) buds[0].side = -out; if (!buds.some(b => b.side === out)) buds[K.irnd(1, 3)].side = out;
     return { x, out, dead, buds, ans: dead ? 4 : buds.findIndex(b => b.side === out), cut: -1 }; }), my = k => (k === 4 ? 80 : stems[0].buds[k].y - 5); let done = 0, sum = 0;
   g.timeup = () => g.finish(sum / n * .6);
   g.update = dt => { g.tick(dt); };
