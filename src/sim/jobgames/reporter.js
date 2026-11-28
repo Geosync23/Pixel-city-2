@@ -80,7 +80,7 @@ function crop(E, ctx) {
       if (r.kind === 'THUMB') { K.disc(g, r.dx, PY + 4, 14, '#f1c7a5'); K.disc(g, r.dx, PY + 2, 9, '#ffe0d0'); } else if (r.kind === 'LAMP POST') { R(g, r.dx - 2, PY + 6, 4, 62, '#3a3a50'); R(g, r.dx - 6, PY + 4, 12, 5, '#3a3a50'); } else if (r.kind === 'PHOTOBOMB') { R(g, r.dx - 6, r.sy + 8, 12, 16, '#e05a3a'); K.face(g, r.dx - 6, r.sy - 4, r.face + 311, 1); R(g, r.dx - 9, r.sy - 10, 3, 8, '#f1c7a5'); R(g, r.dx + 7, r.sy - 10, 3, 8, '#f1c7a5'); } else { box(g, r.dx - 16, PY + 40, 32, 18, '#f2c230'); R(g, r.dx - 12, PY + 43, 10, 6, '#a8dcf0'); K.disc(g, r.dx - 9, PY + 59, 3, INK); K.disc(g, r.dx + 9, PY + 59, 3, INK); }
       g.globalAlpha = .62; R(g, PX, PY, r.fx - PX, PH, INK); R(g, r.fx + FW, PY, PX + PW - r.fx - FW, PH, INK); R(g, r.fx, PY, FW, r.fy - PY, INK); R(g, r.fx, r.fy + FH, FW, PY + PH - r.fy - FH, INK); g.globalAlpha = 1;
       const [a, b, d] = this.judge(r), c = S.fb > 0 ? (S.ok ? GOOD : BAD) : '#fff'; R(g, r.fx, r.fy, FW, 1, c); R(g, r.fx, r.fy + FH - 1, FW, 1, c); R(g, r.fx, r.fy, 1, FH, c); R(g, r.fx + FW - 1, r.fy, 1, FH, c); for (let y = r.fy + 2; y < r.fy + FH; y += 4) { R(g, r.fx + Math.round(FW / 3), y, 1, 2, '#ffffffaa'); R(g, r.fx + Math.round(FW * 2 / 3), y, 1, 2, '#ffffffaa'); }
-      T(g, 'LEV: "' + r.kind + ' IN THE SHOT."', 6, 93, '#fff'); T(g, a && b && d <= 4 ? 'THAT IS THE PICTURE' : !a ? 'THE PERSON IS CUT OFF' : !b ? 'CLUTTER IN THE FRAME' : 'NEARLY', 6, 100, a && b && d <= 4 ? '#7ae08a' : '#ffb0a0'); K.btn(g, GO, 'CROP', { col: '#ffd84a' });
+      T(g, 'LEV: "' + r.kind + ' IN THE SHOT."', 6, 93, '#fff'); if (ctx.level <= 2) T(g, a && b && d <= 4 ? 'THAT IS THE PICTURE' : !a ? 'THE PERSON IS CUT OFF' : !b ? 'CLUTTER IN THE FRAME' : 'NEARLY', 6, 100, a && b && d <= 4 ? '#7ae08a' : '#ffb0a0'); K.btn(g, GO, 'CROP', { col: '#ffd84a' });
     },
     down(r, x, y, S) { if (K.hit(GO, x, y, 2)) { const [a, b, d] = this.judge(r), q = !a ? .1 : !b ? .45 : d <= 4 ? 1 : d <= 9 ? .8 : .65; S.spark(r.sx, r.sy, q >= .8); S.end(q, q >= 1 ? K.pick(['LEV: "FRONT PAGE."', 'ON THE THIRD. CLEAN.', 'MAX WILL GIVE IT A TITLE']) : !a ? 'THE PERSON IS CUT OFF' : !b ? 'THE ' + r.kind + ' IS STILL IN IT' : 'A LITTLE OFF THE LINE'); return; } if (y < PY + PH + 4) r.drag = [x - r.fx, y - r.fy]; },
     move(r, x, y) { if (!r.drag) return; r.fx = Math.round(K.clamp(x - r.drag[0], PX, PX + PW - FW)); r.fy = Math.round(K.clamp(y - r.drag[1], PY, PY + PH - FH)); },
@@ -126,7 +126,7 @@ function facts(E, ctx) {
   E.cap('Tap a fact in your draft to change it. Trust the card and the cutting. A neighbor is not a source.');
   return rounds(E, { n: 2, time: 18, by: 8,
     make() {
-      const np = K.pick(NAMEP), age = K.irnd(31, 89), yr = K.irnd(1921, 1988), cnt = K.irnd(12, 98), sw = n => { const s = String(n), a = s.split(''); [a[a.length - 1], a[a.length - 2]] = [a[a.length - 2], a[a.length - 1]]; const v = a.join(''); return v === s ? String(n + 1) : v; };
+      const np = K.pick(NAMEP), age = K.irnd(31, 89), yr = K.irnd(1921, 1988), cnt = K.irnd(12, 98), sw = n => { const s = String(n), a = s.split(''); [a[a.length - 1], a[a.length - 2]] = [a[a.length - 2], a[a.length - 1]]; const v = a.join(''); return v === s || v[0] === '0' ? String(n + 10) : v; };
       const F = K.shuffle([['WHO', np[0], np[1]], ['AGE', String(age), sw(age)], ['SINCE', String(yr), sw(yr)], ['HOW MANY', String(cnt), sw(cnt)]]).slice(0, 3).map(f => ({ l: f[0], t: f[1], a: f[2], v: f[1] }));
       const trap = K.irnd(0, 2); let g = 0; do { F.forEach(f => { f.v = Math.random() < .5 ? f.t : f.a; }); } while ((F.every(f => f.v === f.t) || F.every(f => f.v !== f.t)) && g++ < 50);
       return { F, trap, sure: K.pick(SURE), hear: K.pick(HEAR), hearN: lv >= 3 ? 3 : 2 };
@@ -134,7 +134,7 @@ function facts(E, ctx) {
     draw(g, r, S) {
       R(g, 0, 8, 180, 152, '#cfd8dc'); K.card(g, 4, 10, 172, 64, '#fff'); T(g, 'YOUR DRAFT', 8, 13, '#b8452f'); T(g, 'TAP TO CHANGE', 172, 13, '#9a8f80', { align: 'r' });
       r.F.forEach((f, k) => { const b = CH(k), res = S.fb > 0; T(g, f.l, 8, b[1] + 5, '#3a6a7a'); box(g, b[0], b[1], b[2], b[3], res ? (f.v === f.t ? '#bfe8b0' : '#ffb0a0') : '#fff4c8'); T(g, f.v, b[0] + 38, b[1] + 5, INK, { align: 'c' }); });
-      K.card(g, 4, 80, 84, 50, PAPER); T(g, r.sure, 8, 83, '#3a7a34'); R(g, 6, 90, 80, 1, '#c8b890'); r.F.forEach((f, k) => { T(g, f.l, 8, 94 + k * 9, '#7a6a55'); T(g, f.t, 85, 94 + k * 9, INK, { align: 'r' }); }); box(g, 58, 119, 28, 9, '#00000000', '#3a7a34'); R(g, 59, 120, 26, 7, PAPER); T(g, 'ON FILE', 60, 121, '#3a7a34');
+      K.card(g, 4, 80, 84, 50, PAPER); T(g, r.sure, 8, 83, '#3a7a34'); R(g, 6, 90, 80, 1, '#c8b890'); r.F.forEach((f, k) => { T(g, f.l, 8, 94 + k * 9, '#7a6a55'); T(g, f.t, 85, 94 + k * 9, INK, { align: 'r' }); }); box(g, 53, 119, 33, 9, PAPER, '#3a7a34'); T(g, 'ON FILE', 56, 121, '#3a7a34');
       K.card(g, 92, 80, 84, 50, '#f0e8f8'); T(g, r.hear, 96, 83, '#7a3b6a'); R(g, 94, 90, 80, 1, '#c8b8d0'); let n = 0; r.F.forEach((f, k) => { if (k !== r.trap && n >= r.hearN - 1) return; if (k !== r.trap) n++; T(g, f.l, 96, 94 + k * 9, '#7a6a55'); T(g, k === r.trap ? f.a : f.t, 173, 94 + k * 9, INK, { align: 'r' }); }); T(g, '"I THINK"', 134, 121, '#7a3b6a', { align: 'c' });
       K.btn(g, GO, 'CHECKED', { col: '#ffd84a' });
     },
@@ -247,6 +247,7 @@ const SPEC = {
   shift: (level, h) => {
     const s = h.s, t = h.tier, si = K.irnd(0, STORIES.length - 1), st = STORIES[si], d = { story: si }, other = () => ({ story: (si + K.irnd(1, STORIES.length - 1)) % STORIES.length });
     const brief = (title, file) => ({ title, steps: [s('brief', { game: 'headline', data: other() }), file && s('file', { name: 'Hand It to Max' })] });
+    const pic = title => ({ title, steps: [s('crop_photo', { game: 'crop', data: other() }), s('file', { name: 'Show It to Max' })] });
     const field = async ctx => { const a = await ctx.play('interview', { data: d }); if (a === null || a === undefined) return null; const b = await ctx.play('crop', { data: d }); return b === null || b === undefined ? a : (a + b) / 2; };
     return [
       { id: 'open', name: 'Morning conference', share: .12, say: 'Max: "Who cares? I\'m asking. It\'s the question."',
@@ -256,11 +257,11 @@ const SPEC = {
         stream: [{ id: 'phone', every: [60, 80], first: 75, make: () => brief('150 words from the telephone', true) }, { id: 'tidy', filler: 1, make: () => ({ title: 'Between stories', steps: [s('write_it', { name: 'Check Every Name' })] }) }] },
       { id: 'lull', name: 'At the desk', share: .2, say: 'Mr. Quill: "I am writing nine hundred words about a soup. Do not speak to me. It is a serious soup."',
         must: [t >= 2 ? { id: 'write', make: () => ({ title: 'Write it: ' + st.slug, steps: [s('write_it', { game: 'pyramid', data: d })] }) } : { id: 'write', make: () => ({ title: 'A headline for ' + st.slug, steps: [s('write_it', { game: 'headline', data: d, name: 'Write the Headline' })] }) }],
-        stream: [{ id: 'phone', every: [50, 65], first: 30, make: () => brief('Edwina has a line for you', true) }, { id: 'tidy', filler: 1, make: () => ({ title: 'A quiet newsroom', steps: [s('write_it', { name: 'Check Every Name' })] }) }] },
+        stream: [{ id: 'phone', every: [50, 65], first: 30, make: () => (Math.random() < .5 ? pic('Lev has a picture for page five') : brief('Edwina has a line for you', true)) }, { id: 'tidy', filler: 1, make: () => ({ title: 'A quiet newsroom', steps: [s('write_it', { name: 'Check Every Name' })] }) }] },
       { id: 'rush', name: 'The five o\'clock deadline', share: .25, say: 'Max: "Your first line is your last chance. Nobody reads a second line out of politeness."',
         must: [t >= 2 ? { id: 'head', par: true, make: () => ({ title: 'The headline has to fit', steps: [s('brief', { game: 'headline', data: d, name: 'Fit the Headline' }), s('file')] }) } : { id: 'pic', par: true, make: () => ({ title: 'Lev\'s picture for your story', steps: [s('crop_photo', { game: 'crop', data: d }), s('file')] }) },
           { id: 'cut', tier: 3, par: true, make: () => ({ title: 'Twelve lines over', steps: [s('cut_copy', { game: 'cut' })] }) }],
-        stream: [{ id: 'phone', every: [32, 42], first: 20, make: () => brief('A late brief', true) }, { id: 'tidy', filler: 1, make: () => ({ title: 'Waiting on the proof', steps: [s('write_it', { name: 'Read It Once More' })] }) }] },
+        stream: [{ id: 'phone', every: [32, 42], first: 20, make: () => (Math.random() < .5 ? pic('A picture for the late page') : brief('A late brief', true)) }, { id: 'tidy', filler: 1, make: () => ({ title: 'Waiting on the proof', steps: [s('write_it', { name: 'Read It Once More' })] }) }] },
       { id: 'close', name: 'The page goes', share: .15, say: 'Lev: "Front page, above the fold."',
         must: [{ id: 'front', tier: 3, make: () => ({ title: 'Tomorrow\'s front page', steps: [s('front_page', { game: 'layout' })] }) }, { id: 'last', make: () => brief('One last brief before the page goes', true) }] },
     ];

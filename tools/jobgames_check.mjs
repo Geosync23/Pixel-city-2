@@ -81,7 +81,7 @@ if (!has('nogames')) for (const g of info.games) {
 }
 if (!has('noshift') && !only) for (const lvl of L || [1, 2, 3, 4]) {
   const e0 = errs.length; await boot();
-  const ok = await pg.evaluate(async ([j, l]) => { G.jobs.quiet = true; try { const jb = G.jobs.job(j), tod = ((G.state.t % 1440) + 1440) % 1440, d = (((jb.shifts.start * 60 - tod) % 1440) + 1440) % 1440; const fill = () => { for (const nd of ['hunger', 'energy', 'hygiene', 'bladder', 'social', 'fun']) try { G.needs.set(nd, 90); } catch (e) { } }; fill(); for (let left = d; left > 0; left -= 120) { G.advance(Math.min(120, left)); fill(); } } catch (e) { }   /* clock in at the job's own start hour (night jobs) */ const r = await G.jobs.debugStart(j, l); return !!r && !!G.jobs.onShift(); }, [job, lvl]);
+  const ok = await pg.evaluate(async ([j, l]) => { G.jobs.quiet = true; try { const jb = G.jobs.job(j), tod = ((G.state.t % 1440) + 1440) % 1440, d = (((jb.shifts.start * 60 - tod) % 1440) + 1440) % 1440; const fill = () => { for (const nd of ['hunger', 'energy', 'hygiene', 'bladder', 'social', 'fun']) try { G.needs.set(nd, 90); } catch (e) { } }; fill(); for (let left = d > 600 ? 0 : d; left > 0; left -= 120)   /* only forward into the same day: a shift that began before 10:00 is clocked in late instead */ { G.advance(Math.min(120, left)); fill(); } } catch (e) { }   /* clock in at the job's own start hour (night jobs) */ const r = await G.jobs.debugStart(j, l); return !!r && !!G.jobs.onShift(); }, [job, lvl]);
   if (!ok) { FAIL(`shift L${lvl}: could not clock in`); continue; }
   const seen = new Set(), games = {}; let steps = 0, t0 = Date.now(), plan = null;
   while (Date.now() - t0 < 600000) {

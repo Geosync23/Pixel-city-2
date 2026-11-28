@@ -43,3 +43,16 @@
 - Shifts: museum_guide L1-L4 pass (must 6/6, 8/8, 10/10, 10/10). aquarist L1, L2 pass in the full run; L3, L4 printed "SPEC is not live" inside that same run but pass when run alone (--level 3, --level 4: 9/9 each). observatory_guide FAILS in the official tool at every level: the tool boots at 10:00 and the observatory shift ends after 2 steps (the venue is a night venue); with a private copy of the tool that boots at 18:00 (scratchpad c_check_t18.mjs, nothing else changed) L1-L4 pass (6/6, 6/6, 8/8, 8/8).
 - Round 1 under the new clock: librarian L3 9/9, nurse L3 8/8, office_analyst L3 9/9: no changes needed.
 - Requests for the lead: (1) jobgames_check boot time for night jobs (t = shift start); (2) look at why levels 3-4 of a 4-level run can come up "not live" after earlier levels (aquarist).
+
+# ROUND 3 (teacher, reporter)
+
+## teacher — DONE and tested (src/sim/jobgames/teacher.js, order 137)
+- Games (8): T1 register (names show for a few seconds, then tap who is called; L2+ one is absent), lesson (set piece: hold Explain, then call on a hand that has not answered yet; Juniper always has her hand up; tap the daydreamer; L2+ a wasp or the fire drill; L3+ the quiet one who knows), mark (real sums and spellings: star or cross on each line; L3+ the rubric stamp; tall), twig (find the twig that breathes). T2 reading (keep a finger under the word being read, at the child's pace), carpet (circle time: "thank you, next" after the full stop). T3 seating (drag-swap children until Mr. Calloway's notes hold; tall) and parents (true good thing, true hard thing, the step that helps, from the record; tall): both responsibility games.
+- Phases: The morning bell > Morning lessons > The lesson before lunch > After lunch > Home time. 9 goals. The lost tooth is a once-a-shift plain ticket.
+- Tested after the last edit: 8 of 8 games pass (lesson bot .98-.99), shifts L1-L4 pass (must 7/7, 7/7, 9/9, 9/9). Looked at all 16 shots.
+- Not done: playground duty (it would be another tap-before-too-late game).
+
+## reporter — games written and passing (src/sim/jobgames/reporter.js, order 138)
+- Games (7): T1 interview (pick the open question; hold the pencil only during the quotable sentence; ask them to spell the name), crop (drag the frame: person on a third, clutter out), headline (word tiles into a column of N letters: person + verb, no padding). T2 facts (draft against a trusted source and a hearsay source; tap to fix; tall), pyramid (drag paragraphs into order; tall). T3 cut (tap paragraphs out to fill the hole exactly, never the lede or quote; tall), layout (drag stories onto the front page: what leads; tall; responsibility).
+- One story per shift runs through every phase: Morning conference > Out on the story (take the slip, then a `run` set piece at assignment_place = interview + crop, T2 the morgue) > At the desk > The five o'clock deadline > The page goes. 8 goals.
+- reporter tested: 7 of 7 games pass (all bot 1.00), shifts L1-L4 pass (must 6/6, 6/6, 8/8, 8/8). After that run the desk stream was changed to mix picture tickets with briefs (headline was 8-9 of 27 steps); re-run follows.

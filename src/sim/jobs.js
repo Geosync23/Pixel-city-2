@@ -22,6 +22,7 @@
 //   go into JOB_TEXTS). A job may carry `room` (the room with its stations when it is not `venue`: the airport concourse / terminal) and `boss` (a speaker id that is
 //   not a cast.js person: texts are sent with the speaker's name, relationship is kept by G.jobStory). Clock-in hands over to G.jobStory.clockIn (a clock-in beat, then
 //   the "Work the shift / Skip to the end" card); the pay card waits for G.jobStory.shiftEnd (a clock-out beat).   roomOf(job) -> scene id of the workplace.
+import { MORE_IDS } from '../story/jobs_more.js';
 import { G } from '../core/game.js';
 import { JOBS, JOB_BY_ID, WORK_RULES, GIGS, GIG_RULES, shiftHours } from '../data/jobs.js';
 import { DISCOUNTS } from '../data/economy.js';
@@ -73,7 +74,7 @@ function clash(jobId) {
     for (let d = d0; d < d0 + 8; d++) { const T = shiftT(job, d); if (!T) continue; const a = L.find(x => x.t < T.end && x.t + (x.dur || 60) > T.start); if (a) return `${WD[d % 7]} ${hh(job.shifts.start)}-${hh(job.shifts.end % 24)} overlaps "${a.title}" at ${hh((a.t % DAY) / 60)}`; } } catch (e) { /* optional */ }
   return '';
 }
-function listings(source = 'computer') { st(); return JOBS.filter(j => source !== 'phone' || j.listedOn === 'phone').map(listing); }
+function listings(source = 'computer') { st(); return JOBS.filter(j => (source !== 'phone' || j.listedOn === 'phone') && !(MORE_IDS.includes(j.id) && !JG.released(j.id))).map(listing); }   /* JOB GAMES: a new job (26+) is listed once the lead has released it */
 function apply(jobId) {
   st(); const job = JOB_BY_ID[jobId]; if (!job) return false; if (S.job && S.job.id === jobId) { toast('You already work there.'); return false; }
   const L = listing(job), h = S.history[jobId]; if (h && h.reapply > today()) { toast(L.note + '.', 'bad'); return false; }

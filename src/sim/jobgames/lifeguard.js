@@ -50,7 +50,7 @@ function whistleGame(E, ctx) {
         a.x += (a.kind === 'run' ? 50 + 16 * E.d : 24) * dt * (a.st === 1 ? (a.kind === 'run' ? .35 : 2.4) : 1); if (a.x > 190) { if (a.st === 0 && a.kind === 'run') { S.buzz(); E.cap('The runner made it the whole length. Lucky. This time.'); } a.st = 2; r.done++; } }
       if (r.done >= r.as.length) { S.t = S.secs; S.end(K.clamp((r.good - .6 * r.bad) / NB) - .001, 90, 55); } },
     draw(g, S) {
-      const r = S.r; K.R(g, 0, 0, 180, 110, '#e6eef0'); pool(g, 4, 30, 172, 54, 3); K.text(g, 'NO RUNNING   NO BOMBING', 90, 3, '#8f1f1b', { align: 'c' });
+      const r = S.r; K.R(g, 0, 0, 180, 110, '#e6eef0'); pool(g, 4, 30, 172, 54, 3); K.text(g, 'NO RUNNING   NO BOMBING', 90, 55, '#ffffff', { align: 'c' });
       for (const a of r.as) { if (S.e < a.t0 || a.st === 2) continue; const y = DY[a.row]; if (a.st === 3) { for (let i = 0; i < 8; i++) K.R(g, a.x - 8 + i * 2, (a.row ? 78 : 34) - (i % 3) * 3, 2, 3, '#ffffff'); continue; }
         if (a.kind === 'bomb' && a.x >= a.stop && a.st === 0) { K.disc(g, a.x, y + (a.row ? -4 : 12), 5, SKIN[a.k % 3]); K.R(g, a.x - 4, y + (a.row ? -2 : 14), 8, 3, CAPS[a.k % 7]); } else { man(g, a.x - 5, y - 2, a.k, 2, CAPS[a.k % 6]); if (a.kind === 'run' && a.st === 0) { K.R(g, a.x - 12, y + 4, 5, 1, '#9aa0aa'); K.R(g, a.x - 14, y + 9, 7, 1, '#9aa0aa'); } }
         if (a.st === 1) K.text(g, 'SORRY', a.x - 8, y - 9, '#2f7a2a'); }

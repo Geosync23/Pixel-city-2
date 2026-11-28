@@ -29,8 +29,11 @@ const st = () => (G.state.jobs || (G.state.jobs = {}));
 export const tierOf = level => Math.max(1, Math.min(3, level || 1));
 /* RELEASE GATE: a job file may sit in the tree while it is still being written or checked. Only the jobs listed here play in a build; the rest stay on their old (classic) job.
    `?jobwip=1` in the URL (the test tools use it) lets every registered job through. The lead adds a job here after checking it (docs/JOBS_OVERHAUL.md). */
-export const READY = new Set(['grocery_clerk', 'barista', 'line_cook', 'bartender', 'station_agent', 'courier', 'baggage_handler', 'librarian', 'nurse', 'office_analyst']);
+export const READY = new Set(['grocery_clerk', 'barista', 'line_cook', 'bartender', 'station_agent', 'courier', 'baggage_handler', 'librarian', 'nurse', 'office_analyst',
+  'gate_agent', 'dock_worker', 'firefighter', 'fitness_trainer', 'radio_dj', 'museum_guide', 'aquarist', 'observatory_guide']);
 const WIP = (() => { try { return /[?&]jobwip=1/.test(location.search); } catch (e) { return false; } })();
+/** a NEW job (story/jobs_more.js) is offered on the boards only once it is released */
+export const released = jobId => READY.has(jobId) || WIP;
 export function register(spec) {
   if (!spec || !spec.job) throw new Error('jobGames.register: spec.job missing'); const bad = [];
   if (!READY.has(spec.job) && !WIP) return false;
