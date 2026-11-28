@@ -23,3 +23,9 @@ Plan, lanes and rules: `docs/JOBS_OVERHAUL.md`. This file is the short "how it i
 
 ## Size watch
 Each job file is 35-45 KB of source. The single-file build must stay under the artifact limit (16 MB); check `ls -l dist/index.html` at every stage.
+
+## Release gate and pacing (2026-11-28)
+- `READY` (a Set in `_jobgames_core.js`): only these jobs play the new way in a build; `?jobwip=1` lets all registered jobs through (the tools use it).
+- Clock cost of a station game step: must ticket `t.minutes + GAME_MIN (6)`, stream ticket `t.minutes + GAME_MIN_STREAM (14)`. `MUST_ROOM = 22` game minutes are kept per checklist ticket when the phase lengths are worked out; a phase may run over by `OVERRUN = 25` minutes while its list is open. Full marks for pace at 2.2 steps an hour.
+- `ctx.play(id)` inside a `run` step records under the game id (goals can count it); a step may pass `hint`.
+- Rooms (worker B's lesson): a room's w / d must be integers; furniture must not overlap a wall item's box (y < .2) or it sorts behind the wall; a seated Char sorts correctly only on a small seat asset.

@@ -201,7 +201,7 @@ const SPEC = {
     const boxes = { id: 'boxes', every: [30, 42], first: 14, max: 1, make: () => ({ title: 'More boxes at the gate', steps: [s('condition', { any: 1, game: 'condition' })] }) };
     const van = id => ({ id, par: true, make: () => ({ title: 'Hank is at the gate', steps: T3 >= 2 ? [s('load_van', { game: 'van' })] : [s('cooler', { name: 'Fetch the Orders', game: 'cooler', carry: 'box' }), s('load_van')] }) });
     const water = { id: 'water', filler: 1, make: () => ({ title: 'A quiet bench', steps: [s('condition', { any: 1, name: 'Change the Water', game: 'condition' })] }) };
-    const ord = (a, b) => ({ id: 'order', every: [a, b], first: 3, max: 2, patience: 60, make: order(null) });
+    const ord = (a, b) => ({ id: 'order', every: [a, b], first: 3, max: 2, patience: 120, make: order(null) });
     return [
       { id: 'open', name: 'The morning boxes', share: .18, say: 'Pet: "On the slant. Under water. I am cold till nine, and so is the water."', must: [
         { id: 'cond', make: () => ({ title: 'The morning boxes', steps: [s('condition', { any: 1, game: 'condition' })] }) },

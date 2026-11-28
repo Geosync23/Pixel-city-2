@@ -240,19 +240,20 @@ const SPEC = {
     const s = h.s, t = h.tier;
     const one = (id, task, game, title, o, so) => Object.assign({ id, make: () => ({ title: typeof title === 'function' ? title() : title, steps: [s(task, Object.assign({ game }, so))] }) }, o);
     const bell = (id, o) => Object.assign({ id, make() { const call = callFor(t); return { title: 'THE BELL: ' + call[0], steps: [s('bell_call', { run: theBell, as: 'call', data: { call }, name: 'Answer the Bell: ' + call[0] })] }; } }, o);
+    const bay = { id: 'bay', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1); return n % 2 ? { title: 'Walk the bay', steps: [s('check_gear', { game: 'gauges', name: 'Walk the Bay: the Bottles' })] } : { title: 'Engine 2 shows every fingerprint', steps: [s('wash_engine'), s('roll_hose', { game: 'hose', name: 'Roll the Spare Hose' })] }; } };
     const bunk = { id: 'bunk', filler: 1, make: () => ({ title: 'Get your head down', steps: [s('bunk', { pose: 1, onDone: () => { try { G.needs.add('energy', 12); } catch (e) { /* optional */ } } })] }) };
     return [
       { id: 'open', name: 'Evening chores', share: .14, say: 'Jo: "Bored is good. Bored means the town is fine. Be bored usefully. Check the air bottles."', must: [
         one('bottles', 'check_gear', 'gauges', 'The air bottles'), one('hose', 'roll_hose', 'hose', 'A hose wants rolling')] },
       { id: 'build', name: 'Supper and drills', share: .2, say: 'Dutch: "Chili is on at six. If the bell goes, it is the cats. The cats know."', stream: [
         one('drill', 'drill', 'turnout', 'Turnout drill: Tully has a stopwatch', { every: [55, 75], first: 6 }, { data: { drill: 1 } }), one('chili', 'cook', 'chili', 'Kitchen duty: you stir', { tier: 2, every: [300, 300], first: 16, limit: 1 }),
-        one('card', 'kit_check', 'kit', 'Jo deals you a dispatch card', { tier: 3, every: [60, 80], first: 30 }), { id: 'wash', every: [70, 90], first: 40, make: () => ({ title: 'Engine 2 shows every fingerprint', steps: [s('wash_engine'), s('check_gear', { game: 'gauges', name: 'Bottles Back on the Engine' })] }) }] },
+        one('card', 'kit_check', 'kit', 'Jo deals you a dispatch card', { tier: 3, every: [60, 80], first: 30 }), { id: 'wash', every: [70, 90], first: 40, make: () => ({ title: 'Engine 2 shows every fingerprint', steps: [s('wash_engine'), s('check_gear', { game: 'gauges', name: 'Bottles Back on the Engine' })] }) }, bay] },
       { id: 'rush', name: 'THE BELL', share: .22, say: 'Jo: "You go in as though it were the big one. Every time. Then you are allowed to be relieved."', stream: [
-        bell('bell', { every: [300, 300], first: 8, limit: 1 }), one('repack', 'roll_hose', 'hose', 'Repack the hose from the call', { every: [300, 300], first: 50, limit: 1 })] },
+        bell('bell', { every: [300, 300], first: 8, limit: 1 }), one('repack', 'roll_hose', 'hose', 'Repack the hose from the call', { every: [300, 300], first: 50, limit: 1 }), bay] },
       { id: 'lull', name: 'The small hours', share: .26, say: 'Jo: "I have had this tea since nine. It has been hot twice. Get your head down."', stream: [
         bell('bell2', { tier: 2, every: [300, 300], first: 55, limit: 1 }), one('night', 'check_gear', 'gauges', 'One o\'clock: walk the bay', { every: [80, 100], first: 25 }), bunk] },
       { id: 'close', name: 'End of watch', share: .18, say: 'Tully: "Fifty-one on the turnout. It is on the board. I am just saying where the board is."', must: [
-        one('gear', 'drill', 'turnout', 'Lay your gear out for the next watch', null, { name: 'One Last Turnout, for the Board', data: { drill: 1 } }), t >= 3 ? one('log', 'write_log', 'log', 'Write up the watch') : one('last', 'roll_hose', 'hose', 'The last roll of the night')] }];
+        one('gear', 'drill', 'turnout', 'Lay your gear out for the next watch', null, { name: 'One Last Turnout, for the Board', data: { drill: 1 } }), t >= 3 ? one('log', 'write_log', 'log', 'Write up the watch') : one('last', 'roll_hose', 'hose', 'The last roll of the night')], stream: [bay] }];
   },
   goals: [
     { id: 'bell', text: 'The bell answered properly: 2 stars or better', bonus: 6, test: q => q.count('call') > 0 && q.min('call') >= .55 },

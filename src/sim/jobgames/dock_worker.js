@@ -204,7 +204,7 @@ const SPEC = {
     const s = h.s, t = h.tier;
     const truck = title => ({ title, steps: [s('truck_run', { run: truckRun, as: 'truck', data: { color: K.pick(COLK) } })] });
     const one = (id, task, game, title, o) => Object.assign({ id, make: () => ({ title: typeof title === 'function' ? title() : title, steps: [s(task, { game, any: 1 })] }) }, o);
-    const sweep = { id: 'sweep', filler: 1, make: () => ({ title: 'Waiting on a truck', steps: [s('check_manifest', { any: 1, name: 'Read the Manifest' })] }) };
+    const sweep = { id: 'sweep', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1); return n % 3 === 0 ? { title: 'Waiting on a truck', steps: [s('check_manifest', { any: 1, name: 'Read the Manifest' })] } : n % 3 === 1 ? { title: 'A pallet wants squaring up', steps: [s('stack_crate', { any: 1, game: 'stack', name: 'Square Up a Pallet' })] } : { title: 'A sheet that does not add up', steps: [s('check_manifest', { any: 1, game: 'manifest' })] }; } };
     return [
       { id: 'open', name: 'First truck', share: .12, say: 'Gus: "Coffee is there." (He points. That was four of today\'s nine words.)', must: [{ id: 'first', make: () => truck('The first truck of the morning') }] },
       { id: 'build', name: 'Morning freight', share: .22, say: 'Annie: "Requests are open! I do sea shanties, show tunes, and one hymn!"', stream: [
@@ -215,9 +215,9 @@ const SPEC = {
         { id: 'truck', every: [300, 300], first: 70, limit: 1, make: () => truck('A truck, in the middle of everything') }, one('stackone', 'stack_crate', 'stack', 'One more pallet for the Osprey', { every: [300, 300], first: 40, limit: 1 }), sweep] },
       { id: 'lull', name: 'Tea break', share: .18, say: 'Kip: "Do the cats have names? I have been calling the orange one sir."', stream: [
         one('crabs', 'catch_crabs', 'crabs', 'The crate marked LIVE CRABS', { tier: 2, every: [200, 200], first: 6, limit: 1 }), one('check', 'check_pallets', 'check', 'Kip would like his pallets checked', { tier: 3, every: [300, 300], first: 30, limit: 1 }),
-        one('sheet', 'check_manifest', 'manifest', 'The afternoon manifest', { every: [300, 300], first: 14, limit: 1 }), one('fork', 'fork_run', 'forklift', 'A pallet for the far ramp', { tier: 3, every: [300, 300], first: 50, limit: 1 })] },
+        one('sheet', 'check_manifest', 'manifest', 'The afternoon manifest', { every: [300, 300], first: 14, limit: 1 }), one('fork', 'fork_run', 'forklift', 'A pallet for the far ramp', { tier: 3, every: [300, 300], first: 50, limit: 1 }), sweep] },
       { id: 'close', name: 'Last boat out', share: .2, say: 'Gus: "Good." (Annie, on the radio: "That is ten! He has gone over!")', must: [
-        { id: 'last', make: () => truck('The last truck') }, t >= 3 ? one('sign', 'check_pallets', 'check', 'Sign off the last pallets') : t >= 2 ? one('lastlift', 'signal_crane', 'crane', 'The last lift of the day') : one('lastsheet', 'check_manifest', 'manifest', 'Close the manifest')] }];
+        { id: 'last', make: () => truck('The last truck') }, t >= 3 ? one('sign', 'check_pallets', 'check', 'Sign off the last pallets') : t >= 2 ? one('lastlift', 'signal_crane', 'crane', 'The last lift of the day') : one('lastsheet', 'check_manifest', 'manifest', 'Close the manifest')], stream: [sweep] }];
   },
   goals: [
     { id: 'trucks', text: 'Every truck worked clean: 2 stars or better', bonus: 5, test: q => q.count('truck') >= 2 && q.min('truck') >= .55 },

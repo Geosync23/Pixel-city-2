@@ -329,7 +329,7 @@ const SPEC = {
     const ask = title => ({ title, custAt: { tag: 'station_info' }, steps: [s('which_platform', { game: 'desk' })] });
     const train = (title, runner) => ({ title, steps: [t >= 2 && s('gladys', { game: 'announce' }), s('dispatch', { game: 'dispatch', data: { runner: !!runner, name: title.toUpperCase().slice(0, 30) } })] });
     const fare = { id: 'fare', tier: 2, every: [26, 38], first: 9, patience: 55, make: () => ({ title: 'No ticket at the gate', custAt: { tag: 'ticket_gate' }, steps: [s('sell_fare', { game: 'window' })] }) };
-    const gate = { id: 'gate', filler: 1, make: () => ({ title: 'A ticket is stuck in the validator', steps: [s('stuck_ticket')] }) };
+    const gate = { id: 'gate', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1); return n % 3 === 0 ? { title: 'A ticket is stuck in the validator', steps: [s('stuck_ticket')] } : n % 3 === 1 ? train(K.pick(['A local is ready on Platform 1', 'The stopping train wants away'])) : ask('Somebody by the board looks lost'); } };
     return [
       { id: 'open', name: 'First light', share: .12, say: 'Ada: "Good morning. You are four minutes early. Naturally."', must: [
         { id: 'first_ask', make: () => ask('The first traveler of the day') },

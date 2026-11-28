@@ -45,7 +45,7 @@ export function setClassic(jobId, on) { const s = st(); s.classic = s.classic ||
 /** the SPEC that drives this job's shifts right now (null = the classic loop) */
 export const live = jobId => (REG[jobId] && !isClassic(jobId) ? REG[jobId] : null);
 export const rooms = job => { const s = live(job.id); return (s && s.rooms) || []; };
-export const pace = job => { const s = live(job.id); return (s && s.pace) || job.workLoop.targetTasksPerHour; };
+export const pace = job => { const s = live(job.id); return s ? Math.min(s.pace || 2.2, 2.2) : job.workLoop.targetTasksPerHour; };   /* a played job-games shift is about 3 steps an hour at the very best (a station game step costs 10-18 minutes), so full marks for pace come at 2.2 */
 export function tiers(jobId, level) { const s = REG[jobId]; if (!s) return null; const t = tierOf(level); return s.tiers.map((x, i) => ({ n: i + 1, name: x.name, does: x.does, open: i < t, cur: i === t - 1 })); }
 export const taskOf = (spec, id) => (spec && spec.tasks ? spec.tasks.find(t => t.id === id) : null) || null;
 

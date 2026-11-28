@@ -80,7 +80,7 @@ function gTill(E) {
     if (K.hit(RING, x, y, 1)) { if (tens < 0 || ones < 0) { E.cap('Press a tens key and a ones key first.'); return; } const good = tens * 10 + ones === sum; tot += good ? 1 : .15; res = good ? 'DING!' : 'IT WAS $' + sum; if (good) g.good(160, 20); else g.bad(160, 20); wait = good ? .7 : 1.4; } };
   g.draw = c => { K.card(c, 3, 3, 96, 33); T(c, 'THE BOARD', 6, 6, DIM); bill.forEach((b, i) => { T(c, b[0], 6, 13 + i * 7, INK); T(c, '$' + b[1], 94, 13 + i * 7, INK, { align: 'r' }); });
     box(c, 104, 3, 73, 33, '#3b3a44'); box(c, 108, 8, 65, 16, '#1c2a1c'); T(c, '$' + (tens < 0 ? '-' : tens) + (ones < 0 ? '-' : ones), 140, 11, '#9fe08a', { align: 'c', s: 2 }); T(c, res, 140, 27, res[0] === 'D' ? GOLD : '#ffb0a8', { align: 'c' });
-    for (let i = 0; i < 6; i++) K.btn(c, tk(i), i * 10 + '', { on: tens === i, col: '#ffe680' }); for (let i = 0; i < 10; i++) K.btn(c, ok(i), i + '', { on: ones === i }); K.btn(c, RING, 'RING', { col: LITE }); T(c, 'TENS', 178, 44, DIM, { align: 'r' }); T(c, 'ADD IT UP. KEY IT IN. RING.', 4, 94, DIM); g.fx(c); };
+    for (let i = 0; i < 6; i++) K.btn(c, tk(i), i * 10 + '', { on: tens === i, col: '#ffe680' }); for (let i = 0; i < 10; i++) K.btn(c, ok(i), i + '', { on: ones === i }); K.btn(c, RING, 'RING', { col: LITE }); T(c, 'ADD IT UP. KEY IT IN. RING.', 4, 94, DIM); g.fx(c); };
   g.want = () => { if (g.busy() || wait > 0) return NO; const t = Math.floor(sum / 10), o = sum % 10; return tens !== t ? mid(tk(t)) : ones !== o ? mid(ok(o)) : mid(RING); };
   E.prog(0, n); return g;
 }
@@ -97,7 +97,7 @@ function gConsult(E, ctx) {
   g.down = (x, y) => { if (g.busy()) return; for (let r = 0; r < 3; r++) if (pick[r] < 0) for (let i = 0; i < rows[r][1].length; i++) if (K.hit(br(r, i), x, y, 1)) { pick[r] = i; const ok = i === ans[r]; if (ok) { nOk++; g.good(x, y); } else { g.bad(x, y); mood = -1; }
       if (pick.every(p => p >= 0)) { if (nOk === 3) mood = 1; E.cap(nOk === 3 ? 'Pops: "You cut the second one. The one from when he was happiest."' : pick[0] !== ans[0] ? 'Renee: "Nobody knows what a little off means. Watch the fingers."' : pick[1] !== ans[1] ? 'Pops: "Ask how they wore it when they were happiest."' : 'Renee: "He wanted quiet. You gave him the weather."'); g.finish(g.mark(nOk / 3, 12), 1.1); } return; } };
   g.draw = c => { bigFace(c, 5, 5, who, mood, 2); K.bubble(c, 34, 4, 142, K.wrap(said, 34), { tail: false });
-    K.card(c, 3, 34, 56, 44); T(c, 'FINGERS', 31, 37, DIM, { align: 'c' }); const gap = [4, 10, 18][ans[0]]; R(c, 12, 56 - gap / 2 - 5, 34, 5, INK); R(c, 13, 56 - gap / 2 - 4, 32, 3, '#e9b98f'); R(c, 12, 56 + gap / 2, 34, 5, INK); R(c, 13, 56 + gap / 2 + 1, 32, 3, '#e9b98f'); R(c, 50, 56 - gap / 2, 1, gap, BAD); T(c, 'THIS MUCH OFF', 31, 71, DIM, { align: 'c' });
+    K.card(c, 3, 34, 56, 44); T(c, 'FINGERS', 31, 37, DIM, { align: 'c' }); const gap = [3, 8, 14][ans[0]]; R(c, 12, 58 - gap / 2 - 5, 34, 5, INK); R(c, 13, 58 - gap / 2 - 4, 32, 3, '#e9b98f'); R(c, 12, 58 + gap / 2, 34, 5, INK); R(c, 13, 58 + gap / 2 + 1, 32, 3, '#e9b98f'); R(c, 50, 58 - gap / 2, 1, gap, BAD); T(c, 'THIS MUCH OFF', 31, 71, DIM, { align: 'c' });
     K.card(c, 62, 34, 56, 44); T(c, 'IN HIS WALLET', 90, 37, DIM, { align: 'c' }); box(c, 76, 44, 28, 26, '#f4efe6'); hairSil(c, ans[1], 90, 56, hair); T(c, year, 90, 71, DIM, { align: 'c' });
     K.card(c, 121, 34, 56, 44); T(c, 'AND THEN HE', 149, 37, DIM, { align: 'c' }); K.wrap(cue, 13).forEach((l, i) => T(c, l, 149, 48 + i * 7, INK, { align: 'c' }));
     rows.forEach((rw, r) => { T(c, rw[0], 4, 84 + r * 22 + 6, INK); rw[1].forEach((lab, i) => { const a = pick[r]; K.btn(c, br(r, i), lab, { on: a === i && i === ans[r], col: a >= 0 && i === ans[r] ? LITE : a === i ? PINK : undefined, dim: a >= 0 && a !== i && i !== ans[r] }); }); }); g.fx(c); };
@@ -138,7 +138,7 @@ function gColor(E) {
     if (K.hit(DUMP, x, y, 1)) { cur.fill(0); dumps++; return; } if (K.hit(APPLY, x, y, 1) && sumc()) { const d = dist(), a = K.clamp((d <= 9 ? 1 : d <= 22 ? .7 : d <= 45 ? .4 : .15) - dumps * .05, 0, 1); if (a >= .9) g.good(146, 40); else g.bad(146, 40);
       E.cap(a >= .9 ? 'She looks in the mirror for a long time. Then she tips in cash.' : d <= 22 ? 'Close. In daylight she will know. She is kind about it.' : 'Renee: "That is a different person\'s hair. Mix it again tomorrow."'); g.finish(g.mark(a, 16), 1.2); } };
   g.draw = c => { T(c, ask, 4, 3, INK); T(c, 'WANTED', 28, 13, DIM, { align: 'c' }); box(c, 8, 20, 40, 34, hex(tc)); for (let k = 0; k < 5; k++) R(c, 12 + k * 7, 22, 2, 30, '#ffffff22');
-    T(c, 'THE BOWL', 146, 13, DIM, { align: 'c' }); disc(c, 146, 40, 22, INK); disc(c, 146, 40, 21, '#ffffff'); disc(c, 146, 40, 17, sumc() ? hex(mixc(cols, cur)) : '#f3e8cf'); T(c, sumc() + '/' + MAXP, 146, 58, DIM, { align: 'c' });
+    T(c, 'BOWL ' + sumc() + '/' + MAXP, 146, 13, DIM, { align: 'c' }); disc(c, 146, 40, 22, INK); disc(c, 146, 40, 21, '#ffffff'); disc(c, 146, 40, 17, sumc() ? hex(mixc(cols, cur)) : '#f3e8cf');
     T(c, 'STRAND', 84, 13, DIM, { align: 'c' }); box(c, 66, 20, 36, 34, '#fff4dc'); R(c, 70, 24, 12, 26, hex(tc)); R(c, 86, 24, 12, 26, sumc() ? hex(mixc(cols, cur)) : '#f3e8cf');
     tubes.forEach((t, i) => { const r = tb(i); R(c, r[0] + 11, r[1], 10, 5, INK); box(c, r[0] + 4, r[1] + 4, 24, 24, t[1]); R(c, r[0] + 6, r[1] + 6, 3, 20, '#ffffff44'); T(c, t[0], r[0] + 16, r[1] + 30, INK, { align: 'c' }); if (cur[i]) T(c, 'X' + cur[i], r[0] + 16, r[1] + 13, '#ffffff', { align: 'c', bg: INK }); });
     K.btn(c, DUMP, 'TIP IT OUT'); K.btn(c, APPLY, 'APPLY', { col: LITE, dim: !sumc() }); g.fx(c); };
@@ -191,10 +191,10 @@ const SPEC = {
     const s = h.s, T3 = h.tier, CHAIR = { tag: 'barber_chair', mode: 'seat', anim: 'sit' };
     const cust = () => (T3 >= 2 ? { title: 'A customer for your chair', custAt: CHAIR, steps: [s('consult', { game: 'consult' }), s('the_cut', { game: 'cut' }), s('ring_up', { game: 'till', custLeave: 1 })] }
       : { title: 'A customer for Pops', custAt: CHAIR, steps: [s('shampoo', { game: 'shampoo' }), s('mirror', { name: 'Hold the Mirror for Pops', game: 'mirror' }), s('ring_up', { game: 'till', custLeave: 1 })] });
-    const tk = (a, b, max) => ({ id: 'cust', every: [a, b], first: 2, max, patience: 70, make: cust });
+    const tk = (a, b, max) => ({ id: 'cust', every: [a, b], first: 2, max, patience: 150, make: cust });
     const floor = { id: 'floor', every: [34, 46], first: 16, max: 1, make: () => ({ title: 'Hair on the floor', steps: [s('sweep', { game: 'sweep' })] }) };
-    const wash = { id: 'wash', tier: 2, every: [30, 40], first: 10, max: 1, patience: 60, make: () => ({ title: 'Renee\'s customer needs a wash', custAt: CHAIR, steps: [s('shampoo', { game: 'shampoo' }), s('hot_towel', { custLeave: 1 })] }) };
-    const dye = { id: 'dye', tier: 3, every: [40, 55], first: 12, max: 1, patience: 80, make: () => ({ title: 'A color, by appointment', custAt: CHAIR, steps: [s('color', { game: 'color' }), s('ring_up', { game: 'till', custLeave: 1 })] }) };
+    const wash = { id: 'wash', tier: 2, every: [30, 40], first: 10, max: 1, patience: 100, make: () => ({ title: 'Renee\'s customer needs a wash', custAt: CHAIR, steps: [s('shampoo', { game: 'shampoo' }), s('hot_towel', { custLeave: 1 })] }) };
+    const dye = { id: 'dye', tier: 3, every: [40, 55], first: 12, max: 1, patience: 110, make: () => ({ title: 'A color, by appointment', custAt: CHAIR, steps: [s('color', { game: 'color' }), s('ring_up', { game: 'till', custLeave: 1 })] }) };
     const towels = { id: 'towels', filler: 1, make: () => ({ title: 'An empty chair', steps: [s('hot_towel', { any: 1, name: 'Fold the Towels' })] }) };
     return [
       { id: 'open', name: 'Opening the shop', share: .12, say: 'Pops: "The broom is behind the door. It has been waiting."', must: [

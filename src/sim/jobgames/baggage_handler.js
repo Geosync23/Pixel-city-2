@@ -221,7 +221,7 @@ const SPEC = {
     const cart = title => ({ title, steps: [s('unload_cart', { game: 'lift', carry: 'box' }), s('sort_belt', { any: 1, game: 'belt' })] });
     const claim = (title, name) => ({ title, custAt: { tag: 'lost_found' }, steps: [s('last_bag', { game: 'lost', name: name || 'Find Their Bag' })] });
     const odd = { id: 'odd', tier: 2, every: [45, 65], first: 12, make: () => { const kind = K.irnd(0, 7); return { title: 'Oversize: ' + ODD[kind].toLowerCase(), steps: [s('oversize', { game: 'odd', data: { kind }, name: 'Walk ' + ODD[kind][0] + ODD[kind].slice(1).toLowerCase() + ' to the Desk' })] }; } };
-    const walk = { id: 'walk', filler: 1, make: () => ({ title: 'Between flights', steps: [s('sort_belt', { any: 1, name: 'Walk the Belt' })] }) };
+    const walk = { id: 'walk', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1); return n % 3 === 0 ? { title: 'Between flights', steps: [s('sort_belt', { any: 1, name: 'Walk the Belt' })] } : n % 3 === 1 ? { title: 'Stragglers on the belt', steps: [s('sort_belt', { any: 1, game: 'belt', name: 'Sort the Stragglers' })] } : { title: 'A bag nobody has claimed', steps: [s('last_bag', { game: 'lost', name: 'Match It for Mr. Gale' })] }; } };
     return [
       { id: 'open', name: 'Gloves on', share: .12, say: 'Lena: "Read the tag, not the bag. Wheels down, handles in."', must: [{ id: 'first', make: () => cart('The first cart from the ramp') }] },
       { id: 'build', name: 'Afternoon arrivals', share: .22, say: 'Abdi: "Two more on approach. I can tell them by the sound now."', stream: [

@@ -201,9 +201,9 @@ const SPEC = {
     const s = h.s, T3 = h.tier;
     const table = gold => () => { const nm = h.pick(TABLES), dish = h.pick(DISHES), st = []; if (T3 >= 2) st.push(s('fire_table', { game: 'fire', data: { table: nm } })); else if (Math.random() < .4) st.push(s('walk_in', { game: 'walkin' }));
       st.push(s('plate', { game: 'plate', data: { dish, gold }, item: 'box' })); return { title: nm + (gold ? ' (the gold gull)' : ': ' + dish[0].toLowerCase()), steps: st }; };
-    const tk = (a, b, max) => ({ id: 'table', every: [a, b], first: 2, max, patience: 60, make: table(false) });
+    const tk = (a, b, max) => ({ id: 'table', every: [a, b], first: 2, max, patience: 110, make: table(false) });
     const sauce = { id: 'sauce', tier: 2, every: [34, 46], first: 12, max: 1, make: () => ({ title: 'Mo has a spoon for you', steps: [s('season', { game: 'season' })] }) };
-    const chk = { id: 'chk', tier: 3, every: [26, 34], first: 8, max: 1, patience: 50, make: () => ({ title: 'The commis has a plate up', steps: [s('check_plate', { game: 'check' })] }) };
+    const chk = { id: 'chk', tier: 3, every: [26, 34], first: 8, max: 1, patience: 80, make: () => ({ title: 'The commis has a plate up', steps: [s('check_plate', { game: 'check' })] }) };
     const again = { id: 'again', filler: 1, make: () => ({ title: 'Shallots. Again.', steps: [s('mise', { name: 'Dice It Twice', game: 'brunoise' })] }) };
     return [
       { id: 'open', name: 'Mise en place', share: .2, say: 'Chef, quietly: "Shallots. Like wet sand."', must: [

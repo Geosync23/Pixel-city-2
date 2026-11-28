@@ -228,7 +228,8 @@ const SPEC = {
     const s = h.s, t = h.tier;
     const one = (id, task, game, title, o, so) => Object.assign({ id, make: () => ({ title, steps: [s(task, Object.assign({ game }, so))] }) }, o);
     const set = (id, kind, title, o) => Object.assign({ id, make: () => ({ title, steps: [s('on_air', { run: onAir, as: 'show', data: { kind }, name: kind === 'request' && t >= 2 ? 'Take the Request and Play It' : 'A Set on the Air' })] }) }, o);
-    const tea = { id: 'tea', filler: 1, make: () => ({ title: 'A long record: Hattie has not had a tea', steps: [s('tea')] }) };
+    /* nothing else open: the show still goes on (a station game costs game time, so these pace themselves) */
+    const tea = { id: 'tea', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1); return n === 3 ? { title: 'A long record: Hattie has not had a tea', steps: [s('tea')] } : n % 2 ? { title: 'The record is ending', steps: [s('cue_record', { game: 'cue' })] } : { title: 'Talk up the next one', steps: [s('link', { game: 'post' })] }; } };
     return [
       { id: 'open', name: 'Handover', share: .13, say: 'Sunny: "She is all yours. The fader sticks at four. Good night, good luck, do not tell Hattie I said luck."', must: [
         one('pull', 'pull_records', 'pull', 'Pull the first hour off the shelf'), one('hello', 'link', 'post', 'The first link: good evening', null, { name: 'Say Good Evening over the Intro', data: { text: 'GOOD EVENING. BAY RADIO. I AM NEW. BE KIND.' } })] },
@@ -236,7 +237,7 @@ const SPEC = {
         set('set', 'set', 'Three in a row, no gaps', { every: [300, 300], first: 2, limit: 1 }), one('wx', 'weather', 'weather', 'Ten past: Silas has phoned in the weather', { every: [300, 300], first: 22, limit: 1 }), tea] },
       { id: 'rush', name: 'The request hour', share: .27, say: 'Hattie: "Forty-one telephone lights last Friday. I counted. Do not make it forty."', stream: [
         set('req', 'request', t >= 2 ? 'Line one: a request' : 'The request hour: Sunny left a list', { every: [300, 300], first: 2, limit: 1 }), one('save', 'save_air', 'save', 'Something has gone wrong on the air', { tier: 3, every: [300, 300], first: 22, limit: 1 }),
-        one('cue', 'cue_record', 'cue', 'The record is ending', { every: [300, 300], first: 34, limit: 1 })] },
+        one('cue', 'cue_record', 'cue', 'The record is ending', { every: [300, 300], first: 34, limit: 1 }), tea] },
       { id: 'lull', name: 'After midnight', share: .17, say: 'Manny, on line two: "Cab 22. Nobody about but me and the gulls. Play something for the rank."', stream: [
         t >= 2 ? one('three', 'take_call', 'caller', 'Line three is lit', { every: [300, 300], first: 3, limit: 1 }, { data: { noor: 1 } }) : one('wx2', 'weather', 'weather', 'The midnight bulletin', { every: [300, 300], first: 3, limit: 1 }), tea] },
       { id: 'close', name: 'Sign-off', share: .18, say: 'Hattie: "Last record. Say good night to the lighthouse. He will not say it back."', must: [
