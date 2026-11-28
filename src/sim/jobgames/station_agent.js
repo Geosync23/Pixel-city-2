@@ -227,7 +227,7 @@ function replatGame(E, ctx) {
       const tr = []; for (let p = 0; p < 4; p++) { let t = K.irnd(0, 2); while (t < SL - 1) { const len = K.irnd(2, 3); if (t + len > SL) break; tr.push({ p, f: p, a: t, b: t + len, long: p < 2 && Math.random() < .35, d: K.irnd(0, 5), late: 0 }); t += len + K.irnd(1, 3); } }
       if (tr.length < 6) continue; let ok = 0;
       for (const m of K.shuffle(tr)) { if (ok >= need) break; const to = K.shuffle([0, 1, 2, 3].filter(p => p !== m.f && (!m.long || p < 2))).find(p => tr.some(o => o !== m && !o.late && o.p === p && o.a < m.b && m.a < o.b)); if (to !== undefined) { m.p = to; m.late = 1; ok++; } }
-      if (ok >= need) return tr;
+      if (ok >= need) return tr.sort((x, y) => x.late - y.late);   /* late trains last: drawn and hit on top */
     }
     return [{ p: 1, f: 0, a: 1, b: 4, long: true, d: 0, late: 1 }, { p: 1, f: 1, a: 2, b: 5, long: false, d: 1, late: 0 }, { p: 2, f: 2, a: 5, b: 8, long: false, d: 2, late: 0 }, { p: 2, f: 3, a: 6, b: 9, long: false, d: 3, late: 1 }, { p: 0, f: 0, a: 6, b: 9, long: false, d: 4, late: 0 }, { p: 3, f: 3, a: 1, b: 4, long: false, d: 5, late: 0 }];
   }
@@ -242,10 +242,12 @@ function replatGame(E, ctx) {
       for (const t of r.tr) { const q = trect(t), bad = r.tr.some(o => over(t, o)); K.box(g, q[0], q[1], q[2], q[3], bad ? '#e8776c' : t.late ? '#f2d470' : '#8fb4f0'); K.R(g, q[0] + 1, q[1] + q[3] - 4, q[2] - 2, 2, bad ? '#8f1f1b' : '#3b4a7a');
         K.text(g, LINES[t.d].to.slice(0, t.b - t.a > 2 ? 5 : 3) + (t.long ? '+' : ''), q[0] + 3, q[1] + 5, K.INK); if (r.sel === t) { frame(g, q, K.INK); frame(g, [q[0] - 1, q[1] - 1, q[2] + 2, q[3] + 2], K.GOLD); } }
     },
-    down(x, y, S) { const r = S.r, t = r.tr.find(o => K.hit(trect(o), x, y)); if (t) { r.sel = r.sel === t ? null : t; return; } if (!r.sel || y < 19 || y >= 107) return; const p = Math.floor((y - 19) / 22); if (p === r.sel.p) return;
+    down(x, y, S) { const r = S.r, t = r.tr.filter(o => K.hit(trect(o), x, y)).pop(); if (t) { r.sel = r.sel === t ? null : t; return; } if (!r.sel || y < 19 || y >= 107) return; const p = Math.floor((y - 19) / 22); if (p === r.sel.p) return;
       if (r.sel.long && p >= 2) { S.buzz(); E.cap('Too long for platform ' + (p + 1) + '. Long trains: 1 or 2.'); return; } r.sel.p = p; r.sel = null; r.moves++;
       if (!r.tr.some(a => r.tr.some(b => over(a, b)))) S.end(Math.max(.4, 1 - .15 * Math.max(0, r.moves - need)), 90, 60); },
-    want(S) { const r = S.r, t = r.tr.find(o => o.p !== o.f); if (!t) return { ready: false }; if (r.sel !== t) { const q = trect(t); return { type: 'tap', x: q[0] + q[2] / 2, y: q[1] + 9, ready: true }; } return { type: 'tap', x: 12, y: 28 + t.f * 22, ready: true }; } });
+    want(S) { const r = S.r; if (r.sel && r.sel.p !== r.sel.f) return { type: 'tap', x: 12, y: 28 + r.sel.f * 22, ready: true };
+      for (const t of r.tr) { if (t.p === t.f) continue; const q = trect(t); for (let x = q[0] + 4; x < q[0] + q[2] - 2; x += 5) if (r.tr.filter(o => K.hit(trect(o), x, q[1] + 9)).pop() === t) return { type: 'tap', x, y: q[1] + 9, ready: true }; }
+      const t = r.tr.find(o => o.p !== o.f); if (!t) return { ready: false }; const q = trect(t); return { type: 'tap', x: q[0] + q[2] / 2, y: q[1] + 9, ready: true }; } });
 }
 
 /* ---------------------------------------------------------------- 8. hold the connection, or right away ---------------------------------------------------------------- */
