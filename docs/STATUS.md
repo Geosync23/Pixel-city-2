@@ -1,6 +1,10 @@
 # Status — what exists right now (update whenever something lands)
 Last updated: Stage 135 (2026-11-24, before the move to a fourth account). The sections below describe systems as they were built; the newest state of each is in its docs/reports/*.md and in docs/HISTORY.md.
 
+## Added on the fourth account (from 2026-11-28): THE JOBS OVERHAUL (owner msg 287), in progress
+- JOB GAMES engine (`G.jobGames`, docs/reports/jobgames.md): each job gets a SPEC with 3 tiers, about 8 station mini-games, a 5-phase shift (beginning / middle / end), goals with bonuses and tease lines about the next tier. The old job stays in storage behind a per-job 'classic' switch on the phone's job page.
+- Jobs converted so far: see the status table in docs/JOBS_OVERHAUL.md (kept current).
+
 ## Added on the third account (Stages 119-135, 2026-11-18 to 2026-11-21)
 - Night lighting: pools hidden behind buildings, smooth wall light, dithered ground (reports pool_occlusion.md, nightlight.md).
 - First evening + arrival teaching: to-do arrow, My Day from the To do chip, needs lesson, airport / curb walk-through, talk lesson, counter tip (first_evening.md; src/sim/first_evening.js, shop_hint.js).
