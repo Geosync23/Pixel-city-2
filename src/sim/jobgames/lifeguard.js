@@ -45,9 +45,9 @@ function whistleGame(E, ctx) {
   const NB = 4 + (E.d > .5 ? 1 : 0), NW = 4, DY = [14, 96];
   E.cap('Whistle the RUNNER and the one curling up to BOMB, before they do it. Leave the walkers alone: use it less than you want to.');
   return shell(E, { n: 1, secs: 40, pause: 1,
-    start() { const kinds = K.shuffle([...Array(NB).fill(0).map((_, i) => (i % 2 ? 'bomb' : 'run')), ...Array(NW).fill('walk')]); return { as: kinds.map((kind, i) => ({ kind, t0: .6 + i * (1.7 - .4 * E.d), row: i % 2, x: -10, st: 0, k: K.irnd(0, 40), stop: K.irnd(50, 130), c: 0 })), good: 0, bad: 0, done: 0 }; },
+    start() { const kinds = K.shuffle([...Array(NB).fill(0).map((_, i) => (i % 2 ? 'bomb' : 'run')), ...Array(NW).fill('walk')]); return { as: kinds.map((kind, i) => ({ kind, t0: .6 + i * (1.3 - .3 * E.d), row: i % 2, x: -10, st: 0, k: K.irnd(0, 40), stop: K.irnd(50, 130), c: 0 })), good: 0, bad: 0, done: 0 }; },
     tick(dt, S) { const r = S.r; for (const a of r.as) { if (S.e < a.t0 || a.st >= 2) continue; if (a.kind === 'bomb' && a.x >= a.stop && a.st === 0) { a.c += dt; if (a.c > 1.9 - .5 * E.d) { a.st = 3; r.done++; S.buzz(); E.cap('SPLASH. Three rows of spectators are now wet. Renata says nothing, loudly.'); } continue; }
-        a.x += (a.kind === 'run' ? 46 + 16 * E.d : 16) * dt * (a.st === 1 ? (a.kind === 'run' ? .35 : 2.4) : 1); if (a.x > 190) { if (a.st === 0 && a.kind === 'run') { S.buzz(); E.cap('The runner made it the whole length. Lucky. This time.'); } a.st = 2; r.done++; } }
+        a.x += (a.kind === 'run' ? 50 + 16 * E.d : 24) * dt * (a.st === 1 ? (a.kind === 'run' ? .35 : 2.4) : 1); if (a.x > 190) { if (a.st === 0 && a.kind === 'run') { S.buzz(); E.cap('The runner made it the whole length. Lucky. This time.'); } a.st = 2; r.done++; } }
       if (r.done >= r.as.length) { S.t = S.secs; S.end(K.clamp((r.good - .6 * r.bad) / NB) - .001, 90, 55); } },
     draw(g, S) {
       const r = S.r; K.R(g, 0, 0, 180, 110, '#e6eef0'); pool(g, 4, 30, 172, 54, 3); K.text(g, 'NO RUNNING   NO BOMBING', 90, 3, '#8f1f1b', { align: 'c' });
