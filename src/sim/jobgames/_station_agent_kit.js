@@ -46,3 +46,6 @@ export async function walkToStation(G, job, tag) { try { const sc = G.scene; if 
 /** a tiny person, 5 x 8 px at scale 1 (k picks hair / skin / shirt) */
 const MAN = ['.hhh.', '.sss.', '.sss.', 'ccccc', 'ccccc', 'ccccc', '.b.b.', '.b.b.'], MANC = ['#e05a3a', '#4f7df0', '#3fae5a', '#f2c230', '#a66bea', '#2f9c95', '#e0527a', '#8a8f99'];
 export const man = (g, x, y, k = 0, s = 2, shirt) => K.sprite(g, MAN, { h: ['#2a2733', '#5a3a22', '#c9962f', '#b8452f'][k % 4], s: ['#f6d3b3', '#c98f62', '#7a4a2b'][k % 3], c: shirt || MANC[k % 8], b: '#2a2733' }, x, y, s);
+/** an arrow glyph (the 3 x 5 font has none): dir 0 up, 1 right, 2 down, 3 left; 7 x 7 px at scale 1, centred on (x, y) */
+const ARW = ['...a...', '..aaa..', '.aaaaa.', 'aaaaaaa', '..aaa..', '..aaa..', '..aaa..'];
+export function arrow(g, x, y, dir = 0, col = '#2a2733', s = 1) { const n = 7; g.fillStyle = col; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { if (ARW[r][c] !== 'a') continue; const [u, v] = dir === 0 ? [c, r] : dir === 2 ? [c, n - 1 - r] : dir === 1 ? [n - 1 - r, c] : [r, c]; g.fillRect(Math.round(x - 3.5 * s) + u * s, Math.round(y - 3.5 * s) + v * s, s, s); } }
