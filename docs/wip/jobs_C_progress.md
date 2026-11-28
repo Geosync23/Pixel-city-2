@@ -57,3 +57,11 @@
 - One story per shift runs through every phase: Morning conference > Out on the story (take the slip, then a `run` set piece at assignment_place = interview + crop, T2 the morgue) > At the desk > The five o'clock deadline > The page goes. 8 goals.
 - reporter tested: 7 of 7 games pass (all bot 1.00), shifts L1-L4 pass (must 6/6, 6/6, 8/8, 8/8). After that run the desk stream was changed to mix picture tickets with briefs (headline was 8-9 of 27 steps); re-run follows.
 - reporter re-run after the last edit: 7 of 7 games pass, shifts L1-L4 pass (6/6, 6/6, 8/8, 8/8; headline x6, crop x2-4 per shift). Round 3 complete. New jobs not started (waiting for docs/wip/new_jobs_howto.md).
+
+# NEW JOBS (lane C: city_clerk, software_developer, cinema_projectionist)
+- Rooms checked: city_clerk works in `cityhall_records` (Permits & Records hall); software_developer in `office` (the only office floor: its desk is the dual-screen cubicle by the server, stations by position); cinema_projectionist in `cinema:screen1` (the live Orpheum hall; it has the projector, curtain, speakers, seats, exit).
+- Data files written and passing tools/jobs_check.mjs + src/data/validate.mjs: src/story/newjobs/_city_clerk.js, _software_developer.js, _cinema_projectionist.js (about 11 KB each); three imports + three entries appended to the END of LIST in src/story/jobs_more.js.
+- Hiring + clock-in by eval (?jobwip=1): all three listed with the real venue name, right room, onShift true, every station 1 or more fixtures.
+- The developer's firm is "Slack Water Software" ("Tidepool" is already a clothing brand).
+- city_clerk SPEC written (src/sim/jobgames/city_clerk.js, order 139, 33.7 KB): 8 games (counter, checkform, file, rush | records, minutes | clash, notice), all pass bot / idle / auto; shifts not yet run.
+- software_developer SPEC written (src/sim/jobgames/software_developer.js, order 140, 28.6 KB): 7 games (bug, pipe, standup | review, bisect | launch, rootcause), all pass bot / idle / auto; shifts not yet run.

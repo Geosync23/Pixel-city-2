@@ -36,7 +36,7 @@ function counter(E, ctx) {
     update(r, dt) { r.bz = Math.max(0, r.bz - dt); },
     draw(g, r, S) {
       R(g, 0, 8, 180, 102, '#d8cdb8'); K.face(g, 5, 11, r.face, S.fb > 0 ? (S.ok ? 1 : -1) : 0); K.bubble(g, 22, 9, 154, r.ask, { tail: false });
-      rack.forEach((f, k) => { const b = FR(k), on = r.step === 1 && f === r.f; box(g, b[0], b[1], b[2], b[3], on ? '#ffe9a8' : PAPER); T(g, f[0], b[0] + 3, b[1] + 5, '#b8452f'); T(g, f[1].slice(0, 9), b[0] + 19, b[1] + 5, INK); });
+      rack.forEach((f, k) => { const b = FR(k), on = r.step === 1 && f === r.f; box(g, b[0], b[1], b[2], b[3], on ? '#ffe9a8' : PAPER); T(g, f[0], b[0] + 3, b[1] + 5, '#b8452f'); T(g, f[1].split(' ')[0], b[0] + 19, b[1] + 5, INK); });
       R(g, 0, 70, 180, 40, '#8a6242'); R(g, 0, 70, 180, 2, INK);
       if (r.step === 1) { T(g, 'FEE $' + r.f[2] + '   PAID WITH $' + r.note, 6, 75, '#fff4dc'); T(g, 'CHANGE GIVEN', 6, 86, '#fff4dc'); T(g, '$' + r.given, 6, 94, r.bz > 0 ? '#ff8a7a' : GOLD, { s: 2 }); COINS.forEach(c => { K.disc(g, c[1], 93, 12, INK); K.disc(g, c[1], 93, 11, c[0] === 1 ? '#c8c8d0' : c[0] === 5 ? '#e0a040' : '#9ad08a'); T(g, '$' + c[0], c[1], 91, INK, { align: 'c' }); }); }
       else T(g, 'WHICH FORM IS IT?', 90, 86, '#fff4dc', { align: 'c' });
@@ -129,7 +129,7 @@ function records(E, ctx) {
     update(r, dt) { r.bt = Math.max(0, r.bt - dt); },
     draw(g, r, S) {
       R(g, 0, 8, 180, 102, '#6b4a33'); K.face(g, 5, 11, r.face, 0); K.bubble(g, 22, 9, 154, r.clues.map(c => c.slice(0, 36)), { tail: false });
-      r.C.forEach((c, k) => { const b = CR(k), hi = S.fb > 0 && c === r.a; box(g, b[0], b[1], b[2], b[3], r.bz === k && r.bt > 0 ? '#ffb0a0' : PAPER, hi ? GOOD : INK); T(g, c.no + ' ' + c.st + ' ' + c.kd, b[0] + 3, b[1] + 2, INK); T(g, c.ft, b[0] + 3, b[1] + 9, '#7a4a2b'); });
+      r.C.forEach((c, k) => { const b = CR(k), hi = S.fb > 0 && c === r.a; box(g, b[0], b[1], b[2], b[3], r.bz === k && r.bt > 0 ? '#ffb0a0' : PAPER, hi ? GOOD : INK); T(g, c.no + ' ' + c.st + ' ' + c.kd, b[0] + 3, b[1] + 2, INK); T(g, c.ft, b[0] + 3, b[1] + 8, '#7a4a2b'); });
     },
     down(r, x, y, S) { const k = r.C.findIndex((c, i) => K.hit(CR(i), x, y)); if (k < 0) return; if (r.C[k] === r.a) { S.spark(x, y, true); S.end(Math.max(.2, 1 - .4 * r.err), r.err ? 'FOUND, ON THE SECOND DRAWER' : K.pick(['"THAT IS THE HOUSE!"', 'DRAWER F, AS EVER', 'A DEED IS A HOUSE, LYING FLAT'])); } else { r.err++; r.bz = k; r.bt = .5; S.spark(x, y, false); } },
     want(r) { const b = CR(r.C.indexOf(r.a)); return { type: 'tap', x: b[0] + 42, y: b[1] + 7, ready: r.bt <= 0 }; },
