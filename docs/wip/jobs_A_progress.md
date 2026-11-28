@@ -28,3 +28,19 @@ Files: `src/sim/jobgames/barista.js`, `line_cook.js`, `bartender.js`, shared bas
   (Lindgren's usual, Quill's pie, ear, teal) retry every ~15 min instead of [999, 999]; more cocktails vs drafts at tier 2+ in the bartender.
 - Not rerun after the last small edits: barista L2-L4 and bartender L1, L3, L4 after the "retry" timing change (barista L1 and bartender L2 were rerun and pass).
 - Open / for the lead: `as: 'fire'` on a `run` step is recorded as `run` (h.s seems to drop `as`); a line cook shift is long (about 65 steps, ~60 games at tier 2+, bot needs ~8 min).
+
+## ROUND 2 (gull_cook, florist, hair_stylist): all three complete
+- gull_cook (order 140): T1 `brunoise` (long straight strokes on guide lines), `walkin` (remember Chef's list, tap tubs, older day first), `plate` (drag elements to match the sketch, wipe rim), `sardine` (lead the moving gull with the gold ring);
+  T2 `fire` (set start minutes so start + cook = pass time), `season` (move 3 bars to targets with spoons that move several at once); T3 `check` (spot the faults vs the sketch), `board` (tap tickets in firing order by rules: the responsibility game).
+  Phases: Mise en place (walk-in, dice, base T2, the 4:00 sardine) > First tables > A full book (board T3, the gold gull table) > Last tables > Close down.
+- florist (order 141): T1 `condition` (tap leaves under the water line, drag snip to the mark), `cooler` (swap buckets, oldest in front), `wrap` (fold 3 corners, ribbon, loop the knot);
+  T2 `arrange` (focal that says it + filler color rule + budget), `van` (pack pots: tall in back row, no lily on a wheel); T3 `centerpiece` (copy the sample from memory), `orders` (assign orders to two van runs: the responsibility game).
+  Phases: The morning boxes > The shop opens > The ten o'clock van (wedding T3) > A quiet bench (Mr. Babbage) > Second van and close.
+- hair_stylist (order 142): T1 `sweep` (push clumps to the door), `shampoo` (two taps to warm, rub rings to foam), `mirror` (find and hold the spot), `till` (add the board, key tens + ones, ring);
+  T2 `consult` (fingers / photo / manner vs words), `cut` (guard, then one pass along the guide); T3 `color` (parts from 3 tubes to match the swatch), `bench` (who sits in whose chair: the responsibility game).
+  Phases: Opening the shop > Morning regulars > The lunch hour (bench T3, Kit: consult + cut + reveal T2) > Mr. Sethi's hour > Closing.
+- Tested after the last edit: all 23 games bot 1.00 / idle 0.00 / auto .60; shifts L1-L4 pass for all three (new shift clock, 21-26 steps). Shots of all 23 games looked at.
+- Round 1 after the engine change: patience raised on every customer ticket (barista +70, line_cook +75, bartender +60); L3 shifts of all three rerun and pass (must 6/6, 8/8, 4/4).
+- Open: round-1 ticket chains have 3 game steps (barista order+pull+steam, line_cook ticket+cook+plate); under the new clock few are finished per shift. They pass, but should be cut to 2 games.
+- CORRECTION: hair_stylist shift L4 FAILS in the tool (reproduced 3 times): the first game (sweep) never ends within the bot's 120 s, 1 step, must 0/2. The same game at L4 alone passes (4 runs). A screenshot of a L4 shift started at 10:00
+  shows the "You got woozy ... Bayside Clinic" collapse dialog, so the suspected cause is the needs collapse opening a modal that freezes the game (harness / engine side), not verified further. L1-L3 pass.

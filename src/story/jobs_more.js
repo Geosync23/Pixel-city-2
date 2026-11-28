@@ -5,8 +5,11 @@
 // Who reads this: story/jobs_arcs.js (appends rows to NEW_JOBS and stories to the casts / arcs / lines / texts), sim/_jobstory_stations.js (stations + a fallback
 // ticket script for the classic loop), tools/jobs_check.mjs (counts, and the lighter arc rules for these jobs). The shift itself is the job's SPEC in src/sim/jobgames/<jobId>.js.
 import { JOB as postal_clerk } from './newjobs/_postal_clerk.js';
+import { JOB as lifeguard } from './newjobs/_lifeguard.js';
+import { JOB as stagehand } from './newjobs/_stagehand.js';
+import { JOB as lighthouse_keeper } from './newjobs/_lighthouse_keeper.js';
 
-const LIST = [postal_clerk];
+const LIST = [postal_clerk, lifeguard, stagehand, lighthouse_keeper];
 
 export const MORE_JOBS = LIST.map(j => j.row);
 export const MORE_GROUP = LIST.map(j => j.story);

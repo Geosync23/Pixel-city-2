@@ -81,7 +81,7 @@ if (!has('nogames')) for (const g of info.games) {
 }
 if (!has('noshift') && !only) for (const lvl of L || [1, 2, 3, 4]) {
   const e0 = errs.length; await boot();
-  const ok = await pg.evaluate(async ([j, l]) => { G.jobs.quiet = true; try { const jb = G.jobs.job(j), tod = ((G.state.t % 1440) + 1440) % 1440, d = (((jb.shifts.start * 60 - tod) % 1440) + 1440) % 1440; if (d > 0) G.advance(d); } catch (e) { }   /* clock in at the job's own start hour (night jobs) */ const r = await G.jobs.debugStart(j, l); return !!r && !!G.jobs.onShift(); }, [job, lvl]);
+  const ok = await pg.evaluate(async ([j, l]) => { G.jobs.quiet = true; try { const jb = G.jobs.job(j), tod = ((G.state.t % 1440) + 1440) % 1440, d = (((jb.shifts.start * 60 - tod) % 1440) + 1440) % 1440; const fill = () => { for (const nd of ['hunger', 'energy', 'hygiene', 'bladder', 'social', 'fun']) try { G.needs.set(nd, 90); } catch (e) { } }; fill(); for (let left = d; left > 0; left -= 120) { G.advance(Math.min(120, left)); fill(); } } catch (e) { }   /* clock in at the job's own start hour (night jobs) */ const r = await G.jobs.debugStart(j, l); return !!r && !!G.jobs.onShift(); }, [job, lvl]);
   if (!ok) { FAIL(`shift L${lvl}: could not clock in`); continue; }
   const seen = new Set(), games = {}; let steps = 0, t0 = Date.now(), plan = null;
   while (Date.now() - t0 < 600000) {
@@ -89,7 +89,7 @@ if (!has('noshift') && !only) for (const lvl of L || [1, 2, 3, 4]) {
     await pg.evaluate(() => { window.__r = undefined; G.jobs.debugPlay().then(r => { window.__r = r || null; }, e => { window.__r = { err: String(e) }; }); });
     let r; for (let i = 0; i < 4000; i++) { r = await pg.evaluate(() => window.__r); if (r !== undefined) break; if (await pg.evaluate(() => !!G.minigame.MG.cur)) await drive('bot', null); else await sleep(30); }
     if (r && r.game) (games[r.game] = games[r.game] || []).push(r.q); if (r) steps++;
-    await pg.evaluate(m => { if (G.busy) G.endActivity(true); if (G.jobs.onShift()) G.advance(m); }, r && r.mins ? r.mins + 4 : 5); await sleep(40);   /* the step's own minutes + about 4 for the walk, as in a played shift */
+    await pg.evaluate(m => { if (G.busy) G.endActivity(true); if (G.jobs.onShift()) G.advance(m); for (const nd of ['hunger', 'energy', 'hygiene', 'bladder', 'social', 'fun']) try { G.needs.set(nd, 90); } catch (e) { } }, r && r.mins ? r.mins + 4 : 5); await sleep(40);   /* the step's own minutes + about 4 for the walk, as in a played shift */
   }
   const sum = await pg.evaluate(() => G.jobs.lastSummary()), names = plan ? plan.names : [];
   const gl = Object.keys(games).map(k => `${k} x${games[k].length} ${(games[k].reduce((x, y) => x + y, 0) / games[k].length).toFixed(2)}`).join(', ');
