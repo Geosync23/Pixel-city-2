@@ -325,10 +325,10 @@ export function goStep(id) {
   const it = W.its.find(x => x._o === o); if (it) G.useInteractable(it);
 }
 /** test hook: finish the current step of the first ticket without walking or minis. Returns the task id. */
-export function debugStep() { if (!W) return null; if (!W.orders.length) { W.paused = false; update(0); } const o = W.orders[0]; if (!o) return null; const id = o.steps[o.i].task.id; complete(o, 1); return id; }
+export function debugStep() { if (!W) return null; if (!W.orders.length) { W.paused = false; update(0); } const o = W.orders.find(x => x.must) || W.orders[0]; if (!o) return null;   /* checklist first, as a sensible player would */ const id = o.steps[o.i].task.id; complete(o, 1); return id; }
 /** test hook (tools/jobgames_check.mjs): do the current step of the first ticket where you stand: its station game / set piece opens (a bot or a person plays it), then the step completes. -> { task, game, q } | null */
 export async function debugPlay() {
-  if (!W) return null; if (!W.orders.length) { W.paused = false; update(0); } const o = W.orders[0]; if (!o) return null; const st = o.steps[o.i], id = st.task.id; let q = 1;
+  if (!W) return null; if (!W.orders.length) { W.paused = false; update(0); } const o = W.orders.find(x => x.must) || W.orders[0]; if (!o) return null;   /* checklist first, as a sensible player would */ const st = o.steps[o.i], id = st.task.id; let q = 1;
   if (st.mini) { W.lock = true; try { q = await (typeof st.mini === 'function' ? st.mini() : .8); } catch (e) { console.error(e); q = .5; } finally { if (W) W.lock = false; } if (q === null || q === undefined) q = .5; }
   if (W && W.orders.indexOf(o) >= 0 && o.steps[o.i] === st) complete(o, q); return { task: id, game: st.game || (st.run ? 'run' : null), q, title: o.title, mins: st.task.minutes + (st.jg ? (o.must ? JG.GAME_MIN : JG.GAME_MIN_STREAM) : 0) };   /* mins: what the step costs on the shift clock when a player does it (the test bot advances by it) */
 }

@@ -23,11 +23,17 @@ import { toast } from '../ui/kit.js';
 
 export const REG = {};
 const LEVEL10 = [2, 4, 6, 8];
+const MUST_ROOM = 22, OVERRUN = 25;   // game minutes a phase keeps for each checklist ticket; how far a phase may run over while its checklist is unfinished
 export const GAME_MIN = 6, GAME_MIN_STREAM = 14;   // must (checklist) tickets keep the short value so that a phase's list always fits; stream tickets use the long one, which is what sets how many games a shift has
 const st = () => (G.state.jobs || (G.state.jobs = {}));
 export const tierOf = level => Math.max(1, Math.min(3, level || 1));
+/* RELEASE GATE: a job file may sit in the tree while it is still being written or checked. Only the jobs listed here play in a build; the rest stay on their old (classic) job.
+   `?jobwip=1` in the URL (the test tools use it) lets every registered job through. The lead adds a job here after checking it (docs/JOBS_OVERHAUL.md). */
+export const READY = new Set(['grocery_clerk', 'barista', 'line_cook', 'bartender', 'station_agent', 'courier', 'baggage_handler', 'librarian', 'nurse', 'office_analyst']);
+const WIP = (() => { try { return /[?&]jobwip=1/.test(location.search); } catch (e) { return false; } })();
 export function register(spec) {
   if (!spec || !spec.job) throw new Error('jobGames.register: spec.job missing'); const bad = [];
+  if (!READY.has(spec.job) && !WIP) return false;
   if (!Array.isArray(spec.tiers) || spec.tiers.length !== 3) bad.push('tiers must be 3');
   if (typeof spec.shift !== 'function') bad.push('shift(level, h) missing'); if (!spec.games || !Object.keys(spec.games).length) bad.push('games missing');
   for (const k in spec.games || {}) { const gm = spec.games[k]; if (!gm.title || !gm.hint || typeof gm.make !== 'function') bad.push('game ' + k + ': title / hint / make'); }
@@ -51,7 +57,12 @@ export function begin(W, h) {
   if (!P.length) { W.spec = null; return false; }
   const tot = P.reduce((a, p) => a + (p.share || 1), 0) || 1; let acc = 0;
   const ok = t => t && !(t.tier > tier) && !(t.lvl > W.level);
-  W.plan = P.map((p, i) => { const from = acc; acc += (p.share || 1) / tot; return { id: p.id || 'p' + i, name: p.name || 'Shift', say: p.say || '', from, to: acc, must: (p.must || []).filter(ok), stream: (p.stream || []).filter(ok) }; });
+  /* a phase is never shorter than its checklist needs (about MUST_ROOM game minutes a ticket); the room comes out of the phases that have slack */
+  const total = Math.max(60, W.sh.end - W.sh.in), M = P.map(p => (p.must || []).filter(ok).length), len = P.map(p => (p.share || 1) / tot * total), need = P.map((p, i) => M[i] * MUST_ROOM + (M[i] && (p.stream || []).length ? 10 : 0));
+  let lack = 0, slack = 0; len.forEach((l, i) => { if (l < need[i]) lack += need[i] - l; else slack += l - need[i]; });
+  if (lack > 0 && slack > 0) { const k = Math.min(1, lack / slack); len.forEach((l, i) => { len[i] = l < need[i] ? l + (need[i] - l) * Math.min(1, slack / lack) : l - (l - need[i]) * k; }); }
+  const sum = len.reduce((a, b) => a + b, 0) || 1;
+  W.plan = P.map((p, i) => { const from = acc; acc += len[i] / sum; return { id: p.id || 'p' + i, name: p.name || 'Shift', say: p.say || '', from, to: acc, must: (p.must || []).filter(ok), stream: (p.stream || []).filter(ok) }; });
   W.pi = -1; W.tier = tier; W.gs = W.sh.g = W.sh.g || { games: {}, phases: {}, must: 0, mustDone: 0 };
   if (!W.sh.goals) W.sh.goals = K.sample((spec.goals || []).filter(q => !(q.tier > tier)), 2).map(q => q.id);
   enter(W, 0, true); return true;
@@ -72,7 +83,8 @@ function enter(W, i, first) {
 export function update(W) {
   if (!W.plan) return; const sh = W.sh, f = Math.max(0, Math.min(1, (G.state.t - sh.in) / Math.max(1, sh.end - sh.in))), p = W.plan[W.pi]; if (!p) return;
   const last = W.pi >= W.plan.length - 1, onlyMust = p.must.length && !p.stream.length, mustAll = W.mustDone >= p.must.length;
-  if (!last && (f >= p.to || (onlyMust && mustAll && !W.orders.some(o => o.must)))) { enter(W, W.pi + 1); return true; }
+  const over = OVERRUN / Math.max(1, sh.end - sh.in), busy = !mustAll || W.orders.some(o => o.must);   /* the checklist is not finished: the phase runs over a little rather than dropping it */
+  if (!last && ((f >= p.to && (!busy || f >= Math.min(p.to + over, (W.plan[W.pi + 1].from + W.plan[W.pi + 1].to) / 2))) || (onlyMust && !busy))) { enter(W, W.pi + 1); return true; }
   return false;
 }
 export function onSpawn(W, o, t) { if (t.must) { o.must = true; W.mustOpen++; } }

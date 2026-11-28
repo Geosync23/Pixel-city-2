@@ -23,7 +23,7 @@ let errs = []; pg.on('console', m => { if (m.type() === 'error') errs.push(m.tex
 let fails = 0; const FAIL = s => { fails++; console.log('  FAIL ' + s); };
 const sleep = ms => pg.waitForTimeout(ms);
 async function boot() {
-  await pg.goto(`http://localhost:${port}/?scene=city&t=10`);
+  await pg.goto(`http://localhost:${port}/?scene=city&t=10&jobwip=1`);
   try { await pg.waitForFunction(() => !document.getElementById('load') && window.G && window.G.scene && window.G.jobGames, null, { timeout: 45000 }); }
   catch (e) { console.log('THE GAME DID NOT LOAD. Page errors:\n' + ([...new Set(errs)].slice(0, 6).join('\n') || '(none reported: a syntax error in a module? run: node --check <your file>)')); await br.close(); srv.close(); process.exit(1); }
   await pg.evaluate(() => { try { G.firstTime.setEnabled(false); } catch (e) { } try { G.state.tips.off = 1; } catch (e) { } try { G.dev.set(true); G.dev.freeze && G.dev.freeze(true); } catch (e) { } try { G.firstEvening && G.firstEvening.skip && G.firstEvening.skip(); } catch (e) { } });

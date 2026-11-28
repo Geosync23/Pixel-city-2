@@ -40,7 +40,7 @@ function cueGame(E, ctx) {
       const r = S.r, left = r.end - S.e; K.R(g, 0, 0, 180, 110, '#5a4a3a'); airBar(g, ctx, r.dead); disc(g, 30, 48, 22, '#f2c230', left > 0 ? S.e * 4 : 0); K.line(g, 54, 26, 30 + K.clamp(1 - left / r.end) * 14 + 6, 46, '#b8bcc0', 2);
       disc(g, 150, 48, 22, r.stage > 0 ? '#3b82d6' : '#4a4856', 0); if (r.stage < 1) K.text(g, 'EMPTY', 150, 46, '#b8bcc0', { align: 'c' }); else if (r.stage > 1) K.line(g, 174, 26, 162, 44, '#b8bcc0', 2);
       K.card(g, 58, 18, 64, 60); K.text(g, 'ON THE AIR', 90, 21, '#8a8272', { align: 'c' }); K.wrap(r.now, 15).slice(0, 2).forEach((l, i) => K.text(g, l, 90, 28 + i * 6, K.INK, { align: 'c' })); K.text(g, left > 0 ? 'ENDS IN ' + left.toFixed(1) : 'IT HAS ENDED', 90, 42, left < 3 ? '#8f1f1b' : K.INK, { align: 'c' });
-      K.R(g, 60, 49, 60, 1, '#b8ad92'); K.text(g, 'NEXT UP', 90, 52, '#8a8272', { align: 'c' }); K.wrap(r.next, 15).slice(0, 2).forEach((l, i) => K.text(g, l, 90, 59 + i * 6, '#234f8a', { align: 'c' })); K.text(g, 'SIDE A, TRACK ' + r.track, 90, 72, '#234f8a', { align: 'c' });
+      K.R(g, 60, 48, 60, 1, '#b8ad92'); K.text(g, 'NEXT UP', 90, 50, '#8a8272', { align: 'c' }); K.wrap(r.next, 15).slice(0, 2).forEach((l, i) => K.text(g, l, 90, 57 + i * 6, '#234f8a', { align: 'c' })); K.text(g, 'SIDE A, TRACK ' + r.track, 90, 70, '#234f8a', { align: 'c' });
       if (r.stage === 0) r.opts.forEach((t, j) => { const q = SL[j]; K.box(g, q[0], q[1], q[2], q[3], r.col[j]); K.R(g, q[0] + 2, q[1] + 2, q[2] - 4, q[3] - 4, '#fff4dc'); K.wrap(t, 13).slice(0, 2).forEach((l, i) => K.text(g, l, q[0] + 28, q[1] + 5 + i * 7, K.INK, { align: 'c' })); });
       else if (r.stage === 1) [1, 2, 3].forEach(k => K.btn(g, SL[k - 1], 'TRACK ' + k)); else K.btn(g, ST, left < 1.3 ? 'START!' : 'START', { col: left < 1.3 ? '#bfe8a8' : '#f2d470' });
     },
@@ -173,13 +173,13 @@ function saveGame(E, ctx) {
 /* ---------------------------------------------------------------- 8. the clock wheel ---------------------------------------------------------------- */
 const SEG = ['MUSIC', 'NEWS', 'WEATHER', 'ADS', 'CALLS'], SEGC = ['#5b5566', '#d8342e', '#3b82d6', '#f2c230', '#3fae5a'];
 function wheelGame(E, ctx) {
-  const CX = 58, CY = 84, wrect = k => { const a = (k / 12) * 6.2832 - 1.5708; return [CX + Math.cos(a) * 46 - 8, CY + Math.sin(a) * 46 - 7, 16, 14]; }, crect = t => [118, 60 + t * 16, 58, 14], LOCK = [118, 142, 58, 15];
+  const CX = 58, CY = 103, wrect = k => { const a = (k / 12) * 6.2832 - 1.5708; return [CX + Math.cos(a) * 46 - 8, CY + Math.sin(a) * 46 - 7, 16, 14]; }, crect = t => [118, 60 + t * 16, 58, 14], LOCK = [118, 142, 58, 15];
   E.cap('Hattie\'s memo says what goes where in the hour. Pick a kind, then tap its place on the clock. Twelve places: five minutes each.');
   return shell(E, { n: 1, secs: 46, pause: 1.2,
     start() { const n = ctx.level >= 4 ? 5 : 4, spots = [0, 2], pool = K.shuffle([4, 5, 6, 7, 8, 9, 10, 11]); while (spots.length < n) { const s = pool.pop(); if (s === undefined) break; spots.push(s); } const memo = spots.map((s, i) => ({ s, t: i === 0 ? 1 : i === 1 ? 2 : i % 2 ? 4 : 3 })); return { memo: K.shuffle(memo), w: Array(12).fill(0), sel: 1, err: 0 }; },
     timeout(S) { const r = S.r; S.end(.3 * r.memo.filter(m => r.w[m.s] === m.t).length / r.memo.length - .01); },
     draw(g, S) {
-      const r = S.r; K.R(g, 0, 0, 180, 160, '#f4e9cf'); airBar(g, ctx); K.card(g, 4, 17, 172, 8 + r.memo.length * 7, '#fff4dc'); K.text(g, 'HATTIE\'S MEMO: EVERYTHING ELSE IS MUSIC', 8, 20, '#8a8272'); r.memo.forEach((m, i) => K.text(g, SEG[m.t] + ' AT :' + (m.s * 5 < 10 ? '0' : '') + m.s * 5, 8 + (i % 2) * 86, 27 + Math.floor(i / 2) * 7, r.w[m.s] === m.t ? '#2f7a2a' : K.INK));
+      const r = S.r; K.R(g, 0, 0, 180, 160, '#f4e9cf'); airBar(g, ctx); K.card(g, 4, 17, 172, 9 + Math.ceil(r.memo.length / 2) * 7, '#fff4dc'); K.text(g, 'HATTIE\'S MEMO: EVERYTHING ELSE IS MUSIC', 8, 20, '#8a8272'); r.memo.forEach((m, i) => K.text(g, SEG[m.t] + ' AT :' + (m.s * 5 < 10 ? '0' : '') + m.s * 5, 8 + (i % 2) * 86, 27 + Math.floor(i / 2) * 7, r.w[m.s] === m.t ? '#2f7a2a' : K.INK));
       K.disc(g, CX, CY, 34, '#e6d6b4'); K.text(g, ':00', CX, CY - 30, '#8a8272', { align: 'c' }); K.text(g, ':30', CX, CY + 26, '#8a8272', { align: 'c' }); K.text(g, ':15', CX + 26, CY - 2, '#8a8272', { align: 'c' }); K.text(g, ':45', CX - 26, CY - 2, '#8a8272', { align: 'c' });
       for (let k = 0; k < 12; k++) { const q = wrect(k); K.box(g, q[0], q[1], q[2], q[3], SEGC[r.w[k]]); if (r.w[k]) K.text(g, SEG[r.w[k]][0], q[0] + 8, q[1] + 4, r.w[k] === 3 ? K.INK : '#ffffff', { align: 'c' }); }
       for (let t = 1; t < 5; t++) K.btn(g, crect(t - 1), SEG[t], { on: r.sel === t, col: SEGC[t], ink: t === 3 ? K.INK : '#ffffff' }); K.btn(g, crect(4), 'MUSIC', { on: r.sel === 0 }); K.btn(g, LOCK, 'LOCK IT IN', { col: '#bfe8a8' });
