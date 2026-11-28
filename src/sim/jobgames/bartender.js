@@ -217,9 +217,9 @@ const SPEC = {
         { id: 'glass', make: () => ({ title: 'Check the glassware', steps: [s('wash_glasses', { name: 'Check the Glassware', game: 'glasses' })] }) },
         { id: 'lines', make: () => ({ title: 'Pull the lines', steps: [s('pour_beer', { name: 'Pull the Lines', game: 'pour', data: { test: 1 } })] }) }] },
       { id: 'build', name: 'Early doors', share: .34, say: 'Lou: "No requests before nine. I make the rules."', stream: [
-        { id: 'beer', every: [8, 12], first: 1, max: 2, patience: 45, make: beer }, { id: 'cock', tier: 2, every: [11, 16], first: 5, max: 1, patience: 50, make: cock }, ear, rack(50, 65), polish] },
+        { id: 'beer', every: T3 >= 2 ? [12, 17] : [8, 12], first: 1, max: 2, patience: 45, make: beer }, { id: 'cock', tier: 2, every: [10, 14], first: 4, max: 1, patience: 50, make: cock }, ear, rack(50, 65), polish] },
       { id: 'rush', name: 'The nine o\'clock set', share: .26, say: 'Lou: "Music starts when it feels like it. Tonight, it feels like it."', stream: [
-        { id: 'beer', every: [4, 6], first: 0, max: 3, patience: 35, make: beer }, { id: 'cock', tier: 2, every: [7, 10], first: 3, max: 2, patience: 40, make: cock }, rack(34, 44)] },
+        { id: 'beer', every: T3 >= 2 ? [7, 10] : [4, 6], first: 0, max: 3, patience: 35, make: beer }, { id: 'cock', tier: 2, every: [6, 9], first: 2, max: 2, patience: 40, make: cock }, rack(34, 44)] },
       { id: 'lull', name: 'Between sets', share: .12, say: 'Kit: "Band is on a break. This is when they talk to you."', stream: [
         ear, { id: 'teal', tier: 3, every: [999, 999], first: 4, limit: 1, patience: 70, make: () => ({ title: 'Table six: "the color teal"', custAt: BAR, steps: [s('house_special', { game: 'special' }), s('serve_drink')] }) },
         { id: 'beer', every: [9, 13], first: 2, max: 2, patience: 45, make: beer }, polish] },

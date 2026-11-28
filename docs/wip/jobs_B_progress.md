@@ -31,3 +31,10 @@ the commuter coach `src/scenes/rooms/commuter_car.js` + art `src/art/jobs/commut
   stack T2 (3 bays x 3 high: heavy low, nothing on fragile; trim at tier 3), odd T2 (3 lanes, carry the awkward item past people), ramp T3 (order the tug runs so every cart makes its
   flight), trace T3 (tap the first wrong line of the scan log).
 - Phases: Gloves on (must) > Afternoon arrivals > The evening bank > Crossword time > Last bag (must: last cart, morning plan T3, the last bag to Mr. Gale).
+
+## Final test state (2026-11-28)
+- `jobgames_check <job> --shots --noshift`: station_agent 8 games, courier 7, baggage_handler 7: ALL PASS (bot 1.00, idle 0.00, auto 0.60).
+- `jobgames_check <job> --nogames --level n`: station_agent L1-4, courier L1-4, baggage_handler L1-4: ALL PASS, all 5 phases, every must ticket, zero page errors.
+  Baggage shifts take 370-510 s of the tool's 600 s per shift on a loaded machine (8 h shift = 68 steps).
+- Open: desk has no "connections" question yet; the HUD guide arrow points at the exit mat while the player is inside the coach (lead-owned HUD); station_agent L1 / L3 shift runs
+  were made before the last cadence edits (L2 / L4 after).

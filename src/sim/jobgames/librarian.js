@@ -313,7 +313,7 @@ const SPEC = {
     const s = h.s, t = h.tier;
     const cart = title => ({ title, steps: [s('collect_returns', { any: 1, carry: 'box' }), s('shelve_books', { any: 1, game: 'shelve', name: 'Shelve by Number' })] });
     const sort = title => ({ title, steps: [s('sort_returns', { any: 1, game: 'returns' })] });
-    const read = title => ({ title, steps: [s('shelf_read', { any: 1, game: 'shelve', data: { mode: 'read' } })] });
+    const read = title => ({ title, steps: [s('shelf_read', { any: 1, game: 'shelve', data: { mode: 'read' }, hint: 'Tap the book that is out of place.' })] });
     const noise = title => ({ title, steps: [s('shush', { any: 1, game: 'shush' })] });
     const patron = () => {
       if (t >= 2 && Math.random() < .5) return { title: 'Patron with a question', custAt: { tag: 'front_desk' }, steps: [s('recommend', { game: 'lookup', name: 'Answer the Question', data: { ask: K.irnd(0, REF.length - 1) } })] };
