@@ -54,7 +54,7 @@ function virtual(scene, x, y) {
   const fx = { ob: { size: [.6, .6, .9], z: 0, B: [x - .3, y - .3, 0, x + .3, y + .3, .9], data: {} }, asset: { id: 'job.spot', tags: [] }, tags: [], x, y, use: { x: ux, y: uy }, seats: [], staff: null, pose: null, bed: null, uses: null, item: {}, virtual: true };
   scene.fixtures.push(fx); return fx;
 }
-function matchOne(scene, sel) {
+export function matchOne(scene, sel) {
   const [what, x, y] = sel;
   if (what === '@') return [virtual(scene, x, y)];
   const list = scene.fixtures.filter(f => !f.virtual && (typeof what === 'string' ? f.tags.includes(what) : what.test((f.asset && f.asset.id) || '')));

@@ -1,0 +1,119 @@
+// _jobgames_core.js — the JOB GAMES director (owner msg 287; design + contract: docs/JOBS_OVERHAUL.md). Helper of sim/_jobs_work.js and sim/jobs.js; public face: sim/jobgames.js (G.jobGames).
+//
+// Every job is "its own little game": a SPEC per job (src/sim/jobgames/<jobId>.js, registered with G.jobGames.register) gives the shift a beginning, a middle and an end (PHASES),
+// real mechanics at the stations (STATION GAMES: canvas games built on ui/minigame.js + sim/_jobkit.js) and three TIERS of responsibility that unlock games, stations and tickets.
+// The old work loop (SCRIPTS in _jobs_work.js / _jobstory_stations.js) is untouched and stays in the build: a job without a SPEC, or a job switched to "classic"
+// (G.jobGames.setClassic(jobId, true) / setClassic('*', true); saved in G.state.jobs.classic), plays exactly as before.
+//
+// SPEC = {
+//   job,                                  job id (data/jobs.js or story/jobs_new.js)
+//   tiers: [T1, T2, T3]                   { name, does, tease?: [{ who?, text }] }   tier = min(3, job level); level 4 = senior (tier 3, harder, best pay)
+//   tasks?: [{ id, name, station, minutes, anim, bonus, tier? }]      extra task rows (same shape as workLoop.tasks); existing task ids are found without listing
+//   stations?: { tag: selector }          station tags that no fixture of the room carries (selectors as in _jobstory_stations.js STATIONS)
+//   rooms?: [roomId]                      extra rooms that count as "at work" (a set piece that leaves the room, e.g. the commuter train)
+//   games: { id: { title, hint, tier?, tall?, icon?, verdicts?, make(E, ctx) -> game object } }
+//   shift(level, h) -> [phase]            phase = { id, name, share, say?, must?: [template], stream?: [template] }   (templates: the SCRIPTS shape of _jobs_work.js)
+//   goals?: [{ id, text, tier?, bonus, test(s) }]                       two are drawn per shift; s = stats (see settle)
+//   pace?: tasks per hour for a full task score (default: the job row's targetTasksPerHour)
+// }
+// A template step: h.s(taskId, { game: 'scan', data?: any, ... })  -> the step opens that station game;  h.s(taskId, { run: async ctx => q }) -> a scripted set piece.
+import { G } from '../core/game.js';
+import { K } from './_jobkit.js';
+import { toast } from '../ui/kit.js';
+
+export const REG = {};
+const LEVEL10 = [2, 4, 6, 8];
+const st = () => (G.state.jobs || (G.state.jobs = {}));
+export const tierOf = level => Math.max(1, Math.min(3, level || 1));
+export function register(spec) {
+  if (!spec || !spec.job) throw new Error('jobGames.register: spec.job missing'); const bad = [];
+  if (!Array.isArray(spec.tiers) || spec.tiers.length !== 3) bad.push('tiers must be 3');
+  if (typeof spec.shift !== 'function') bad.push('shift(level, h) missing'); if (!spec.games || !Object.keys(spec.games).length) bad.push('games missing');
+  for (const k in spec.games || {}) { const gm = spec.games[k]; if (!gm.title || !gm.hint || typeof gm.make !== 'function') bad.push('game ' + k + ': title / hint / make'); }
+  if (bad.length) { console.error('jobGames.register(' + spec.job + '): ' + bad.join('; ')); return false; }
+  REG[spec.job] = spec; return true;
+}
+export const isClassic = jobId => { const c = st().classic || {}; return !!(c['*'] || c[jobId]); };
+export function setClassic(jobId, on) { const s = st(); s.classic = s.classic || {}; if (on) s.classic[jobId] = 1; else delete s.classic[jobId]; G.emit('jobs:hud'); return isClassic(jobId); }
+/** the SPEC that drives this job's shifts right now (null = the classic loop) */
+export const live = jobId => (REG[jobId] && !isClassic(jobId) ? REG[jobId] : null);
+export const rooms = job => { const s = live(job.id); return (s && s.rooms) || []; };
+export const pace = job => { const s = live(job.id); return (s && s.pace) || job.workLoop.targetTasksPerHour; };
+export function tiers(jobId, level) { const s = REG[jobId]; if (!s) return null; const t = tierOf(level); return s.tiers.map((x, i) => ({ n: i + 1, name: x.name, does: x.does, open: i < t, cur: i === t - 1 })); }
+export const taskOf = (spec, id) => (spec && spec.tasks ? spec.tasks.find(t => t.id === id) : null) || null;
+
+/* ---------- the shift plan (phases) ---------- */
+/** called by the work engine at shift start: builds W.plan and enters the first phase */
+export function begin(W, h) {
+  const spec = W.spec, tier = tierOf(W.level); let P = [];
+  try { P = (spec.shift(W.level, Object.assign({}, h, { tier, level: W.level, K })) || []).filter(Boolean); } catch (e) { console.error(e); P = []; }
+  if (!P.length) { W.spec = null; return false; }
+  const tot = P.reduce((a, p) => a + (p.share || 1), 0) || 1; let acc = 0;
+  const ok = t => t && !(t.tier > tier) && !(t.lvl > W.level);
+  W.plan = P.map((p, i) => { const from = acc; acc += (p.share || 1) / tot; return { id: p.id || 'p' + i, name: p.name || 'Shift', say: p.say || '', from, to: acc, must: (p.must || []).filter(ok), stream: (p.stream || []).filter(ok) }; });
+  W.pi = -1; W.tier = tier; W.gs = W.sh.g = W.sh.g || { games: {}, phases: {}, must: 0, mustDone: 0 };
+  if (!W.sh.goals) W.sh.goals = K.sample((spec.goals || []).filter(q => !(q.tier > tier)), 2).map(q => q.id);
+  enter(W, 0, true); return true;
+}
+function enter(W, i, first) {
+  const p = W.plan[i]; if (!p) return; const now = G.state.t; W.pi = i; W.mustDone = 0; W.mustOpen = 0;
+  /* tickets of the phase that is over: plain checklist tickets are dropped; a customer who is being served stays */
+  if (!first) for (const o of W.orders.slice()) if (o.must && W.active !== o) { const k = W.orders.indexOf(o); if (k >= 0) W.orders.splice(k, 1); }
+  const pre = p.id + ':';
+  const must = p.must.map((t, k) => Object.assign({}, t, { id: pre + (t.id || 'm' + k), must: true, limit: 1, every: null, at: null, filler: 0, when: w => (t.par ? true : w.mustDone >= k && !w.mustOpen) && (!t.when || t.when(w)) }));
+  const stream = p.stream.map((t, k) => Object.assign({}, t, { id: pre + (t.id || 's' + k) }));
+  W.tpl = [...must, ...stream]; W.gs.must += must.length; W.gs.phases[p.id] = { must: must.length, done: 0 };
+  for (const t of W.tpl) if (t.every) W.next[t.id] = now + (t.first || 0);
+  if (!first || p.say) toast(first ? p.say : `${p.name}${p.say ? ': ' + p.say : ''}`, 'info', 4200);
+  G.emit('job:phase', W.job.id, p.id, i);
+}
+/** called every frame by the work engine (before it spawns tickets) */
+export function update(W) {
+  if (!W.plan) return; const sh = W.sh, f = Math.max(0, Math.min(1, (G.state.t - sh.in) / Math.max(1, sh.end - sh.in))), p = W.plan[W.pi]; if (!p) return;
+  const last = W.pi >= W.plan.length - 1, onlyMust = p.must.length && !p.stream.length, mustAll = W.mustDone >= p.must.length;
+  if (!last && (f >= p.to || (onlyMust && mustAll && !W.orders.some(o => o.must)))) { enter(W, W.pi + 1); return true; }
+  return false;
+}
+export function onSpawn(W, o, t) { if (t.must) { o.must = true; W.mustOpen++; } }
+export function onFinish(W, o) { if (o.must) { W.mustDone++; W.mustOpen = Math.max(0, W.mustOpen - 1); W.gs.mustDone++; const ph = W.gs.phases[W.plan[W.pi].id]; if (ph) ph.done++; } }
+export function hud(W) { if (!W.plan) return null; const p = W.plan[W.pi]; return { name: p.name, i: W.pi, n: W.plan.length, names: W.plan.map(x => x.name), tier: W.tier, tierName: W.spec.tiers[W.tier - 1].name, left: p.must.length ? p.must.length - W.mustDone : null }; }
+
+/* ---------- station games ---------- */
+const autoOn = () => { try { return !!(G.skillplay && G.skillplay.auto && G.skillplay.auto()); } catch (e) { return false; } };
+const AUTO_Q = .6;
+/** run one station game; -> quality 0..1, or null when the player closed it (the ticket stays) */
+export async function playGame(spec, id, o = {}) {
+  const gm = spec.games[id]; if (!gm) return AUTO_Q; const level = Math.max(1, Math.min(4, o.level || 1)), tier = tierOf(level);
+  if (autoOn() || !G.minigame || !G.minigame.play) return AUTO_Q;
+  const lvl = Math.max(1, Math.min(10, LEVEL10[level - 1] + (o.rush ? 1 : 0) + (o.plus || 0)));
+  const ctx = { job: spec.job, game: id, level, tier, data: o.data === undefined ? null : o.data, phase: o.phase || '', rush: !!o.rush, K, shift: o.shift || null };
+  G.clockHold = (G.clockHold || 0) + 1; let res;
+  try { res = await G.minigame.play({ kind: 'custom', title: gm.title, sub: o.sub || spec.tiers[tier - 1].name, hint: gm.hint, icon: gm.icon || 'ui.star', level: lvl, size: gm.tall ? [180, 160] : null, verdicts: gm.verdicts, resultMs: 800, jobGame: spec.job + ':' + id, custom: E => gm.make(E, ctx) }); }
+  catch (e) { console.error(e); res = { auto: true, score: -1 }; } finally { G.clockHold = Math.max(0, (G.clockHold || 1) - 1); }
+  if (!res || res.quit) return null; const q = res.auto || res.score < 0 ? AUTO_Q : Math.max(0, Math.min(1, res.score));
+  try { const s = st(); s.games = s.games || {}; const r = s.games[spec.job + ':' + id] || (s.games[spec.job + ':' + id] = { n: 0, best: 0 }); r.n++; if (!res.auto) r.best = Math.max(r.best, Math.round(q * 100) / 100); } catch (e) { /* stats only */ }
+  G.emit('job:game', spec.job, id, q, !!res.auto); return q;
+}
+/** the work engine asks for the mini of a step that names a game or a set piece */
+export function miniFor(W, sp) {
+  const ph = () => (W.plan && W.plan[W.pi]) || {};
+  const note = (id, q) => { if (q === null || q === undefined) return q; const a = W.gs.games[id] || (W.gs.games[id] = []); a.push(Math.round(q * 100) / 100); return q; };
+  if (sp.game) return () => playGame(W.spec, sp.game, { level: W.level, data: typeof sp.data === 'function' ? sp.data(W) : sp.data, phase: ph().id, rush: !!sp.rush || /rush/.test(ph().id || ''), sub: ph().name, shift: W.sh }).then(q => note(sp.game, q));
+  if (sp.run) return async () => { G.clockHold = (G.clockHold || 0) + 1; try { const q = await sp.run({ job: W.job.id, level: W.level, tier: W.tier, K, shift: W.sh, data: sp.data, play: (id, o) => playGame(W.spec, id, Object.assign({ level: W.level, sub: ph().name, shift: W.sh }, o)), go: room => G.go(room.startsWith('int:') || room === 'city' ? room : 'int:' + room) }); return note(sp.as || 'run', q); } catch (e) { console.error(e); return AUTO_Q; } finally { G.clockHold = Math.max(0, (G.clockHold || 1) - 1); } };
+  return null;
+}
+
+/* ---------- end of shift: goals + the report card ---------- */
+/** called by sim/jobs.js endShift before the pay is worked out: adds goal bonuses to sh.bonus; -> { goals: [{ text, ok, bonus }], games: [{ id, title, n, avg }], phases, tier } | null */
+export function settle(job, sh, level) {
+  const spec = REG[job.id], g = sh && sh.g; if (!spec || !g) return null;
+  const avg = id => { const a = g.games[id] || []; return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; };
+  const all = [].concat(...Object.values(g.games));
+  const s = { tasks: sh.count, missed: sh.missed, perfect: sh.perfect || 0, served: sh.tipN - sh.missed, auto: sh.autoMin > 0, must: g.must, mustDone: g.mustDone, count: id => (g.games[id] || []).length, avg, min: id => Math.min(1, ...(g.games[id] || [1])), best: id => Math.max(0, ...(g.games[id] || [0])), games: all.length, mean: all.length ? all.reduce((x, y) => x + y, 0) / all.length : 0, phase: id => g.phases[id] || { must: 0, done: 0 }, level, tier: tierOf(level) };
+  const goals = (sh.goals || []).map(id => (spec.goals || []).find(q => q.id === id)).filter(Boolean).map(q => { let ok = false; try { ok = !sh.autoMin && !!q.test(s); } catch (e) { ok = false; } if (ok) sh.bonus += q.bonus || 0; return { text: q.text, ok, bonus: q.bonus || 0 }; });
+  return { goals, games: Object.keys(g.games).map(id => ({ id, title: (spec.games[id] || {}).title || id, n: g.games[id].length, avg: avg(id) })), mustDone: g.mustDone, must: g.must, tier: tierOf(level), tierName: spec.tiers[tierOf(level) - 1].name };
+}
+/** goals of the running shift, for the HUD / clock-in card */
+export function goalsOf(job, sh) { const spec = REG[job.id]; if (!spec || !sh || !sh.goals) return []; return sh.goals.map(id => (spec.goals || []).find(q => q.id === id)).filter(Boolean).map(q => ({ text: q.text, bonus: q.bonus || 0 })); }
+/** one "there is more to this job" line for a shift below tier 3 (said once a shift by the work engine) */
+export function tease(job, level) { const spec = live(job.id), t = tierOf(level); if (!spec || t >= 3) return null; const L = spec.tiers[t - 1].tease || []; return L.length ? K.pick(L) : null; }

@@ -674,34 +674,35 @@ export function play(def) {
   injectCss(); if (open) abort();
   return new Promise(resolve => {
     const lvl = Math.max(1, Math.min(10, def.level || 1)), d = (lvl - 1) / 9, theme = def.theme || {};
-    const cv = el('canvas.mg-cv.pix', { width: W, height: H }), g2 = cv.getContext('2d'), cap = el('div.mg-cap'), binsEl = el('div.mg-bins'), pips = el('div.mg-pips'), hint = el('div.mg-hint', { text: def.hint || '' });
+    const CW = (def.kind === 'custom' && def.size && def.size[0]) || W, CH = (def.kind === 'custom' && def.size && def.size[1]) || H;   /* def.size [w, h]: a custom game may ask for another stage (job station games: 180 x 160) */
+    const cv = el('canvas.mg-cv.pix', { width: CW, height: CH, style: CH !== H ? { aspectRatio: CW + ' / ' + CH } : null }), g2 = cv.getContext('2d'), cap = el('div.mg-cap'), binsEl = el('div.mg-bins'), pips = el('div.mg-pips'), hint = el('div.mg-hint', { text: def.hint || '' });
     const pauseBtn = el('button.mg-b', { 'data-pad': 'aside', 'aria-label': 'Pause', title: 'Pause', onclick: () => setPause(!paused) }, el('span', { text: 'II' })), autoBtn = def.noAuto ? null : el('button.mg-b.mg-auto', { 'data-pad': 'aside' /* PAD HOOK (ui/padnav.js) */, title: 'Skip the game and take the usual result', onclick: () => finish({ score: -1, auto: true }) }, el('span', { text: def.autoLabel || 'Auto' })), quitBtn = el('button.mg-b.mg-x', { 'data-pad': 'aside', 'aria-label': 'Stop', title: 'Stop', onclick: () => finish({ score: 0, quit: true }) }, el('span', { text: 'x' }));
     const veil = el('div.mg-veil'), stage = el('div.mg-stage', null, cv, veil);
     const sheet = el('div.mg' + (innerWidth > innerHeight * 1.15 ? '.side' : ''), { role: 'dialog', 'aria-label': def.title || 'Mini-game' },
       el('div.mg-head', null, def.icon ? iconEl(def.icon, 2) : null, el('div.mg-tt', null, el('b', { text: def.title || '' }), el('small', { text: def.sub || `Level ${lvl}` })), autoBtn, pauseBtn, quitBtn), hint, stage, cap, binsEl, pips);
     root().append(sheet); offTip(sheet);
     let paused = false, done = false, raf = 0, last = performance.now(), t = 0, count = def.count === 0 ? 0 : .9, pipN = 0, held = false;
-    const env = { W, H, lvl, d, def, theme, rnd: Math.random, icon: drawIcon,
+    const env = { W: CW, H: CH, lvl, d, def, theme, rnd: Math.random, icon: drawIcon,
       beat: (q, tag) => { try { def.onBeat && def.onBeat(q, tag); } catch (e) { /* cosmetic */ } },
       cap: s => { cap.textContent = s || ''; },
       prog: (i, n) => { if (n !== pipN) { pipN = n; pips.textContent = ''; for (let k = 0; k < Math.min(n, 24); k++) pips.append(el('i')); } const m = Math.min(n, 24), on = Math.round(i / n * m); [...pips.children].forEach((e, k) => e.classList.toggle('on', k < on)); },
       bins: (labels, onPick) => { binsEl.textContent = ''; const bs = labels.map((l, i) => el('button.mg-bin', { 'data-i': i, onclick: () => { if (!paused && count <= 0) onPick(i); } }, l)); binsEl.append(...bs); return (i, ok) => { const b = bs[i]; if (!b) return; b.classList.add(ok ? 'ok' : 'no'); setTimeout(() => b.classList.remove('ok', 'no'), 260); }; },
     };
     let game; try { game = def.kind === 'custom' ? def.custom(env) : (KINDS[def.kind] || KINDS.timing)(env); } catch (e) { console.error(e); sheet.remove(); return resolve({ score: -1, auto: true, stars: 0, error: true }); }
-    const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+    const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * CW, (e.clientY - r.top) / r.height * CH]; };
     cv.addEventListener('pointerdown', e => { e.preventDefault(); if (paused || done || count > 0) return; held = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* synthetic */ } let [x, y] = pt(e); if (!e.isTrusted && game.snap) { const w = game.want && game.want(); if (w && w.ready && w.x !== undefined) { x = w.x; y = w.y; } }   /* PAD HOOK: a Confirm press (ui/padnav.js sends an untrusted pointer) hits the lit spot */ game.down && game.down(x, y); });
     cv.addEventListener('pointermove', e => { if (paused || done || !held) return; const [x, y] = pt(e); game.move && game.move(x, y); });
     const upFn = e => { if (!held) return; held = false; if (done) return; const [x, y] = pt(e); game.up && game.up(x, y); };
     cv.addEventListener('pointerup', upFn); cv.addEventListener('pointercancel', upFn);
-    function onKey(e) { if (done) return; if (e.key === 'Escape') { e.stopPropagation(); setPause(!paused); } else if ((e.key === ' ' || e.key === 'Enter') && !paused && count <= 0) { e.preventDefault(); e.stopPropagation(); const w = game.want ? game.want() : null; if (w && w.type === 'bin') { if (w.ready) binsEl.children[w.i] && binsEl.children[w.i].click(); } else if (w && w.type === 'hold') { /* hold games: keydown = press, keyup = release */ if (!held) { held = true; game.down && game.down(W / 2, H / 2); } } else game.down && game.down(w && w.x !== undefined ? w.x : W / 2, w && w.y !== undefined ? w.y : H / 2); } }
-    function onKeyUp(e) { if ((e.key === ' ' || e.key === 'Enter') && held) { held = false; game.up && game.up(W / 2, H / 2); } }
+    function onKey(e) { if (done) return; if (e.key === 'Escape') { e.stopPropagation(); setPause(!paused); } else if ((e.key === ' ' || e.key === 'Enter') && !paused && count <= 0) { e.preventDefault(); e.stopPropagation(); const w = game.want ? game.want() : null; if (w && w.type === 'bin') { if (w.ready) binsEl.children[w.i] && binsEl.children[w.i].click(); } else if (w && w.type === 'hold') { /* hold games: keydown = press, keyup = release */ if (!held) { held = true; game.down && game.down(CW / 2, CH / 2); } } else game.down && game.down(w && w.x !== undefined ? w.x : CW / 2, w && w.y !== undefined ? w.y : CH / 2); } }
+    function onKeyUp(e) { if ((e.key === ' ' || e.key === 'Enter') && held) { held = false; game.up && game.up(CW / 2, CH / 2); } }
     addEventListener('keydown', onKey, true); addEventListener('keyup', onKeyUp, true);
     function setPause(on) { if (done || paused === on) return; paused = on; if (on) { G.modal++; veil.textContent = ''; veil.append(el('b', { text: 'Paused' }), el('button.mg-big', { onclick: () => setPause(false) }, 'Resume'), autoBtn ? el('button.mg-big.alt', { onclick: () => finish({ score: -1, auto: true }) }, 'Auto-finish (usual result)') : null, el('button.mg-big.alt', { onclick: () => finish({ score: 0, quit: true }) }, 'Stop')); veil.classList.add('on'); } else { G.modal--; veil.classList.remove('on'); last = performance.now(); } }
     function frame(now) {
       if (done) return; raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; if (paused || G.modal > 0) return;   // another window (phone, a menu) is open: wait
-      if (count > 0) { count -= dt; } else { t += dt; try { game.update(dt); } catch (e) { console.error(e); return finish({ score: -1, auto: true, error: true }); } }
-      g2.fillStyle = theme.bg || '#f3e8cf'; g2.fillRect(0, 0, W, H); try { game.draw(g2); } catch (e) { console.error(e); return finish({ score: -1, auto: true, error: true }); }
-      if (count > 0) { g2.globalAlpha = .55; g2.fillStyle = INK; g2.fillRect(0, 0, W, H); g2.globalAlpha = 1; drawIcon(g2, def.icon || 'ui.star', W / 2 - 24, H / 2 - 24 - Math.sin(count * 9) * 2, 3); }
+      if (count > 0) { count -= dt; } else { const reps = (MG.cur && MG.cur.fast) || 1;   /* test hook (tools/jobgames_check.mjs): MG.cur.fast = n runs the game n times as fast */ try { for (let k = 0; k < reps && !game.done; k++) { t += dt; game.update(dt); } } catch (e) { console.error(e); return finish({ score: -1, auto: true, error: true }); } }
+      g2.fillStyle = theme.bg || '#f3e8cf'; g2.fillRect(0, 0, CW, CH); try { game.draw(g2); } catch (e) { console.error(e); return finish({ score: -1, auto: true, error: true }); }
+      if (count > 0) { g2.globalAlpha = .55; g2.fillStyle = INK; g2.fillRect(0, 0, CW, CH); g2.globalAlpha = 1; drawIcon(g2, def.icon || 'ui.star', CW / 2 - 24, CH / 2 - 24 - Math.sin(count * 9) * 2, 3); }
       if (game.done) end();
     }
     function end() {
@@ -717,7 +718,7 @@ export function play(def) {
     const me = open = { sheet, finish };
     MG.cur = { def, kind: def.kind, canvas: cv, bins: binsEl, auto: () => finish({ score: -1, auto: true }), quit: () => finish({ score: 0, quit: true }), pause: setPause,
       state: () => ({ t, counting: count > 0, done: done || !!game.done, score: game.score || 0, paused, want: !paused && count <= 0 && game.want ? game.want() : { ready: false }, stats: game.stats ? game.stats() : {} }),
-      toClient: (x, y) => { const r = cv.getBoundingClientRect(); return { x: r.left + x / W * r.width, y: r.top + y / H * r.height }; } };
+      toClient: (x, y) => { const r = cv.getBoundingClientRect(); return { x: r.left + x / CW * r.width, y: r.top + y / CH * r.height }; } };
     raf = requestAnimationFrame(frame);
   });
 }

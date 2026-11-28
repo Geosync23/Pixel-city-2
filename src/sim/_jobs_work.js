@@ -19,7 +19,9 @@ import { rng } from '../engine/raster.js';
 import { toast, bubble } from '../ui/kit.js';
 import { mini } from '../ui/jobs.js';
 import { getCity } from '../world/_city.js';
-import { stationsFor, newScripts } from './_jobstory_stations.js';
+import { stationsFor, newScripts, matchOne } from './_jobstory_stations.js';
+import * as JG from './_jobgames_core.js';
+import { SPEAKERS } from '../story/jobs_arcs.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -153,10 +155,17 @@ export const city = {
 
 /* ---------- engine ---------- */
 let W = null;
+const HELP = { s, pick, shuffle, pickMini, choiceMini, mash, meter, rnd, now: () => G.now() };
+/** JOB GAMES: the phase strip of the running shift ({ name, i, n, names, tier, tierName, left }) or null */
+export const plan = () => (W && W.spec ? JG.hud(W) : null);
 export const cur = () => W;
 const inRoom = () => !!W && G.scene === W.scene && G.scene.id === W.roomId;
-const fxList = tag => { if (!inRoom() || !W.scene.byTag) return []; if (W.alias) { if (W.scene._jobSt !== W.job.id) { W.scene._jobSt = W.job.id; stationsFor(W.job, W.scene); } return W.scene.byTag('js:' + W.job.id + ':' + tag); } return W.scene.byTag(tag); };
-const taskOf = id => (typeof id === 'object' ? id : W.job.workLoop.tasks.find(t => t.id === id) || CUSTOM[id]);
+/* JOB GAMES (sim/_jobgames_core.js): a SPEC may name stations of its own (spec.stations: the selectors of _jobstory_stations.js); they are tagged 'jg:<job>:<station>' on the live scene */
+function bindSpec() { const sc = W.scene; if (sc._jgSt === W.job.id || !sc.fixtures) return; sc._jgSt = W.job.id; const M = W.spec.stations;
+  for (const k in M) { const row = M[k], tag = 'jg:' + W.job.id + ':' + k, sels = row && row.first ? [row.first.find(sel => sel[0] !== '@' && matchOne(sc, sel).length) || row.first[row.first.length - 1]] : Array.isArray(row[0]) && !(row[0] instanceof RegExp) ? row : [row];
+    for (const sel of sels) for (const fx of matchOne(sc, sel)) if (!fx.tags.includes(tag)) fx.tags.push(tag); } }
+const fxList = tag => { if (!inRoom() || !W.scene.byTag) return []; if (W.spec && W.spec.stations && W.spec.stations[tag]) { bindSpec(); return W.scene.byTag('jg:' + W.job.id + ':' + tag); } if (W.alias) { if (W.scene._jobSt !== W.job.id) { W.scene._jobSt = W.job.id; stationsFor(W.job, W.scene); } return W.scene.byTag('js:' + W.job.id + ':' + tag); } return W.scene.byTag(tag); };
+const taskOf = id => (typeof id === 'object' ? id : JG.taskOf(W.spec, id) || W.job.workLoop.tasks.find(t => t.id === id) || CUSTOM[id]);
 const SEATED = { sit: 1, type: 1, read: 1 };
 /** where the player walks to and where the body is snapped while working at a fixture */
 function posOf(fx, st) {
@@ -170,10 +179,12 @@ function posOf(fx, st) {
 export function start(job, level, sh) {
   stop();
   W = { job, level, sh, alias: !!job.isNew, scene: G.scene, roomId: 'int:' + (job.room || job.venue), orders: [], custs: [], next: {}, n: {}, cnt: { stack: 0, drinks: 0 }, fired: {}, seq: 0, paused: false, its: [], res: [], carry: null, lock: false, active: null };
-  W.tpl = (SCRIPTS[job.id] ? SCRIPTS[job.id](level) : []).filter(t => !t.lvl || level >= t.lvl);
+  /* JOB GAMES: a job with a live SPEC runs its phases (opening / middle / close) and station games; without one (or switched to classic) the old SCRIPTS below run untouched */
+  W.spec = JG.live(job.id); if (W.spec && !JG.begin(W, HELP)) W.spec = null;
+  if (!W.spec) W.tpl = (SCRIPTS[job.id] ? SCRIPTS[job.id](level) : []).filter(t => !t.lvl || level >= t.lvl);
   /* the desk step (see the header): the shift starts in job.deskRoom with only its desk ticket(s); handOff() moves it on to job.room */
-  W.desk = !!job.deskRoom && !!G.scene && G.scene.id === 'int:' + job.deskRoom && W.tpl.some(t => t.desk); W.tplMain = W.tpl.filter(t => !t.desk);
-  if (W.desk) { W.roomId = 'int:' + job.deskRoom; W.tpl = W.tpl.filter(t => t.desk); } else W.tpl = W.tplMain;
+  W.desk = !W.spec && !!job.deskRoom && !!G.scene && G.scene.id === 'int:' + job.deskRoom && W.tpl.some(t => t.desk); W.tplMain = W.spec ? W.tpl : W.tpl.filter(t => !t.desk);
+  if (W.desk) { W.roomId = 'int:' + job.deskRoom; W.tpl = W.tpl.filter(t => t.desk); } else if (!W.spec) W.tpl = W.tplMain;
   for (const t of W.tpl) if (t.every) W.next[t.id] = G.state.t + (t.first || 0);
   /* QA6: you meet your boss on your first shift (a stray tap at the till used to open "Say hello" small talk with an unmet boss, and bosses stayed "Stranger" for good) */
   try { const b = G.social && G.social.boss && G.social.boss(job.id); if (b && G.social.meet && !(G.social.known() || []).includes(b)) { G.social.meet(b); const nm = (CAST_BY_ID[b] && CAST_BY_ID[b].short) || b; for (const it of (G.scene && G.scene.interactables) || []) if (it.npc === b && it.label === 'Say hello') it.label = 'Talk to ' + nm; } } catch (e) { /* optional */ }
@@ -206,9 +217,10 @@ export function onScene() { if (!W) return; if (W.desk && G.scene.id === 'int:' 
 
 function spawn(t) {
   const m = t.make(W); if (!m) return null;
-  const steps = m.steps.filter(Boolean).map(sp => { const task = taskOf(sp.t); return task && !(task.unlockLevel > W.level) ? Object.assign({ task, tag: task.station, name: task.name }, sp) : null; }).filter(Boolean); if (!steps.length) return null;
+  const steps = m.steps.filter(Boolean).map(sp => { const task = taskOf(sp.t); if (!task || task.unlockLevel > W.level || (W.spec && task.tier > W.tier)) return null; const st = Object.assign({ task, tag: task.station, name: task.name }, sp);
+    if (W.spec && (sp.game || sp.run)) { st.mini = JG.miniFor(W, sp); st.jg = true; } return st; }).filter(Boolean); if (!steps.length) return null;
   const o = { id: ++W.seq, tpl: t.id, title: m.title, steps, i: 0, t0: G.state.t, patience: t.patience || 0, due: t.patience ? G.state.t + t.patience : 0, qs: [], cust: null, custAt: null };
-  W.n[t.id] = (W.n[t.id] || 0) + 1; W.orders.push(o);
+  W.n[t.id] = (W.n[t.id] || 0) + 1; W.orders.push(o); if (W.spec) JG.onSpawn(W, o, t);
   if (m.custAt) { if (inRoom() && W.custs.length < MAX_CUSTOMERS) o.cust = spawnCust(); moveCust(o, m.custAt); }
   activate(o); return o;
 }
@@ -229,7 +241,7 @@ function stepUse(o, oi) {
   const st = o.steps[o.i]; if (!W || !st || W.lock || W.paused || G.busy || W.orders.indexOf(o) < 0) return;
   if (st.opts && oi !== undefined && !st.opts[oi].ok) { st.wrong = (st.wrong || 0) + 1; toast(`Not this one. Find the ${st.color} marker${st.hint ? ' (' + st.hint + ')' : ''}.`, 'bad'); return; }
   const go = q => {
-    const t = st.task, fx = st.city ? null : fxList(st.tag)[st.opts && oi !== undefined ? st.opts[oi].fi : st.fi], ps = fx ? posOf(fx, st) : {}, p = G.player, item = st.item || (t.anim === 'carry' ? 'box' : null), dur = Math.min(3.4, 1 + t.minutes * .12);
+    const t = st.task, fx = st.city ? null : fxList(st.tag)[st.opts && oi !== undefined ? st.opts[oi].fi : st.fi], ps = fx ? posOf(fx, st) : {}, p = G.player, item = st.item || (t.anim === 'carry' ? 'box' : null), dur = Math.min(st.jg ? 1.3 : 3.4, 1 + t.minutes * .12);
     const back = () => { W && (W.active = null); p.poseOpts = W && W.carry ? { item: W.carry } : null; };
     if (item) p.poseOpts = { item }; W.active = o; if (fx) p.faceTo(fx.x, fx.y);
     G.startActivity({ label: st.name, anim: t.anim, minutes: t.minutes, rate: t.minutes / dur, at: ps.at || undefined, jobTask: true, done: () => { back(); if (W && W.orders.indexOf(o) >= 0) complete(o, q); }, cancel: back });
@@ -241,7 +253,7 @@ function stepUse(o, oi) {
 export function complete(o, q = 1) {
   const st = o.steps[o.i], t = st.task, sh = W.sh, p = G.player; let bonus = t.bonus || 0, note = '';
   if (st.due) { if (G.state.t <= st.due) { bonus += 1; note = ' on time'; } else q = Math.min(q, .6); }
-  if (st.mini && q >= .99) { bonus += .5; note = ' perfect'; sh.perfect = (sh.perfect || 0) + 1; } else if (q < .5) bonus *= .5;
+  if (st.mini && q >= (st.jg ? .95 : .99)) { bonus += .5; note = ' perfect'; sh.perfect = (sh.perfect || 0) + 1; } else if (q < .5) bonus *= .5;
   if (st.play) { bonus = Math.round((t.bonus || 0) * (.5 + q) * 4) / 4; note = q >= .85 ? ' well played' : ''; }
   sh.tasks += (t.countsAs || 1) * (.6 + .4 * q); sh.count++; sh.bonus += bonus; o.qs.push(q); st.done = true;
   if (bonus > 0) bubble(p, `+$${bonus.toFixed(2)}${note}`, 900);
@@ -251,6 +263,7 @@ export function complete(o, q = 1) {
   G.emit('job:task', W.job.id, t.id, q); o.i++; activate(o);
 }
 function finish(o) {
+  if (W.spec) JG.onFinish(W, o);
   const i = W.orders.indexOf(o); if (i >= 0) W.orders.splice(i, 1); const sh = W.sh, avg = o.qs.length ? o.qs.reduce((a, b) => a + b, 0) / o.qs.length : 1;
   const speed = o.due ? .6 + .4 * Math.min(1, Math.max(0, (o.due - G.state.t) / o.patience) * 2) : 1;
   if (o.cust || o.due) { sh.tipSum += avg * speed; sh.tipN++; }
@@ -259,6 +272,7 @@ function finish(o) {
   sync();
 }
 function expire(o) {
+  if (W.spec) JG.onFinish(W, o);
   const i = W.orders.indexOf(o); if (i >= 0) W.orders.splice(i, 1); W.sh.missed++; W.sh.tipN++;
   if (o.cust) { bubble(o.cust, '...', 1400); leave(o.cust); toast('A customer gave up waiting.', 'bad'); } else toast(`"${o.title}" went cold.`, 'bad');
   if (W.carry) dropCarry(); sync();
@@ -267,6 +281,8 @@ function expire(o) {
 export function update(dt) {
   if (!W || W.paused) return; const now = G.state.t;
   if (W.job.deskRoom && !inRoom()) { if (!W.desk) for (const t of W.tpl) if (t.every && W.next[t.id] < now + (t.first || 0)) W.next[t.id] = now + (t.first || 0); return; }   /* the desk-step job: no tickets spawn or go cold while you are between its rooms */
+  if (W.spec) { if (JG.update(W)) sync();
+    if (!W.teased && now - W.sh.in > (W.sh.end - W.sh.in) * .22) { W.teased = 1; const l = JG.tease(W.job, W.level); if (l) { const nm = l.who ? (CAST_BY_ID[l.who] && CAST_BY_ID[l.who].short) || (SPEAKERS[l.who] && (SPEAKERS[l.who].short || SPEAKERS[l.who].name)) || '' : ''; toast(nm ? `${nm}: "${l.text}"` : l.text, 'info', 6000); } } }
   for (const o of W.orders.slice()) if (o.due && now > o.due && W.active !== o && !W.lock) expire(o);
   for (const t of W.tpl) {
     if (t.filler || (t.limit && (W.n[t.id] || 0) >= t.limit)) continue; const n = W.orders.filter(o => o.tpl === t.id).length;

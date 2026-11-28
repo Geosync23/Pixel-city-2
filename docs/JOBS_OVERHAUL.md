@@ -1,0 +1,90 @@
+# JOBS OVERHAUL — "every job is its own little game" (owner msg 287, 2026-11-28)
+
+The owner's words (full text: docs/OWNER_MESSAGES.md 287): *"if you actually break down the mechanics, what are we doing here? We're walking around the store, we're clicking on something. ... I want each job to be its own little game. ... If it were its own game, how would we be designing it? ... I want it to have a beginning and a middle and an end to each shift. ... there should be maybe, let's call it 3 tiers for each job. You start at the lower tier and there's room to grow, and each tier unlocks new mechanics. ... increased responsibilities that are alluded to early in the job. ... hold the previous jobs in storage ... use the job structure as it is now as an underlying foundation ... get up to 35 [jobs]."*
+
+## 1. What a job is from now on
+- **A shift has a shape.** 4-5 named PHASES: an opening checklist, a build-up, a rush (named for the job: "The 8:15", "Lunch rush"), a lull that plays differently, a closing checklist. Somebody from the job's cast says a line when a phase starts.
+- **Stations are games, not buttons.** Walking to a fixture now opens a STATION GAME: a real mechanic on a pixel canvas, 15-40 seconds, tied to what the ticket says (the customer's order is the order in the game). 6-8 games per job, no two with the same verb.
+- **Three TIERS of responsibility** on the existing four pay levels: tier = min(3, level). Tier 1 has at least 3 games; tier 2 adds at least 2; tier 3 adds at least 2, and one of them is a RESPONSIBILITY game (deciding, planning, checking other people's work, the difficult case), not faster hands. Level 4 = senior: tier 3, everything a notch harder, best pay. Tier 1 and 2 shifts carry `tease` lines from the cast that point at the next tier.
+- **Shift goals.** Two are drawn each shift from the job's pool ("No ticket goes cold", "Every drink 2 stars or better"); each pays a bonus on the pay card.
+- **The old jobs are in storage.** Nothing of the old loop is deleted (`SCRIPTS` in `src/sim/_jobs_work.js`, `NEW_SCRIPTS` in `_jobstory_stations.js`, the plays). `G.jobGames.setClassic(jobId, true)` (or `'*'`) puts one job / all jobs back on the old shift at once; saved in the save. Git: the last pre-overhaul commit is `a9ac157` (head of branch `ccr-43e14e98-hxd35t`, Stage 135).
+- Still true: "Skip to the end" / Auto-work on every shift, every game has Auto / Pause / Stop, "mini-games off" in Settings makes every station a plain task (0.6), job stories (beats), the pink play ticket, ambient lines, boss texts, promotion rules and pay are unchanged.
+
+## 2. Where things are
+| file | owner | what |
+|---|---|---|
+| `src/sim/_jobgames_core.js` | lead | the director: SPEC registry, phases, tiers, station games, goals, classic switch |
+| `src/sim/jobgames.js` | lead | `G.jobGames` (register, live, tiers, setClassic, demo, K) |
+| `src/sim/_jobkit.js` | lead | `K`: drawing kit for station games (text, buttons, sprites, faces, bubbles, tally) — read its header |
+| `src/sim/_jobs_work.js`, `src/sim/jobs.js`, `src/ui/jobs.js`, `src/ui/minigame.js` | lead | the work engine, employment, HUD, the canvas kit (do not edit; ask in your report) |
+| `src/sim/jobgames/<jobId>.js` | ONE worker each | the job's SPEC + its games. Big jobs may add `src/sim/jobgames/_<jobId>_*.js` helpers (underscore = not a module) |
+| `tools/jobgames_check.mjs` | lead | the test bot (section 6) |
+
+## 3. The SPEC (one per job)
+```js
+// src/sim/jobgames/barista.js
+import { K } from '../_jobkit.js';
+const SPEC = {
+  job: 'barista',
+  tiers: [                                   // exactly 3; names follow the job's ladder titles
+    { name: 'Counter', does: 'Take orders, pull shots, steam milk, keep the case full', tease: [{ who: 'priya', text: 'One day the order sheet is yours. Not today.' }] },
+    { name: 'Bar', does: 'Latte art, the rush queue, the till count', tease: [...] },
+    { name: 'Shift lead', does: 'The bean order, the rota, the regulars\' complaints' } ],
+  tasks: [{ id: 'dial_in', name: 'Dial In the Grinder', station: 'espresso_machine', minutes: 4, anim: 'work', bonus: 1, tier: 1 }],   // rows the job data lacks
+  stations: { grinder: [/cafe\.grinder/] },  // ONLY for station tags no fixture carries; selectors as in src/sim/_jobstory_stations.js STATIONS ('tag' | /assetId/ | '@' x y)
+  games: {
+    pull: { title: 'Pull the Shot', hint: 'Hold to pour. Let go in the gold band.', tier: 1, tall: false, make: (E, ctx) => gameObject },
+  },
+  shift: (level, h) => [                     // h = { s, pick, shuffle, rnd, now(), tier, level, K, pickMini, choiceMini, mash, meter }
+    { id: 'open', name: 'Opening', share: .14, say: 'Priya: "Grinder first. Always the grinder."',
+      must: [ { id: 'dial', make: () => ({ title: 'Before the doors', steps: [h.s('dial_in', { game: 'dial' })] }) }, ... ] },      // a checklist: one after the other (par: true = at once)
+    { id: 'rush', name: 'Morning rush', share: .36,
+      stream: [ { id: 'order', every: [5, 9], first: 1, max: 3, patience: 45, make() { const d = h.pick(DRINKS);
+        return { title: d.name, custAt: { tag: 'till' }, steps: [h.s('take_order', { game: 'order', data: d }), h.s('make_drink', { game: 'pull', data: d }), h.s('serve', { cust: { tag: 'pickup_counter' } })] }; } },
+        { id: 'wipe', filler: 1, make: () => ({ title: 'Quiet moment', steps: [h.s('wipe_tables', { any: 1, game: 'wipe' })] }) } ] },
+    { id: 'lull', ... }, { id: 'close', name: 'Closing', share: .14, must: [...] } ],
+  goals: [{ id: 'nocold', text: 'No order goes cold', bonus: 3, test: s => s.missed === 0 }, { id: 'art', tier: 2, text: 'Latte art: 2 stars or better every time', bonus: 4, test: s => s.count('art') > 0 && s.min('art') >= .55 }],
+  pace: 4,                                   // optional: tasks per hour that count as a full task score
+};
+export const order = 126;
+export function init(G) { G.jobGames.register(SPEC); }
+```
+- **Templates** (`must` / `stream` entries) and **steps** are exactly the shapes of `SCRIPTS` in `src/sim/_jobs_work.js` (read its header and two or three existing scripts): `every` [min, max] game minutes or a function, `first`, `max`, `limit`, `patience`, `filler`, `when(w)`, `at: [hours]`, `tier` (min tier), `make(w)` -> `{ title, custAt?, steps }`. Step = `h.s(taskId, opts)`: the task row gives name / station / minutes / anim / bonus; opts: `any`, `carry`, `keep`, `item`, `cust`, `custLeave`, `name`, `color` + `hint`, `onDone(w)`, and NEW:
+  - `game: 'id'` + `data` (any value or `w => value`): the step opens that station game; its result 0..1 is the step's quality (bonus, tips, score).
+  - `run: async ctx => q` + `as: 'id'`: a scripted set piece instead of one game (`ctx.play(gameId, { data })` any number of times, `ctx.go(roomId)` to change room; add the room to `SPEC.rooms` so leaving does not end the shift; you must bring the player back). The clock waits during games and set pieces.
+- A ticket should hinge on a game. A plain step (fetch, carry, hand over) is fine as a link, never two plain steps in a row, never a ticket of only plain steps except a filler.
+- **Goal stats** `s`: `tasks, missed, perfect, served, games, mean, must, mustDone, level, tier, count(gameId), avg(gameId), min(gameId), best(gameId), phase(phaseId) -> { must, done }`. A goal never pays on a shift that was partly auto-worked.
+- Task `tier` / template `tier`: hidden below that tier. A game may also read `ctx.tier` / `ctx.level` to grow (more item kinds, a second gauge) inside one game.
+
+## 4. A station game (`make(E, ctx)` returns the game object of ui/minigame.js)
+- `E`: `{ W: 180, H: 110 (160 when the game says tall: true), d: 0..1 difficulty (level 1 = .11, 2 = .33, 3 = .56, 4 = .78; a rush adds .11), beat(q), cap(text) (one DOM caption line under the canvas), bins(labels, onPick) (big DOM buttons under the canvas), prog(i, n) (pips) }`.
+- `ctx`: `{ job, game, level 1..4, tier 1..3, data (the step's data), phase, rush, K, shift }`.
+- The object: `{ done: false, score: 0, update(dt), draw(g), down(x, y), move(x, y), up(x, y), want(), stats?() }`. Set `done = true` and `score` 0..1 when it ends; the kit shows the stars (2 at .55, 3 at .85) and closes.
+- **Rules every game keeps**
+  1. It ALWAYS ends by itself: a visible timer or a fixed number of rounds; no input at all must end it (with a low score) inside 60 s.
+  2. Phone first: 390 px wide portrait, one thumb. Anything tappable is at least 14 x 14 canvas px with gaps; drags have generous drop zones; nothing essential in the outer 3 px.
+  3. Readable: `K.text` is 3 x 5 caps (30 characters fit across a card). Say what to do in `hint` (one line, plain words) and show the state in the picture: the ticket, the order, the gauge. Use `E.cap()` for a longer changing line.
+  4. Feedback on every input (a flash, a spark, a wrong-buzz colour, a line from the customer) and a fair score: full marks need accuracy AND reasonable speed; a slow careful player still gets 2 stars.
+  5. Variety: content tables with at least 8 variants; nothing identical two rounds running.
+  6. `want()` tells the test bot (and the keyboard / gamepad) the next correct input, every time it is asked:
+     `{ ready: false }` (nothing to do right now) | `{ type: 'tap', x, y, ready: true }` | `{ type: 'drag', x, y, tx, ty, via?: [[x, y]...], ready: true }` |
+     `{ type: 'hold', x, y, ready: true, release: false }` (the bot keeps the finger down until `release: true`) | `{ type: 'bin', i, ready: true }` (a DOM bin button).
+  7. Draw with `K` (palette: `K.INK`, `K.PAPER`, `K.GOOD`, `K.BAD`, `K.GOLD`), `K.sprite` for your own pixel pictures (every game shows the THING: the cup, the parcel, the ticket; no abstract bars only), `K.face` for people. No DOM besides `E.cap` / `E.bins`. No `G.modal`. No timers outside `update(dt)`.
+  8. No regex lookbehind, no dash characters (the long ones) in any text, American spelling, lines <= 30 characters per canvas row.
+
+## 5. Design bar ("if this job were its own game")
+Write the job's one-paragraph design at the top of its file: the fantasy, the core loop, what gets harder over a shift, what tier 2 and tier 3 add, the one set piece people will remember. Use the existing cast and voice (`src/story/jobs_a.js` .. `jobs_e.js`: `CASTS[job].people`, `SHIFT_LINES`; job bible `docs/story/JOBS.md`) for phase lines, tease lines and customers. Use the room's real fixtures (`G.jobStory.debug.stations(jobId)` in the room, or read the room file) so every game happens where it belongs. Existing task ids, stations and the feel of the old script are the foundation: expand, do not replace the job with a different job.
+
+## 6. Testing (`tools/jobgames_check.mjs`, runs the built dist at 390 x 844)
+`node tools/build.mjs && node tools/jobgames_check.mjs <jobId> [--game id] [--level n] [--shots]`
+For every game at levels 1-4 (from its tier up): (a) the bot plays by `want()` through real pointer events: must end, score >= .8; (b) nobody touches it: must end by itself inside 60 game-seconds, score <= .5; (c) Auto. Then a whole shift per level with the bot (every phase reached, every must ticket done, pay card), zero page errors. `--shots` saves `out/shots/jg_<job>_<game>_L<n>.png` mid-game: LOOK at every one (Read the PNG) and fix what does not read at phone size.
+Also by hand: `node tools/shot.mjs --dist --w 390 --h 844 --url "?scene=city" --eval "G.firstTime.setEnabled(false); G.jobGames.demo('barista','pull',2)" --wait 2500 --out x`.
+
+## 7. Lanes
+- **Lead (this session):** the director, kit, HUD / pay card / Jobs app (tiers, phases, goals, classic switch), the test bot, `grocery_clerk` as the reference job, integration, publishing, docs.
+- **Round 1 (3 Fable workers, 3 jobs each):** A food & drink = barista, line_cook, bartender · B transport = station_agent (with the commuter train interior the owner asked for), courier, baggage_handler · C public service = librarian, nurse, office_analyst.
+- **Round 2:** A = gull_cook, florist, hair_stylist · B = gate_agent, dock_worker, firefighter · C = museum_guide, aquarist, observatory_guide.
+- **Round 3:** A = retail_associate, hotel_bell · B = fitness_trainer, radio_dj · C = teacher, reporter. Then the TEN NEW JOBS (to 35), full standard (row, room stations, cast + lines, SPEC): candidates = hotel front desk, lifeguard (Natatorium), arena usher, stagehand (Symphony Hall), cinema projectionist, city clerk (City Hall), postal clerk (General Post Office), fishmonger (Bay Fish Hall), vet assistant, software developer, conservatory gardener, lighthouse keeper's assistant.
+
+## 8. Status (the lead keeps this current)
+- 2026-11-28: director + kit built and smoke-tested (phases, tiers, a station game with the clock held). Round 1 running.

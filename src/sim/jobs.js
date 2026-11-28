@@ -32,6 +32,7 @@ import { JOB_WEAR } from './_jobstory_wear.js';
 import { toast } from '../ui/kit.js';
 import * as UI from '../ui/jobs.js';
 import * as WK from './_jobs_work.js';
+import * as JG from './_jobgames_core.js';
 import { leash } from './_crowd_animals.js';
 
 /* ---------- the 15 new jobs (story/jobs_new.js) go live here ---------- */
@@ -108,7 +109,7 @@ function syncPlanner() {
   for (let d = d0; d < d0 + 7; d++) { const T = shiftT(job, d); if (!T || S.appts[d] || T.start <= G.state.t || T.start < j.from || j.off === d) continue;
     try { S.appts[d] = { id: P.add({ title: 'Shift at ' + vname(job), placeId: job.venue, t: T.start, dur: T.end - T.start, kind: 'work', data: { jobId: job.id } }), job: job.id }; } catch (e) { /* optional */ } }
 }
-const atWork = job => G.scene && (G.scene.id === roomOf(job) || (!!job.deskRoom && G.scene.id === 'int:' + job.deskRoom));   /* deskRoom: the shift may start in that room (the Station Agent's desk step) */
+const atWork = job => G.scene && (G.scene.id === roomOf(job) || (!!job.deskRoom && G.scene.id === 'int:' + job.deskRoom) || (!!S.shift && JG.rooms(job).some(r => G.scene.id === 'int:' + r)));   /* deskRoom: the shift may start in that room (the Station Agent's desk step) */
 function clockIn(force, withStory) {
   st(); const j = S.job; if (!j || S.shift) return false; const job = JOB_BY_ID[j.id], d = today(), now = G.state.t; let T = shiftT(job, d);
   if (force) T = { start: now, end: now + shiftHours(job) * 60 };
@@ -157,8 +158,9 @@ function endShift(reason = 'done') {
   const j = S.job, job = JOB_BY_ID[sh.jobId], lvl = j ? j.level : 1, L = job.levels[lvl - 1], P = WORK_RULES.performance, early = reason === 'early' || reason === 'left';
   if (G.busy && (G.busy.jobAuto || G.busy.jobTask)) G.endActivity(false);
   WK.stop(); UI.hideHud(); try { G.wardrobe && G.wardrobe.restore(); } catch (e) { /* optional */ } G.state.speed = sh.prevSpeed || 1;
+  const card = JG.settle(job, sh, lvl);   /* JOB GAMES: shift goals pay into sh.bonus; the report card rows */
   const now = Math.min(G.state.t, sh.end), total = Math.max(1, now - sh.in), worked = Math.max(0, now - sh.payFrom) / 60, full = shiftHours(job), share = cl(worked / full, 0, 1), autoShare = cl(sh.autoMin / total, 0, 1);
-  const activeH = Math.max(.25, (total - sh.autoMin) / 60), taskPart = P.taskPart.max * Math.min(1, sh.tasks / (job.workLoop.targetTasksPerHour * activeH)) * (1 - autoShare) + P.taskPart.auto * autoShare;
+  const activeH = Math.max(.25, (total - sh.autoMin) / 60), taskPart = P.taskPart.max * Math.min(1, sh.tasks / (JG.pace(job) * activeH)) * (1 - autoShare) + P.taskPart.auto * autoShare;
   const mood = cl(sh.moodN ? sh.moodSum / sh.moodN : G.needs ? G.needs.workPerf() : 0, -20, 15), prim = job.trains.primary, skillPart = cl((skill(prim) - (L.requires[prim] || 1)) * P.skillPart.perLevelAboveRequirement, 0, P.skillPart.max);
   const punct = [P.punctuality.onTime, P.punctuality.late, P.punctuality.veryLate][sh.late];
   const score = Math.round(cl(P.base + mood + skillPart + punct + taskPart + cl(sh.perf || 0, -5, 10) - (early ? 10 : 0), 0, 100)), band = WORK_RULES.payBands.find(b => score >= b.min);
@@ -178,13 +180,13 @@ function endShift(reason = 'done') {
     if (N && j.points >= needPts(lvl) && Object.keys(N.requires).every(k => skill(k) >= N.requires[k])) {
       j.level++; j.points = 0; S.stats.promotions++; const pb = r25(N.hourly * full); if (G.money) G.money.add(pb, 'Promotion bonus: ' + vname(job));
       try { G.needs && G.needs.addMoodlet(WORK_RULES.promotion.onPromotion.moodlet); } catch (e) { /* optional */ }
-      text(job, 'promotion', j.level, j.level - 2); promoted = { level: j.level, title: N.title, hourly: N.hourly, bonus: pb, unlocks: job.workLoop.tasks.filter(t => t.unlockLevel === j.level).map(t => t.name) };
+      text(job, 'promotion', j.level, j.level - 2); promoted = { level: j.level, title: N.title, hourly: N.hourly, bonus: pb, unlocks: job.workLoop.tasks.filter(t => t.unlockLevel === j.level).map(t => t.name), tier: (() => { const T = JG.live(job.id) && j.level <= 3 ? JG.tiers(job.id, j.level) : null, t = T && T[j.level - 1]; return t ? { name: t.name, does: t.does } : null; })() };
     }
   }
   const N2 = j && job.levels[j.level], need = j ? needPts(j.level) : 0;
   const sum = S.last = { jobId: job.id, title: L.title, venue: job.venue, venueName: vname(job), reason, hours: Math.round(worked * 10) / 10, hourly: L.hourly, score, stars: Math.round(score / 20), band: band.label, payMult: band.payMult, base, bonus, tips, pay, total: pay,
     tasks: sh.count, missed: sh.missed, perfect: sh.perfect || 0, auto: Math.round(autoShare * 100) / 100, late: sh.late, early, points: j ? Math.round(j.points) : 0, need, progress: j ? (j.level >= 4 ? 1 : cl(j.points / need, 0, 1)) : 0,
-    nextTitle: N2 ? N2.title : null, nextNeeds: N2 ? Object.keys(N2.requires).filter(k => skill(k) < N2.requires[k]).map(k => `${cap(k)} ${N2.requires[k]}`) : [], promoted, day: sh.day };
+    nextTitle: N2 ? N2.title : null, nextNeeds: N2 ? Object.keys(N2.requires).filter(k => skill(k) < N2.requires[k]).map(k => `${cap(k)} ${N2.requires[k]}`) : [], promoted, day: sh.day, card };
   /* QA11: a shift that ends before its time (a reload, leaving early) closes its My Day entry now, so the chip does not say "NOW 07:00 Shift" all morning */
   { const ap = S.appts[sh.day], t = G.state.t; if (ap && t < sh.end && G.planner) try { const e = G.planner.get(ap.id); if (e && !e.pin) G.planner.finish(ap.id); } catch (e) { /* optional */ } }
   S.shift = null; ending = false; syncPlanner();
@@ -201,7 +203,7 @@ function autoWork() {
 }
 function hud() {
   st(); const sh = S.shift; if (!sh) return null; const job = JOB_BY_ID[sh.jobId], j = S.job, now = G.state.t;
-  return { jobId: job.id, title: job.levels[(j ? j.level : 1) - 1].title, venueName: vname(job), left: Math.max(0, Math.round(sh.end - now)), frac: cl((now - sh.in) / Math.max(1, sh.end - sh.in), 0, 1), bonus: sh.bonus, count: sh.count, auto: sh.auto, orders: WK.hud() || [], clock: G.now().clock || '' };
+  return { jobId: job.id, title: job.levels[(j ? j.level : 1) - 1].title, venueName: vname(job), left: Math.max(0, Math.round(sh.end - now)), frac: cl((now - sh.in) / Math.max(1, sh.end - sh.in), 0, 1), bonus: sh.bonus, count: sh.count, auto: sh.auto, orders: WK.hud() || [], clock: G.now().clock || '', plan: WK.plan(), goals: JG.goalsOf(job, sh) };
 }
 
 /* ---------- perks ---------- */

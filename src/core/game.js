@@ -196,7 +196,7 @@ function frame(now) {
   const CLOCK = G.CLOCK = .85;
   const paused = G.modal > 0; let gm = 0;
   if (!paused) {
-    const t0 = G.state.t; let rate = G.state.speed;
+    const t0 = G.state.t; let rate = G.clockHold > 0 ? 0 : G.state.speed;   /* G.clockHold: a job station game is open (sim/_jobgames_core.js): the shift clock waits */
     if (G.busy) { rate = G.busy.rate; } else if (G.cutscene && G.cutscene.clock) rate = 0;   /* QA7: a cab ride owns the clock (sim/transit.js rideClock: game time from the route, at any speed) */
     gm = dt * rate * (G.busy ? 1 : CLOCK); if (G.busy) { gm = Math.min(gm, G.busy.left); G.busy.left -= gm; }
     G.state.t = t0 + gm; tickTime(t0, G.state.t);
