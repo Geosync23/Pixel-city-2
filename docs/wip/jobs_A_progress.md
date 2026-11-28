@@ -57,3 +57,16 @@ Files: `src/sim/jobgames/barista.js`, `line_cook.js`, `bartender.js`, shared bas
   Phases: Before check-in > Check-in time > The evening rush (lost T2, board T3) > The brass bell > Night handover. Shifts L1-L4 pass (4/4, 5/5, 7/7, 7/7).
 - Bug found by the L4 shift and fixed: `lost` could drop the right booking from the list (scored 0.00); fixed, rerun 3 times + L2 and L4 shifts.
 - Not rerun after the `lost` fix: hotel_bell L1 and L3 shifts (L1 has no `lost`).
+
+## NEW JOBS (fishmonger, conservatory_gardener, arena_usher): complete
+- No vet / animal clinic room exists in the game, so the third job is arena_usher (room `arena`, the concourse). Data files: src/story/newjobs/_<id>.js (10.6 / 11.0 / 10.8 KB); three entries appended to LIST in src/story/jobs_more.js.
+- fishmonger (order 150, room `fishmarket`, 05-12): T1 `slab` (species columns, today in front), `weigh` (subset of pieces to the exact grams), `call` (repeat Nell's order); T2 `fillet` (directional strokes in order), `queue` (three at the counter, serve the most urgent);
+  T3 `auction` (falling clock: bid at or under kilos x board price), `stock` (crates per species from the forecast: the responsibility game). Cast: Nell Brannock, Ione, Oskar, Mr. Fry. Shifts L1-L4 pass (5/5, 6/6, 8/8, 8/8).
+- conservatory_gardener (order 151, room `conservatory`, 13-20): T1 `valves` (toggle a pipe tree, main last), `prune` (cut above the highest outward bud), `clock` (pin misting hours on a dial); T2 `repot` (pot one size up), `pest` (hand lens, spare the ladybirds);
+  T3 `bloom` (tap lit telephones before they reach the cereus), `bed` (plan a 3 x 4 bed by height, no twins, favorite twice: the responsibility game). Cast: Miss Marsh, Bram, Mrs. Quince, Wendell (existing). Shifts L1-L4 pass (5/5, 7/7, 9/9, 9/9).
+- arena_usher (order 152, room `arena`, 17-22): T1 `count` (one click per person), `seat` (section on the map, then row and seat; ticket sometimes upside down), `lost` (find the grown-up by hat and number); T2 `aisle` (rope up only on the whistle), `spill` (draw one route through every spill);
+  T3 `exit` (route four sections to three stairs: the set piece), `post` (match ushers to posts by skill: the responsibility game). Cast: Mr. Vance, Lupe, Mrs. Abernathy, Dmitri. Shifts L1-L4 pass (4/4, 5/5, 7/7, 7/7).
+- Checks after the last edit: jobs_check OK, validate OK, all 21 games bot 1.00 / idle 0.00 (auction idle 0.30) / auto .60, hiring + clock-in by eval for all three (real venue name, right room, every station >= 1).
+- Bugs found and fixed on the way: prune could have no outward bud (crashed want()); exit scored 1.00 untouched (now all sections start on one stair).
+- Shifts were not rerun after the last layout-only edits to fishmonger `stock` and arena_usher `post` (games were).
+- hotel_bell venue names checked against game data: all exist (Bayside Clinic, Maple Bay Public Library, Museum of Maple Bay, Maple Bay Aquarium, Maple Bay Symphony Hall, Maple Bay Observatory, Toy Galaxy, Noodle Lantern, Fishing Pier, Maple Bay Galleria, Otis & Sons Barbershop, The Weathervane); short forms kept, nothing changed.
