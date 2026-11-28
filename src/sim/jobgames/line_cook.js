@@ -244,6 +244,7 @@ const SPEC = {
         { id: 'six', tier: 3, every: [999, 999], first: 12, limit: 1, patience: 80, make: () => ({ title: 'Yard crew: table of six', steps: [s('fire_table', { as: 'fire', run: async ctx => { const a = await ctx.play('fire'); if (a === null) return null; const b = await ctx.play('pass'); return b === null ? null : (a + b) / 2; } })] }) }] },
       { id: 'close', name: 'Closing', share: .16, say: 'Dot: "Last ticket is in. I am not tired. This is my face."', must: [
         { id: 'top', tier: 2, make: () => ({ title: 'Scrape the flat top', steps: [s('scrape_grill', { game: 'dishes', data: { grill: 1 } })] }) },
+        { id: 'last', tier: 3, make: () => ({ title: 'The last table of the night', steps: [s('fire_table', { name: 'Fire the Last Table', game: 'fire' })] }) },
         { id: 'rack', make: () => ({ title: 'The last rack', steps: [s('wash_dishes', { name: 'The Last Rack', game: 'dishes' })] }) },
         { id: 'meal', make: () => ({ title: 'Staff meal', steps: [s('plate_up', { name: 'Plate Your Own', game: 'plate' })] }) }] }];
   },

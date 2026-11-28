@@ -41,7 +41,7 @@ function patrol(E, ctx) {
       for (let k = r.inc.length - 1; k >= 0; k--) { const i = r.inc[k]; i.t -= dt; if (i.t <= 0) { r.inc.splice(k, 1); r.res.push(0); r.note = 'TOO LATE: ' + i.name; r.nt = 1; } }
       if (r.sp >= N && !r.inc.length) { const q = mean(r.res); S.end(q, q >= .95 ? 'A QUIET, ORDERLY GALLERY' : q >= .6 ? 'MOST OF IT PUT RIGHT' : 'THE GALLERY GOT AWAY FROM YOU'); }
     },
-    draw(g, r) {
+    draw(g, r, S) {
       const c = Math.round(r.cam) - 90; R(g, 0, 8, 180, 60, '#d8cdb8'); R(g, 0, 56, 180, 3, '#a89878'); R(g, 0, 68, 180, 42, '#b89868'); for (let x = -(c % 30); x < 180; x += 30) R(g, x, 68, 1, 42, '#a88858');
       for (const e of EX) { const x = e[0] - c; if (x < -40 || x > 220) continue;
         if (e[1] === 'frame') { const p = PAINT[e[2]]; box(g, x - 15, 20, 30, 24, '#c9962f'); R(g, x - 12, 23, 24, 18, p[1]); R(g, x - 12, 33, 24, 8, p[2]); R(g, x - 4, 28, 8, 9, p[3]); R(g, x - 7, 48, 14, 4, '#fff'); }
@@ -52,7 +52,7 @@ function patrol(E, ctx) {
       for (let x = 20 - (c % 60); x < 200; x += 60) { R(g, x, 60, 2, 9, '#c9962f'); }
       folk.forEach(f => { const x = f[0] - c; if (x > -14 && x < 190) { R(g, x + 2, 74, 8, 9, '#5b5566'); K.face(g, x, 62, f[1], 0); } });
       for (const i of r.inc) { const x = i.x - c; if (x < -20 || x > 200) continue; K.ring(g, x, i.y, Math.max(3, Math.round(4 + 10 * i.t / life)), i.t < life * .35 ? BAD : GOLD, 2); box(g, x - 4, i.y - 6, 9, 12, BAD); T(g, '!', x - 1, i.y - 3, '#fff'); const w = K.textW(i.name); T(g, i.name, K.clamp(x - w / 2, 3, 177 - w), 80, BAD, { bg: PAPER }); }
-      const L = r.inc.some(i => i.x - c < 0), Rt = r.inc.some(i => i.x - c > 180), bl = Math.floor(Date.now() / 250) % 2;
+      const L = r.inc.some(i => i.x - c < 0), Rt = r.inc.some(i => i.x - c > 180), bl = Math.floor(S.age * 4) % 2;
       if (L) { box(g, 3, 30, 14, 16, bl ? BAD : '#fff'); T(g, '<!', 6, 35, bl ? '#fff' : BAD); } if (Rt) { box(g, 163, 30, 14, 16, bl ? BAD : '#fff'); T(g, '!>', 166, 35, bl ? '#fff' : BAD); }
       R(g, 30, 102, 120, 3, '#8a7858'); R(g, 30 + (r.cam - 90) / (WW - 180) * 90, 101, 30, 5, INK); T(g, r.res.filter(q => q > 0).length + '/' + N, 174, 100, INK, { align: 'r' });
       if (r.nt > 0) T(g, r.note, 90, 12, BAD, { align: 'c', bg: PAPER });
@@ -72,7 +72,7 @@ function patrol(E, ctx) {
 function directions(E, ctx) {
   const lv = ctx.level, X0 = 18, Y0 = 30, RW = 48, RH = 26, seed = K.irnd(1, 4000), lay = K.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]), used = [];
   E.cap(lv >= 2 ? 'Drag from YOU through the open doors to the room they need.' : 'Drag from YOU through the open doors to the starred room.');
-  const cx = c => X0 + (c % 3) * RW + 23, cy = c => Y0 + Math.floor(c / 3) * RH + 12, adj = (a, b) => (Math.abs(a - b) === 3) || (Math.abs(a - b) === 1 && Math.floor(a / 3) === Math.floor(b / 3)), key = (a, b) => Math.min(a, b) + '_' + Math.max(a, b);
+  const cx = c => X0 + (c % 3) * RW + 22, cy = c => Y0 + Math.floor(c / 3) * RH + 11, adj = (a, b) => (Math.abs(a - b) === 3) || (Math.abs(a - b) === 1 && Math.floor(a / 3) === Math.floor(b / 3)), key = (a, b) => Math.min(a, b) + '_' + Math.max(a, b);
   const bfs = (shut, a, b) => { const prev = { [a]: -1 }, q = [a]; while (q.length) { const c = q.shift(); if (c === b) { const p = []; for (let x = b; x >= 0; x = prev[x]) p.unshift(x); return p; } for (let n = 0; n < 9; n++) if (adj(c, n) && !shut[key(c, n)] && prev[n] === undefined) { prev[n] = c; q.push(n); } } return null; };
   return rounds(E, { n: 3, time: 13, by: 8,
     make(i) {
@@ -86,9 +86,9 @@ function directions(E, ctx) {
     cellAt: (x, y) => { const c = Math.floor((x - X0) / RW), w = Math.floor((y - Y0) / RH); return c < 0 || c > 2 || w < 0 || w > 2 ? -1 : w * 3 + c; },
     draw(g, r, S) {
       R(g, 0, 8, 180, 102, '#cdbf9f'); K.face(g, 4, 11, r.face, S.fb > 0 ? (S.ok ? 1 : -1) : 0); K.bubble(g, 20, 9, 156, r.lines, { tail: false });
-      R(g, X0 - 2, Y0 - 2, RW * 3 + 3, RH * 3 + 3, INK);
-      for (let c = 0; c < 9; c++) { const x = X0 + (c % 3) * RW, y = Y0 + Math.floor(c / 3) * RH, inP = r.path.includes(c); R(g, x, y, RW - 1, RH - 1, r.bz > 0 && inP ? '#ffb0a0' : inP ? '#ffe9a8' : c === r.to && (lv < 2 || S.fb > 0) ? '#dff0d8' : PAPER); T(g, ROOMS[lay[c]][0], x + 23, y + 3, c === r.to && S.fb > 0 ? '#3a7a34' : '#7a6a55', { align: 'c' }); if (c === r.to && lv < 2) T(g, '*', x + 4, y + 14, '#b8452f'); }
-      for (let a = 0; a < 9; a++) for (let b = a + 1; b < 9; b++) if (adj(a, b) && !r.shut[key(a, b)]) { if (b - a === 1) R(g, X0 + (b % 3) * RW - 1, cy(a) - 3, 1, 12, PAPER); else R(g, cx(a) - 6, Y0 + Math.floor(b / 3) * RH - 1, 12, 1, PAPER); }
+      R(g, X0 - 3, Y0 - 3, RW * 3 + 3, RH * 3 + 3, INK);
+      for (let c = 0; c < 9; c++) { const x = X0 + (c % 3) * RW, y = Y0 + Math.floor(c / 3) * RH, inP = r.path.includes(c); R(g, x, y, RW - 3, RH - 3, r.bz > 0 && inP ? '#ffb0a0' : inP ? '#ffe9a8' : c === r.to && (lv < 2 || S.fb > 0) ? '#dff0d8' : PAPER); T(g, ROOMS[lay[c]][0], x + 22, y + 3, c === r.to && S.fb > 0 ? '#3a7a34' : '#7a6a55', { align: 'c' }); if (c === r.to && lv < 2) T(g, '*', x + 4, y + 14, '#b8452f'); }
+      for (let a = 0; a < 9; a++) for (let b = a + 1; b < 9; b++) if (adj(a, b) && !r.shut[key(a, b)]) { if (b - a === 1) R(g, X0 + (b % 3) * RW - 3, cy(a) - 6, 3, 13, '#fff4dc'); else R(g, cx(a) - 7, Y0 + Math.floor(b / 3) * RH - 3, 14, 3, '#fff4dc'); }
       for (let k = 1; k < r.path.length; k++) K.line(g, cx(r.path[k - 1]), cy(r.path[k - 1]) + 4, cx(r.path[k]), cy(r.path[k]) + 4, '#c9962f', 3);
       if (r.on && r.pt) K.line(g, cx(r.path[r.path.length - 1]), cy(r.path[r.path.length - 1]) + 4, r.pt[0], r.pt[1], '#c9962f', 1);
       K.disc(g, cx(r.from), cy(r.from) + 4, 5, INK); K.disc(g, cx(r.from), cy(r.from) + 4, 4, '#e05a3a'); T(g, 'YOU', X0 - 4, cy(r.from) + 2, '#b8452f', { align: 'r' });

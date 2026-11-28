@@ -35,3 +35,14 @@ export function rng(seed) { let a = (Math.floor(seed) >>> 0) || 7; return () => 
 export const hhmm = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; };
 /** frame a rect (selection, answer reveal) */
 export function frame(g, r, c) { K.R(g, r[0] - 1, r[1] - 1, r[2] + 2, 1, c); K.R(g, r[0] - 1, r[1] + r[3], r[2] + 2, 1, c); K.R(g, r[0] - 1, r[1], 1, r[3], c); K.R(g, r[0] + r[2], r[1], 1, r[3], c); }
+/** a scripted walk for set pieces (round 2): the player walks to (x, y) in the current scene; snaps there after `ms` or when there is no path. Resolves when there (or the scene changed). */
+export function walkTo(G, x, y, ms = 3200) {
+  const p = G.player, sc = G.scene; let ok = false; try { ok = !!p.goTo(G.world, x, y, { snap: 8 }); } catch (e) { ok = false; }
+  return new Promise(res => { const t0 = performance.now(); const tick = () => { if (G.scene !== sc) return res(); const dd = Math.hypot(p.x - x, p.y - y), el = performance.now() - t0; if (dd < .6) return res();
+    if (!ok || el > ms || (el > 700 && !p.path)) { p.path = null; if (ok || el > ms) { p.x = x; p.y = y; } return res(); } setTimeout(tick, 70); }; tick(); });
+}
+/** walk to the use spot of the first fixture carrying a station tag of a job ('js:<job>:<tag>' alias, 'jg:<job>:<tag>' spec station, or the plain tag) */
+export async function walkToStation(G, job, tag) { try { const sc = G.scene; if (!sc || !sc.byTag) return; const fx = sc.byTag('js:' + job + ':' + tag)[0] || sc.byTag('jg:' + job + ':' + tag)[0] || sc.byTag(tag)[0]; if (fx && fx.use) await walkTo(G, fx.use.x, fx.use.y); } catch (e) { /* cosmetic */ } }
+/** a tiny person, 5 x 8 px at scale 1 (k picks hair / skin / shirt) */
+const MAN = ['.hhh.', '.sss.', '.sss.', 'ccccc', 'ccccc', 'ccccc', '.b.b.', '.b.b.'], MANC = ['#e05a3a', '#4f7df0', '#3fae5a', '#f2c230', '#a66bea', '#2f9c95', '#e0527a', '#8a8f99'];
+export const man = (g, x, y, k = 0, s = 2, shirt) => K.sprite(g, MAN, { h: ['#2a2733', '#5a3a22', '#c9962f', '#b8452f'][k % 4], s: ['#f6d3b3', '#c98f62', '#7a4a2b'][k % 3], c: shirt || MANC[k % 8], b: '#2a2733' }, x, y, s);
