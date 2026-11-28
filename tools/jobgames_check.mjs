@@ -81,7 +81,7 @@ if (!has('nogames')) for (const g of info.games) {
 }
 if (!has('noshift') && !only) for (const lvl of L || [1, 2, 3, 4]) {
   const e0 = errs.length; await boot();
-  const ok = await pg.evaluate(async ([j, l]) => { G.jobs.quiet = true; const r = await G.jobs.debugStart(j, l); return !!r && !!G.jobs.onShift(); }, [job, lvl]);
+  const ok = await pg.evaluate(async ([j, l]) => { G.jobs.quiet = true; try { const jb = G.jobs.job(j), tod = ((G.state.t % 1440) + 1440) % 1440, d = (((jb.shifts.start * 60 - tod) % 1440) + 1440) % 1440; if (d > 0) G.advance(d); } catch (e) { }   /* clock in at the job's own start hour (night jobs) */ const r = await G.jobs.debugStart(j, l); return !!r && !!G.jobs.onShift(); }, [job, lvl]);
   if (!ok) { FAIL(`shift L${lvl}: could not clock in`); continue; }
   const seen = new Set(), games = {}; let steps = 0, t0 = Date.now(), plan = null;
   while (Date.now() - t0 < 600000) {

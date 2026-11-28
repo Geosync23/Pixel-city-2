@@ -16,6 +16,7 @@
 // Adding a job: a row in STATIONS (every station of its workLoop.stations) and a script below. Run G.jobStory.debug.stations(jobId) inside the room to see what resolved.
 import { G } from '../core/game.js';
 import { mini as uiMini } from '../ui/jobs.js';
+import { MORE_JOBS, MORE_STATIONS } from '../story/jobs_more.js';
 
 export const STATIONS = {
   gate_agent: {            /* int:airport:concourse — gate B3 */
@@ -95,6 +96,7 @@ const LESSONS = [['sums to ten', 'Hands are up for "three plus four".', 'Somebod
 const ASSIGN = [['pigeons at City Hall', 'The man who counts them, every noon.', ['"Pigeons: a nuisance?"', 'A council press release.'], 'the City Hall steps'], ['a crosswalk', 'Go and stand in the street at ten to three.', ['Read the agenda.', 'Telephone the mayor\'s office.'], 'Main and Third'], ['the last ice machine', 'The engineer who has drawn the missing part, twice.', ['The price of ice.', '"Harbor in meltdown!"'], 'the Bay Fish Hall'], ['the library on Saturdays', 'A man who is learning to read at seventy-nine.', ['Opening hours, in a table.', 'A quote from the budget.'], 'the Public Library'], ['the Arena, sports desk sick', 'The kid who sweeps the ice and knows every score.', ['The final score only.', 'The price of a hot dog.'], 'the Arena'], ['the Lighthouse Fund', 'The keeper, and what the light costs a night.', ['A list of donors.', '"Light fantastic!"'], 'Gull Point Light']];
 const VOICES = [['A first voice. One question.', 'What happened, and when exactly?', ['Any comment?', 'Lovely day, is it not?']], ['A second voice.', 'How long have you been coming here?', ['Can I quote you on anything?', 'Is it always like this?']], ['A third voice.', 'What will you miss, if it goes?', ['Thoughts?', 'Spell your name. That will do.']]];
 const CALLDECK = [['Smoke alarm, Sycamore Lane', 'Roll: Sycamore Lane', 'The caller says it is probably toast. At the door:', 'Check behind the toaster and the stove. Then the windows.', ['Hose line through the hall.', 'Reset the alarm and leave.']], ['A cat up the big maple', 'Roll: Birch Lane', 'Third branch from the top. It has been there since lunch.', 'Foot the ladder. Let the cat come to you.', ['Climb fast and grab.', 'Shake the branch.']], ['A stuck lift, Hartwell Tower', 'Roll: Hartwell Tower', 'Four people and a fern, between nine and ten.', 'Talk to them first. Then key it down by hand.', ['Force the doors.', 'Wait outside.']], ['A trash can, behind the diner', 'Roll: Dot\'s back door', 'Small, smoky, next to a stack of crates.', 'Move the crates. A short burst at the base. Soak it.', ['A long blast from the door.', 'Put the lid on and go.']], ['A smell of gas at the market', 'Roll: Old Town Market', 'The meter says nothing. The smell says a lot.', 'Follow your nose: check the fruit stalls.', ['Clear the whole market.', 'Tell them it is nothing.']]];
+Object.assign(STATIONS, MORE_STATIONS);   /* the new jobs, 26 and up (story/jobs_more.js): each brings its own station table */
 /* "out on a story" / "out on a call": the player (and Engine 2) are away for the length of the task */
 let away = null, hooked = false;
 function back() { if (!away) return; const a = away; away = null; try { G.player.hidden = false; if (a.ob) a.ob.hidden = false; } catch (e) { /* gone */ } }
@@ -102,9 +104,12 @@ function out(withEngine) { if (!hooked) { hooked = true; G.on('activityEnd', bac
 /** a micro-interaction, after which the player is out of the room until the task ends. def = a mini def, or null (no question: just go) */
 const gone = (def, withEngine) => () => (def ? uiMini(def) : Promise.resolve(.9)).then(q => { if (q !== null && q !== undefined) setTimeout(() => { if (G.busy && G.busy.jobTask) out(withEngine); }, 60); return q; });
 
+/** the classic loop of a job from story/jobs_more.js (its real shift is its SPEC, sim/jobgames/<jobId>.js; this plain one runs when the SPEC is not released or the player
+ *  switched the job to classic): every task of the job row comes round as a one-step ticket, the first task is the filler */
+function plainScript(row, s) { const T = row.workLoop.tasks; return () => T.map((t, i) => ({ id: t.id, every: [22 + i * 3, 34 + i * 4], first: 2 + i * 6, make: () => ({ title: t.name, steps: [s(t.id, { any: 1 })] }) })).concat([{ id: 'quiet', filler: 1, make: () => ({ title: 'A quiet spell', steps: [s(T[0].id, { any: 1 })] }) }]); }
 export function newScripts(h) {
   const { s, pick, shuffle, pickMini, choiceMini, mash, meter } = h, q = (title, a) => choiceMini(title, '"' + a[0] + '"', a[1], a[2]);
-  return {
+  return Object.assign(Object.fromEntries(MORE_JOBS.map(r => [r.id, plainScript(r, s)])), {
     gate_agent: l => [
       { id: 'flight', every: [70, 95], first: 3, make() { const c = pick(CITIES);
         return { title: 'Boarding: ' + c, steps: [s('boarding_call', { mini: pickMini('Boarding call', 'Call the rows from the back of the plane forward', ['Rows 20 to 30', 'Rows 10 to 19', 'Rows 1 to 9'], ['Everybody at once', 'Row 99'], true) }),
@@ -220,7 +225,7 @@ export function newScripts(h) {
       { id: 'sweep', every: [22, 30], first: 10, make: () => ({ title: 'Hair on the floor', steps: [s('sweep', { mini: mash('Sweep', 'Sweep', 6) })] }) },
       { id: 'towels', filler: 1, make: () => ({ title: 'An empty chair', steps: [s('hot_towel', { any: 1, name: 'Fold the Towels' })] }) },
     ],
-  };
+  });
 }
 
 /** debug: every station of a job in the CURRENT scene */

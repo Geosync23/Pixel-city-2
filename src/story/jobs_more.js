@@ -1,0 +1,14 @@
+// jobs_more.js — THE NEW JOBS, 26 and up (owner: 25 -> 35 jobs). PURE DATA aggregator: no engine imports, no init().
+// One self-contained file per job in src/story/newjobs/_<jobId>.js (underscore: the module loader skips it) exporting
+//   JOB = { row (a NEW_JOBS-shaped job row with boss texts), stations ({ stationTag: selector } for sim/_jobstory_stations.js), story (bundle(): cast, arc, lines, texts) }
+// To add a job: write its file, then add ONE import and ONE entry to LIST below. Nothing else in the shared code changes. Recipe: docs/wip/new_jobs_howto.md.
+// Who reads this: story/jobs_arcs.js (appends rows to NEW_JOBS and stories to the casts / arcs / lines / texts), sim/_jobstory_stations.js (stations + a fallback
+// ticket script for the classic loop), tools/jobs_check.mjs (counts, and the lighter arc rules for these jobs). The shift itself is the job's SPEC in src/sim/jobgames/<jobId>.js.
+import { JOB as postal_clerk } from './newjobs/_postal_clerk.js';
+
+const LIST = [postal_clerk];
+
+export const MORE_JOBS = LIST.map(j => j.row);
+export const MORE_GROUP = LIST.map(j => j.story);
+export const MORE_IDS = MORE_JOBS.map(r => r.id);
+export const MORE_STATIONS = Object.fromEntries(LIST.map(j => [j.row.id, j.stations || {}]));

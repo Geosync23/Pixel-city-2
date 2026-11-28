@@ -46,10 +46,12 @@ import { GROUP_B } from './jobs_b.js';
 import { GROUP_C } from './jobs_c.js';
 import { GROUP_D } from './jobs_d.js';
 import { GROUP_E } from './jobs_e.js';
-import { NEW_JOBS, PLACES_NEW, PLAYS } from './jobs_new.js';
+import { NEW_JOBS as NEW_JOBS_15, PLACES_NEW, PLAYS } from './jobs_new.js';
+import { MORE_JOBS, MORE_GROUP, MORE_IDS } from './jobs_more.js';   /* the new jobs, 26 and up: one file each in story/newjobs/ (docs/wip/new_jobs_howto.md) */
 import { TRIGGER_KEYS, BEAT_AT, STEP_KINDS, EFFECT_KEYS, COND_PREFIXES } from './_jobs_kit.js';
 
-const ALL = [...GROUP_A, ...GROUP_B, ...GROUP_C, ...GROUP_D, ...GROUP_E];
+const ALL = [...GROUP_A, ...GROUP_B, ...GROUP_C, ...GROUP_D, ...GROUP_E, ...MORE_GROUP];
+const NEW_JOBS = [...NEW_JOBS_15, ...MORE_JOBS];
 
 export const JOB_IDS = ALL.map(b => b.job);
 export const CASTS = Object.fromEntries(ALL.map(b => [b.job, b.cast]));
@@ -101,4 +103,4 @@ export const PACING = {
   oneJob: 'WORK_RULES.maxJobs is 1, so only one arc runs at a time. A second playthrough of the same job replays nothing; ambient lines keep rotating.',
 };
 
-export { NEW_JOBS, PLACES_NEW, PLAYS, TRIGGER_KEYS, BEAT_AT, STEP_KINDS, EFFECT_KEYS, COND_PREFIXES };
+export { NEW_JOBS, MORE_IDS, PLACES_NEW, PLAYS, TRIGGER_KEYS, BEAT_AT, STEP_KINDS, EFFECT_KEYS, COND_PREFIXES };

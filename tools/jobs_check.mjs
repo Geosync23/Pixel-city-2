@@ -63,8 +63,10 @@ const placeOk = (id, where) => {
 const existingIds = JOBS.map(j => j.id), newIds = J.NEW_JOBS.map(j => j.id);
 const allJobs = [...JOBS, ...J.NEW_JOBS], JOB = Object.fromEntries(allJobs.map(j => [j.id, j]));
 if (new Set([...existingIds, ...newIds]).size !== existingIds.length + newIds.length) err('jobs', 'duplicate job id between data/jobs.js and NEW_JOBS');
-if (newIds.length !== 15) err('jobs', `NEW_JOBS has ${newIds.length} rows, expected 15`);
-if (J.JOB_IDS.length !== 25 || new Set(J.JOB_IDS).size !== 25) err('jobs', `JOB_IDS has ${J.JOB_IDS.length} ids (${new Set(J.JOB_IDS).size} unique), expected 25`);
+/* the new jobs, 26 and up (story/jobs_more.js): counted on top of the 15, with a SHORT arc (3 beats and up) and no PLAYS row (their SPEC in sim/jobgames/ is the play) */
+const MORE = J.MORE_IDS || [], lite = id => MORE.includes(id);
+if (newIds.length !== 15 + MORE.length) err('jobs', `NEW_JOBS has ${newIds.length} rows, expected ${15 + MORE.length}`);
+if (J.JOB_IDS.length !== 25 + MORE.length || new Set(J.JOB_IDS).size !== 25 + MORE.length) err('jobs', `JOB_IDS has ${J.JOB_IDS.length} ids (${new Set(J.JOB_IDS).size} unique), expected ${25 + MORE.length}`);
 for (const id of [...existingIds, ...newIds]) if (!J.JOB_IDS.includes(id)) err('jobs', `job ${id} has no arc`);
 for (const id of J.JOB_IDS) if (!JOB[id]) err('jobs', `arc for unknown job ${id}`);
 
@@ -111,7 +113,7 @@ for (const j of J.NEW_JOBS) {
   else t.promotion.forEach((p, i) => { if (p.length > TEXT_LIMIT) err(w, `texts.promotion[${i}] is ${p.length} chars`); });
   if (j.blurb.length > LIMIT) err(w, `blurb is ${j.blurb.length} chars`);
   if (!J.CASTS[j.id] || J.CASTS[j.id].boss !== j.boss) err(w, 'boss differs from the cast\'s boss');
-  if (!J.PLAYS[j.id]) err(w, 'no PLAYS entry');
+  if (!J.PLAYS[j.id] && !lite(j.id)) err(w, 'no PLAYS entry');
 }
 for (const id of existingIds) { if (!J.PLAYS[id]) err('job ' + id, 'no PLAYS entry'); if (J.CASTS[id] && CAST.JOBS[id] && J.CASTS[id].boss !== CAST.JOBS[id].boss) err('job ' + id, `boss ${J.CASTS[id].boss} differs from cast.js JOBS (${CAST.JOBS[id].boss})`); }
 for (const id in J.PLACES_NEW) { const p = J.PLACES_NEW[id]; if (!quoted(p.building).some(q => inDirs(q, ['src/world/', 'src/art/', 'src/sim/']))) err('PLACES_NEW.' + id, `building ${p.building} not found in the world / art data`); if (!idInGame(id)) err('PLACES_NEW.' + id, 'this room is not defined in the game source (expected in src/scenes/rooms/job_rooms.js)'); }
@@ -229,7 +231,7 @@ const SOFT = new Set(J.PACING.softConditions);
 for (const job of J.JOB_IDS) {
   const arc = J.ARCS[job], w0 = 'arc ' + job;
   if (!arc || !Array.isArray(arc.beats)) { err(w0, 'missing'); continue; }
-  if (arc.beats.length < 8) err(w0, `${arc.beats.length} beats (needs at least 8)`);
+  if (arc.beats.length < (lite(job) ? 3 : 8)) err(w0, `${arc.beats.length} beats (needs at least ${lite(job) ? 3 : 8})`);
   if (!arc.title || !arc.premise) err(w0, 'needs a title and a premise');
   const cast = new Set(J.CASTS[job].people.map(p => p.id));
   const days = JOB[job] ? new Set(JOB[job].shifts.days) : new Set([0, 1, 2, 3, 4, 5, 6]);
@@ -283,12 +285,12 @@ for (const job of J.JOB_IDS) {
     if (nSay === n0) err(w, 'no dialogue');
     FLAGS_SET.add('beat:' + b.id);
   });
-  if (choiceBeats < 4) err(w0, `only ${choiceBeats} beats have a choice (4 at least)`);
+  if (choiceBeats < (lite(job) ? 1 : 4)) err(w0, `only ${choiceBeats} beats have a choice (${lite(job) ? 1 : 4} at least)`);
   for (const p of J.CASTS[job].people) if (!spoke.has(p.id)) err(w0, `${p.id} is in the cast but never speaks in a beat`);
   /* a remembered choice: some later condition in this arc reads a pick / flag made by a choice in this arc */
   const src = JSON.stringify(arc.beats);
   const reads = (src.match(/"cond":"!?(pick|flag):[^"]+"/g) || []).length + arc.beats.filter(b => b.when.pick || b.when.flag).length;
-  if (!reads) err(w0, 'no choice is ever remembered later in the arc');
+  if (!reads && !lite(job)) err(w0, 'no choice is ever remembered later in the arc');
   /* the ending marks the arc done */
   const last = arc.beats[arc.beats.length - 1];
   const endFlags = [].concat((last.fx && last.fx.flag) || []);
