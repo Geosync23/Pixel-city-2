@@ -1,0 +1,36 @@
+// _station_agent_kit.js — small shared pieces for worker B's station games (station_agent.js, courier.js, baggage_handler.js). Not a module (underscore).
+//   shell(E, o) -> game object      a game of o.n ROUNDS with o.secs seconds each (a 3 px timer bar on top, pips, a green / red frame flash, sparks).
+//       o = { n, secs, pause = .7, start(i, S) -> round data (S.r), draw(g, S), down?(x, y, S), move?, up?, tick?(dt, S), want?(S), timeout?(S) }
+//       S = { i, r, t (seconds left), wait (> 0: the round is over, the answer is on show), ok, T (tally), parts, E, e (seconds into the round),
+//             end(q 0..1, x?, y?)  finish the round (speed counts a little: a slow right answer still earns 75%),   buzz()  a wrong-input flash that does not end it }
+//       Nobody touching it: every round times out as a miss, so the game ends by itself in n * (secs + pause) seconds with score 0.
+//   say(g, seed, mood, text, x, y, w)   a customer's head with a speech box beside it (text is wrapped) -> height used
+//   rng(seed) -> () => 0..1        a small seeded generator (the same shift shows the same timetable)
+//   hhmm(minutes) -> '08:15'
+import { K } from '../_jobkit.js';
+
+export function shell(E, o) {
+  const n = o.n, T = K.tally(n), parts = [];
+  const S = { i: -1, r: null, t: o.secs, secs: o.secs, wait: 0, ok: 0, flash: 0, T, parts, E, e: 0 };
+  const game = { done: false, score: 0,
+    update(dt) {
+      K.stepParts(parts, dt); S.flash = Math.max(0, S.flash - dt);
+      if (S.wait > 0) { S.wait -= dt; if (S.wait <= 0) next(); return; }
+      S.t -= dt; S.e += dt; if (o.tick) o.tick(dt, S); if (S.t <= 0 && S.wait <= 0) { if (o.timeout) o.timeout(S); if (S.wait <= 0) S.end(0); } },
+    draw(g) { o.draw(g, S); K.bar(g, 3, 1, E.W - 6, S.t / S.secs); K.drawParts(g, parts);
+      if (S.flash > 0) { const c = S.ok ? K.GOOD : K.BAD; K.R(g, 0, 0, E.W, 2, c); K.R(g, 0, E.H - 2, E.W, 2, c); K.R(g, 0, 0, 2, E.H, c); K.R(g, E.W - 2, 0, 2, E.H, c); } },
+    down(x, y) { if (S.wait > 0 || game.done) return; if (o.down) o.down(x, y, S); },
+    move(x, y) { if (S.wait > 0 || game.done) return; if (o.move) o.move(x, y, S); },
+    up(x, y) { if (S.wait > 0 || game.done) return; if (o.up) o.up(x, y, S); },
+    want() { if (S.wait > 0 || game.done) return { ready: false }; return (o.want && o.want(S)) || { ready: false }; } };
+  function next() { S.i++; if (S.i >= n) { S.i = n; game.done = true; game.score = T.score(); E.prog(n, n); return; } S.secs = typeof o.secs === 'function' ? o.secs(S.i) : o.secs; S.t = S.secs; S.e = 0; S.r = o.start(S.i, S); E.prog(S.i, n); }
+  S.end = (q, x, y) => { if (S.wait > 0) return; q = K.clamp(q); const sp = K.clamp(.75 + .25 * Math.min(1, Math.max(0, S.t) / S.secs / .3)), f = q * sp; if (q <= 0) T.miss(); else T.add(f);
+    S.ok = q >= .6 ? 1 : 0; S.flash = .45; S.wait = o.pause || .7; try { E.beat(f); } catch (e) { /* cosmetic */ } if (S.ok) K.spark(parts, x === undefined ? E.W / 2 : x, y === undefined ? E.H / 2 : y, K.GOLD, 8); };
+  S.buzz = () => { S.ok = 0; S.flash = .3; };
+  next(); return game;
+}
+export function say(g, seed, mood, text, x, y, w) { K.face(g, x, y + 1, seed, mood); const L = K.wrap(text, Math.floor((w - 20) / 4)); return K.bubble(g, x + 15, y, w - 15, L, { tail: false }); }
+export function rng(seed) { let a = (Math.floor(seed) >>> 0) || 7; return () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return a / 4294967296; }; }
+export const hhmm = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; };
+/** frame a rect (selection, answer reveal) */
+export function frame(g, r, c) { K.R(g, r[0] - 1, r[1] - 1, r[2] + 2, 1, c); K.R(g, r[0] - 1, r[1] + r[3], r[2] + 2, 1, c); K.R(g, r[0] - 1, r[1], 1, r[3], c); K.R(g, r[0] + r[2], r[1], 1, r[3], c); }

@@ -19,14 +19,14 @@ import { draw } from '../ui/minigame.js';
 const { R, box, disc, INK, PAPER } = draw;
 const F = { A: '25755', B: '65656', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', H: '55755', I: '72227', J: '11152', K: '55655', L: '44447', M: '57755', N: '65555', O: '25552', P: '65644', Q: '25573', R: '65655', S: '34216', T: '72222', U: '55557', V: '55552', W: '55775', X: '55255', Y: '55222', Z: '71247',
   0: '75557', 1: '26227', 2: '61247', 3: '61216', 4: '55711', 5: '74616', 6: '34757', 7: '71222', 8: '75757', 9: '75716',
-  '.': '00002', ',': '00024', ':': '02020', '!': '22202', '?': '61202', $: '36236', '%': '51245', '-': '00700', '+': '02720', '/': '11244', "'": '22000', '(': '12221', ')': '42224', '#': '57575', '&': '25253', '*': '52500', '=': '07070', '>': '42124', '<': '12421', '"': '55000', _: '00007' };
+  '.': '00002', ',': '00024', ':': '02020', '!': '22202', '?': '61202', $: '34216', '%': '51245', '-': '00700', '+': '02720', '/': '11244', "'": '22000', '(': '12221', ')': '42224', '#': '57575', '&': '25253', '*': '52500', '=': '07070', '>': '42124', '<': '12421', '"': '55000', _: '00007' };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 function textW(str, s = 1) { return Math.max(0, String(str).length * 4 - 1) * s; }
 function text(g, str, x, y, col = INK, o) {
   str = String(str).toUpperCase(); const s = (o && o.s) || 1, w = textW(str, s), al = o && o.align; x = Math.round(al === 'c' ? x - w / 2 : al === 'r' ? x - w : x); y = Math.round(y);
   if (o && o.bg) R(g, x - 1, y - 1, w + 2, 5 * s + 2, o.bg);
   g.fillStyle = col;
-  for (let i = 0; i < str.length; i++) { const f = F[str[i]]; if (!f) continue; for (let r = 0; r < 5; r++) { const b = +f[r]; if (b & 4) g.fillRect(x + i * 4 * s, y + r * s, s, s); if (b & 2) g.fillRect(x + (i * 4 + 1) * s, y + r * s, s, s); if (b & 1) g.fillRect(x + (i * 4 + 2) * s, y + r * s, s, s); } }
+  for (let i = 0; i < str.length; i++) { const f = F[str[i]]; if (!f) continue; if (str[i] === '$') { g.fillRect(x + (i * 4 + 1) * s, y - s, s, s); g.fillRect(x + (i * 4 + 1) * s, y + 5 * s, s, s); }   /* the dollar sign: an S with the stroke showing above and below */ for (let r = 0; r < 5; r++) { const b = +f[r]; if (b & 4) g.fillRect(x + i * 4 * s, y + r * s, s, s); if (b & 2) g.fillRect(x + (i * 4 + 1) * s, y + r * s, s, s); if (b & 1) g.fillRect(x + (i * 4 + 2) * s, y + r * s, s, s); } }
   return w;
 }
 function wrap(str, n) { const out = []; let cur = ''; for (const w of String(str).split(/\s+/)) { if (!cur) cur = w; else if ((cur + ' ' + w).length <= n) cur += ' ' + w; else { out.push(cur); cur = w; } } if (cur) out.push(cur); return out; }

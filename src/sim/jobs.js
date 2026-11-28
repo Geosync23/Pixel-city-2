@@ -278,7 +278,7 @@ export function init() {
   G.defineState('jobs', defaults); st(); WK.initWork();
   G.jobs = { listings, apply, quit: () => quit('quit'), current, onShift: () => !!st().shift, shift: () => st().shift, lastSummary: () => st().last, clockIn: () => clockIn(false), autoWork, leaveEarly: () => endShift('early'), requestDayOff,
     clash, openBoard: ctx => UI.openBoard(ctx, 'jobs'), openGigs: ctx => UI.openBoard(ctx, 'gigs'), gigs, acceptGig, activeGig: () => st().gigs.active, cancelGig, discount, perks, hud, goStep: id => WK.goStep(id),
-    debugStart, debugStep: () => WK.debugStep(), debugFinish, debugGig, roomOf, clockInNow: () => clockIn(true), job: id => JOB_BY_ID[id] || null, get quiet() { return quiet; }, set quiet(v) { quiet = !!v; }, SHIFT_SPEED, COURIER_SPEED };
+    debugStart, debugStep: () => WK.debugStep(), debugPlay: () => WK.debugPlay(), debugFinish, debugGig, roomOf, clockInNow: () => clockIn(true), job: id => JOB_BY_ID[id] || null, get quiet() { return quiet; }, set quiet(v) { quiet = !!v; }, SHIFT_SPEED, COURIER_SPEED };
   G.addSystem({ name: 'jobs', update(dt) { if (S && S.shift) WK.update(dt); } });
   G.on('minutes', onMinutes);
   G.on('day', () => { st(); syncPlanner(); perkTick(); });

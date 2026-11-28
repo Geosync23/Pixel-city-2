@@ -364,3 +364,10 @@ Hold-and-steer is the main way to walk: the first walk tip leads with it, and st
 
 ### Direction update (owner msgs 281-283, 2026-11-21)
 Doors answer to the door itself, not the mat in front. If a place sells something, somebody is at the counter. Shops close: their street door locks outside opening hours and says when it opens; convenience stores, the diner and the hotel never close.
+
+### Direction update (owner msg 287, 2026-11-28): every job is its own little game
+- A job is no longer "walk to a station and tap". Each job is designed as if it were a small standalone job simulator: a shift with a beginning, a middle and an end (opening checklist, build-up, a named rush, a lull that plays differently, closing checklist); real mechanics at the stations (6-8 station games per job, tied to the ticket); shift goals.
+- Progression: raises on the four pay levels, and THREE TIERS of responsibility per job (tier = min(3, level)). Each tier unlocks new games and stations; the later responsibilities are alluded to early (tease lines, locked tiers shown in the Jobs app). The job never turns into a different job.
+- The old simple shift of every job stays in the game as "classic" and can be switched back per job. Skip / Auto-work, Auto on every game and "mini-games off" still hold: nobody is ever blocked.
+- Station agent: boards the commuter train (its own interior) and checks tickets; the information desk is a lookup with reference material, not a guess.
+- 35 jobs (25 + 10 new). Full plan and contract: docs/JOBS_OVERHAUL.md.

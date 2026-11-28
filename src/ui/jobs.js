@@ -53,13 +53,16 @@ function gigCard(g, ctx, m) {
 
 /* ---------- shift HUD ---------- */
 let hud = null, refs = null, timer = 0, sig = '', off = null;
-const sigOf = d => d.orders.map(o => o.id + ':' + o.steps.findIndex(s => s.cur)).join(',') + (d.auto ? 'A' : '');
+const sigOf = d => d.orders.map(o => o.id + ':' + o.steps.findIndex(s => s.cur)).join(',') + (d.auto ? 'A' : '') + (d.plan ? 'P' + d.plan.i + '/' + d.plan.left : '');
 export function showHud() { css(); if (!hud) { hud = el('div', { id: 'jobhud' }); root().append(hud); } build(); if (!timer) timer = setInterval(tick, 400); if (!off) off = G.on('jobs:hud', () => hud && build()); }
 export function hideHud() { if (hud) hud.remove(); hud = null; refs = null; clearInterval(timer); timer = 0; if (off) { off(); off = null; } }
 export function refreshHud() { if (hud) build(); }
 function build() {
   const d = G.jobs && G.jobs.hud(); if (!d) return; sig = sigOf(d); hud.textContent = ''; refs = { pats: [], lefts: [] };
   hud.append(el('div.jh-head', null, el('b', { text: d.title }), refs.left = el('span')), el('div.jh-bar', null, refs.bar = el('i')), refs.info = el('small.jh-info'));
+  /* JOB GAMES: where the shift is (opening > rush > ... > closing), the checklist left, today's goals */
+  if (d.plan && !d.auto) { hud.append(el('div.jh-plan', null, d.plan.names.map((n, i) => el('span' + (i < d.plan.i ? '.d' : i === d.plan.i ? '.c' : ''), { text: i === d.plan.i ? n + (d.plan.left ? ` (${d.plan.left} to do)` : '') : String(i + 1), title: n }))));
+    if (d.goals && d.goals.length) hud.append(el('small.jh-goals', { text: 'Today: ' + d.goals.map(q => q.text).join(' · ') })); }
   if (d.auto) hud.append(el('div.jh-auto', { text: 'Auto-working... the shift is fast-forwarding.' }));
   for (const [i, o] of d.orders.entries()) {
     const pat = o.pat !== null ? el('div.jh-pat', null, el('i')) : null; refs.pats.push(pat);
@@ -86,8 +89,10 @@ export function showResults(s) {
     el('div.jr-head', null, el('b', { text: `${s.title} · ${s.venueName}` }), el('div.jr-stars', null, [0, 1, 2, 3, 4].map(i => el('span' + (i < s.stars ? '.on' : ''), { text: '★' }))), el('small', { text: `${s.band} (${s.score}/100)${s.late ? ' · clocked in late' : ''}${s.auto > .05 ? ` · ${Math.round(s.auto * 100)}% auto-worked` : ''}` })),
     row('Tasks done', `${s.tasks}${s.perfect ? ` (${s.perfect} perfect)` : ''}${s.missed ? ` · ${s.missed} missed` : ''}`),
     row(`Wages: ${s.hours} h × ${$(s.hourly)}${s.payMult !== 1 ? ' × ' + s.payMult : ''}`, $(s.base)),
-    row('Task bonuses', $(s.bonus)), ...(s.tips ? [row('Tips', $(s.tips))] : []), row('Paid to your account', $(s.pay), 'total'));
-  if (s.promoted) m.body.append(el('div.jr-promo', null, el('b', { text: `You are now ${s.promoted.title}!` }), el('small', { text: `${$(s.promoted.hourly)}/h from today · bonus ${$(s.promoted.bonus)}${s.promoted.unlocks.length ? ' · new: ' + s.promoted.unlocks.join(', ') : ''}` })));
+    ...(s.card && s.card.games.length ? [el('div.jr-games', null, s.card.games.map(q => el('span', null, q.title + (q.n > 1 ? ' x' + q.n : '') + ' ', el('i', { text: '★'.repeat(q.avg >= .85 ? 3 : q.avg >= .55 ? 2 : q.avg > .2 ? 1 : 0) || '·' }))))] : []),
+    ...(s.card ? s.card.goals.map(q => row((q.ok ? '✓ ' : '✗ ') + q.text, q.ok ? '+' + $(q.bonus) : 'not today', q.ok ? 'goal' : 'goal.no')) : []),
+    row('Task bonuses' + (s.card && s.card.goals.some(q => q.ok) ? ' + goals' : ''), $(s.bonus)), ...(s.tips ? [row('Tips', $(s.tips))] : []), row('Paid to your account', $(s.pay), 'total'));
+  if (s.promoted) m.body.append(el('div.jr-promo', null, el('b', { text: `You are now ${s.promoted.title}!` }), el('small', { text: `${$(s.promoted.hourly)}/h from today · bonus ${$(s.promoted.bonus)}${s.promoted.unlocks.length ? ' · new: ' + s.promoted.unlocks.join(', ') : ''}` }), s.promoted.tier ? el('small.jr-tier', { text: `New responsibilities (${s.promoted.tier.name}): ${s.promoted.tier.does}.` }) : null));
   if (s.nextTitle) m.body.append(el('div.jr-prog', null, el('small', { text: `Promotion to ${s.nextTitle}: ${s.points} / ${s.need}${s.nextNeeds.length ? ' · also needs ' + s.nextNeeds.join(', ') : ''}` }), el('div.jh-bar', null, el('i', { style: { width: Math.round(s.progress * 100) + '%' } }))));
   else if (!s.promoted) m.body.append(el('small', { text: 'Top of the ladder. Nothing left to prove.' }));
   m.body.append(el('div.jb-act', null, el('button.jb-apply', { text: 'Clock out', onclick: () => m.close() })));

@@ -70,6 +70,7 @@ export function init(G) { G.jobGames.register(SPEC); }
      `{ ready: false }` (nothing to do right now) | `{ type: 'tap', x, y, ready: true }` | `{ type: 'drag', x, y, tx, ty, via?: [[x, y]...], ready: true }` |
      `{ type: 'hold', x, y, ready: true, release: false }` (the bot keeps the finger down until `release: true`) | `{ type: 'bin', i, ready: true }` (a DOM bin button).
   7. Draw with `K` (palette: `K.INK`, `K.PAPER`, `K.GOOD`, `K.BAD`, `K.GOLD`), `K.sprite` for your own pixel pictures (every game shows the THING: the cup, the parcel, the ticket; no abstract bars only), `K.face` for people. No DOM besides `E.cap` / `E.bins`. No `G.modal`. No timers outside `update(dt)`.
+  9. `make()` must also work when `ctx.data` is null (the test tool and the dev menu open a game without a ticket): make up a default order from your content tables.
   8. No regex lookbehind, no dash characters (the long ones) in any text, American spelling, lines <= 30 characters per canvas row.
 
 ## 5. Design bar ("if this job were its own game")

@@ -223,6 +223,8 @@ function card(job, o) {
     const wrap = el('div.jsc-wrap', null, el('i.jm-res.js-calm', { hidden: true, style: { display: 'none' } }), el('div.jsc', { role: 'dialog', 'aria-label': 'Clocked in' },
       el('div.jsc-kick', { text: 'Clocked in · shift ' + o.n }), el('h2', { text: L.title }), el('p.jsc-where', { text: `${o.venueName} · ${hrs} hours · ${fmt(L.hourly)} an hour` }),
       o.feel ? el('p.jsc-feel', { text: o.feel }) : null,
+      /* JOB GAMES (owner msg 287): the shape of today's shift, your tier, today's two goals */
+      (() => { const h = safe(() => G.jobs.hud(), null); if (!h || !h.plan) return null; return el('div.jsc-plan', null, el('b', { text: `Tier ${h.plan.tier} of 3: ${h.plan.tierName}` }), el('small', { text: h.plan.names.join(' > ') }), ...(h.goals || []).map(q => el('small.g', { text: 'Goal: ' + q.text + ' (+' + fmt(q.bonus) + ')' }))); })(),
       btn('work', 'Work the shift', PLAY[job.id] && !o.mid ? `Do the job yourself: tickets, tips, and ${PLAYS[job.id] ? '"' + PLAYS[job.id].name + '"' : 'the day'}.` : 'Do the job yourself: tickets, tips, and whatever today brings.', 'pri'),
       o.moment ? btn('moment', 'Just the moment, then skip', 'Something has been waiting for you here. Hear it, then skip the rest.') : null,
       btn('skip', 'Skip to the end', 'You showed up: that counts. Full hours paid, the shift goes by in a few seconds.'),

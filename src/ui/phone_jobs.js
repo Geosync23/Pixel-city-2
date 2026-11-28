@@ -31,6 +31,10 @@ function mineTab(b, ctx) {
   if (N) { const c = card(el('b', { text: 'Next: ' + N.title + ` (${money(N.hourly)}/h)` })); if (typeof prog === 'number') c.append(el('div.ph-bar', null, el('i', { style: { width: Math.max(0, Math.min(100, prog <= 1 ? prog * 100 : prog)) + '%', background: 'var(--gold)' } })));
     for (const s in N.requires || {}) { const have = safe(() => G.skills.level(s), 1); c.append(kv(cap(s), `${have} / ${N.requires[s]}`)); } b.append(c); }
   else b.append(card(el('b', { text: 'Top of the ladder. Nice work!' })));
+  /* JOB GAMES (owner msg 287): the three tiers of the job, what each one does, and the switch back to the old simple shift */
+  { const T = safe(() => G.jobGames.tiers(j.id, lvl), null); if (T) { const classic = safe(() => G.jobGames.isClassic(j.id), false), c = card(el('b', { text: 'What the job is' }));
+    for (const t of T) c.append(el('div', { style: { opacity: t.open ? '1' : '.6', margin: '4px 0' } }, el('b', { text: (t.open ? (t.cur ? '▶ ' : '✓ ') : '🔒 ') + 'Tier ' + t.n + ': ' + t.name, style: { fontSize: '14px' } }), el('small', { text: t.does + (t.open ? '' : ' (later, with a promotion)'), style: { display: 'block' } })));
+    c.append(btn(classic ? 'Classic shifts: ON (tap for the new job game)' : 'Use classic shifts (the old simple version)', () => { safe(() => G.jobGames.setClassic(j.id, !classic), 0); ctx.refresh(); ctx.tip(classic ? 'New job game from your next shift.' : 'Classic shifts from your next shift.'); }, 'wide')); b.append(c); } }
   const A = safe(() => G.jobStory.arc(j.id), null);
   if (A) { const seen = A.beats.filter(x => x.done), keeps = safe(() => G.jobStory.keepsakes(), []).filter(k => k.job === j.id), c = card(el('b', { text: 'At work: "' + A.title + '"' }), kv('Shifts you showed up for', String(A.shifts)));
     if (seen.length) c.append(el('small', { text: 'So far: ' + seen.map(x => x.title).join(' · ') })); else c.append(el('small', { text: 'Your first shift is where it starts.' }));

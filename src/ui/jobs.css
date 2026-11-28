@@ -97,3 +97,13 @@ button.jm-big.alt{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
 }
 
 .modal:has(.win.jobwin),.modal:has(.win.jobmini){z-index:30}
+
+/* JOB GAMES (owner msg 287): the phase strip + goals in the shift HUD, station grades + goals on the pay card */
+.jh-plan{display:flex;gap:3px;margin:2px 0 4px;align-items:stretch}
+.jh-plan span{font-size:11px;font-weight:700;line-height:1.2;padding:2px 5px;border:2px solid var(--edge);background:#e9dcc0;color:#6b6456;min-width:18px;text-align:center}
+.jh-plan span.d{background:#bfe3a8;color:#2a2733}.jh-plan span.c{background:var(--gold);color:#2a2733;flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jh-goals{display:block;font-size:11px;line-height:1.25;opacity:.9;margin-bottom:3px}
+.jr-games{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:12px;margin:4px 0 6px;padding:4px 6px;background:#fffdf4;border:2px solid var(--edge)}
+.jr-games i{font-style:normal;color:#c98a00}
+.jr-row.goal span{color:#2f7a3a;font-weight:700}.jr-row.goal.no span,.jr-row.goal.no b{opacity:.6;font-weight:600}
+.jr-tier{margin-top:3px;font-weight:700}
