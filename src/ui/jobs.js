@@ -61,8 +61,7 @@ function build() {
   const d = G.jobs && G.jobs.hud(); if (!d) return; sig = sigOf(d); hud.textContent = ''; refs = { pats: [], lefts: [] };
   hud.append(el('div.jh-head', null, el('b', { text: d.title }), refs.left = el('span')), el('div.jh-bar', null, refs.bar = el('i')), refs.info = el('small.jh-info'));
   /* JOB GAMES: where the shift is (opening > rush > ... > closing), the checklist left, today's goals */
-  if (d.plan && !d.auto) { hud.append(el('div.jh-plan', null, d.plan.names.map((n, i) => el('span' + (i < d.plan.i ? '.d' : i === d.plan.i ? '.c' : ''), { text: i === d.plan.i ? n + (d.plan.left ? ` (${d.plan.left} to do)` : '') : String(i + 1), title: n }))));
-    if (d.goals && d.goals.length) hud.append(el('small.jh-goals', { text: 'Today: ' + d.goals.map(q => q.text).join(' · ') })); }
+  if (d.plan && !d.auto) { hud.append(el('div.jh-plan', null, d.plan.names.map((n, i) => el('span' + (i < d.plan.i ? '.d' : i === d.plan.i ? '.c' : ''), { text: i === d.plan.i ? n + (d.plan.left ? ` (${d.plan.left} to do)` : '') : String(i + 1), title: n })))); }   /* today's goals are on the clock-in card and the pay card: the HUD stays small on a phone */
   if (d.auto) hud.append(el('div.jh-auto', { text: 'Auto-working... the shift is fast-forwarding.' }));
   for (const [i, o] of d.orders.entries()) {
     const pat = o.pat !== null ? el('div.jh-pat', null, el('i')) : null; refs.pats.push(pat);
