@@ -53,13 +53,14 @@ async function gameTick() {
   else if (w.type === 'bin' && s.bin) { await M.move(s.bin.x, s.bin.y); await M.down(); await M.up(); } lastAct = Date.now();
 }
 const R = { job, level: lvl, secs: {}, games: {}, toasts: [], stalls: [], stuck: [], covered: [], cards: [], phases: [], errors: [] }, add = (k, dt) => { R.secs[k] = (R.secs[k] || 0) + dt; };
-const t0 = Date.now(); let lastTitle = '', gshot = 0, gshots = 0, prev = Date.now(), phase = '', gameOpen = '', stallAt = 0, stallWhat = '', stepKey = '', stepSince = Date.now(), lastTap = 0, taps = 0, ended = false, sawShift = false, cardClicks = 0;
+const t0 = Date.now(); let gameAt = 0, covChecked = true, lastTitle = '', gshot = 0, gshots = 0, prev = Date.now(), phase = '', gameOpen = '', stallAt = 0, stallWhat = '', stepKey = '', stepSince = Date.now(), lastTap = 0, taps = 0, ended = false, sawShift = false, cardClicks = 0;
 while ((Date.now() - t0) / 1000 < MAX) {
   const s = await look(), now = Date.now(), dt = (now - prev) / 1000; prev = now; let state = 'wait';
   if (s.on) sawShift = true; if (s.on && s.title && s.title !== lastTitle) { lastTitle = s.title; (R.tickets = R.tickets || []).push(s.title); }
   if (s.on && s.plan && s.plan !== phase) { phase = s.plan; R.phases.push([Math.round((now - t0) / 1000), phase, s.clock]); log(`  ${((now - t0) / 1000).toFixed(0)}s  phase: ${phase} (${s.clock})`); await shot(phase); }
   if (gshot && now > gshot) { gshot = 0; await shot('game_' + gameOpen); }
-  if (s.game) { state = 'play'; if (gameOpen !== s.game.title) { gameOpen = s.game.title; if (gshots++ < 4) gshot = now + 1500; const id = s.game.id || s.game.title; R.games[id] = (R.games[id] || 0) + 1; if (s.sheet !== null && s.psy !== null && s.psy > s.sheet + 6) R.covered.push([id, 'player at y ' + s.psy + ' under the sheet (top ' + s.sheet + ')']); } await gameTick(); }
+  if (s.game) { state = 'play'; if (gameOpen !== s.game.title) { gameOpen = s.game.title; if (gshots++ < 4) gshot = now + 1500; const id = s.game.id || s.game.title; R.games[id] = (R.games[id] || 0) + 1; gameAt = now; covChecked = false; }
+    if (!covChecked && now - gameAt > 1600) { covChecked = true; if (s.sheet !== null && s.psy !== null && s.psy > s.sheet + 6) R.covered.push([s.game.id || s.game.title, 'player at y ' + s.psy + ' under the sheet (top ' + s.sheet + ')']); } await gameTick(); }
   else { gameOpen = ''; if (holding) { await M.up(); holding = false; }
     if (!s.on && sawShift) { await sleep(700); await shot('paycard'); R.payCardButtons = s.btns.map(b => b.t); ended = true; state = 'card'; }
     else if (s.btns.length) { state = 'card'; if (now - lastTap > 900) { const old = s.btns.find(q => q.t === 'Auto'); if (old) R.oldPlay = (R.oldPlay || 0) + 1;   /* the job's old PLAY (the pink ticket, a DOM game the driver cannot play): take its Auto */

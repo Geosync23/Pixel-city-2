@@ -84,11 +84,11 @@ function gFitting(E) {
     if (stage === 1) { a1 = i; ok1 = i === n; if (ok1) g.good(x, y); else { g.bad(x, y); E.cap('It was ' + n + '. The tag on the door now says ' + n + '.'); } stage = 2; t2 = g.t; }
     else if (stage === 3) { const ok2 = i === left; if (ok2) g.good(x, y); else g.bad(x, y); E.cap(ok1 && ok2 ? (left ? 'Gwen fetches the ' + left + ' left behind before the next one goes in.' : 'All out. "Look as long as you like." And she meant it.') : 'Gwen counts the hooks herself. She has a button for that.'); g.finish(g.mark((ok1 ? .5 : 0) + (ok2 ? .5 : 0), 16), 1); } };
   const hang = (c, x, y, col) => { R(c, x, y - 5, 1, 4, INK); line(c, x - 6, y + 3, x, y - 1, INK); line(c, x + 6, y + 3, x, y - 1, INK); box(c, x - 7, y + 3, 14, 18, col); };
-  g.draw = c => { box(c, 112, 8, 60, 70, '#8a5a2b'); R(c, 116, 12, 52, 66, '#a8452a'); for (let k = 0; k < 6; k++) R(c, 118 + k * 9, 12, 2, 66, '#8a2f22'); T(c, 'FITTING ROOM', 142, 2, INK, { align: 'c' }); bigFace(c, 6, 10, who, 0, 2);
+  g.draw = c => { box(c, 112, 8, 60, 70, '#8a5a2b'); R(c, 116, 12, 52, 66, '#a8452a'); for (let k = 0; k < 6; k++) R(c, 118 + k * 9, 12, 2, 66, '#8a2f22'); T(c, 'FITTING ROOM', 142, 2, INK, { align: 'c' }); bigFace(c, 6, 16, who, 0, 2);
     if (stage === 0) { T(c, 'COUNT WHAT GOES IN', 60, 6, BAD, { align: 'c' }); for (let k = 0; k < n; k++) { const p = (g.t - .8 - k * gap) / .7; if (p > 0 && p < 1) hang(c, K.lerp(34, 120, p), 36 + (k % 2) * 6, cols[k]); } }
-    if (stage === 1) T(c, 'HOW MANY WENT IN?', 60, 30, BAD, { align: 'c' });
+    if (stage === 1) T(c, 'HOW MANY WENT IN?', 74, 30, BAD, { align: 'c' });
     if (stage === 2) { const tt = g.t - t2; T(c, 'NOW COUNT WHAT COMES BACK', 60, 6, BAD, { align: 'c' }); for (let k = 0; k < back; k++) { const p = (tt - .8 - k * gap) / .7; if (p > 0 && p < 1) hang(c, K.lerp(120, 34, p), 36 + (k % 2) * 6, cols[k]); } }
-    if (stage === 3) { T(c, 'IN: ' + n + '   BUYING: ' + buy, 60, 22, INK, { align: 'c' }); T(c, 'HOW MANY ARE STILL', 60, 34, BAD, { align: 'c' }); T(c, 'IN THE ROOM?', 60, 41, BAD, { align: 'c' }); }
+    if (stage === 3) { T(c, 'IN: ' + n + '   BUYING: ' + buy, 74, 22, INK, { align: 'c' }); T(c, 'HOW MANY ARE STILL', 74, 34, BAD, { align: 'c' }); T(c, 'IN THE ROOM?', 74, 41, BAD, { align: 'c' }); }
     for (let i = 0; i < 9; i++) K.btn(c, nb(i), i + '', { dim: stage !== 1 && stage !== 3 }); g.fx(c); };
   g.want = () => (g.busy() ? NO : stage === 1 ? mid(nb(n)) : stage === 3 ? mid(nb(left)) : NO);
   return g;
