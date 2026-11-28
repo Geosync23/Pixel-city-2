@@ -89,7 +89,7 @@ export async function playGame(spec, id, o = {}) {
   const lvl = Math.max(1, Math.min(10, LEVEL10[level - 1] + (o.rush ? 1 : 0) + (o.plus || 0)));
   const ctx = { job: spec.job, game: id, level, tier, data: o.data === undefined ? null : o.data, phase: o.phase || '', rush: !!o.rush, K, shift: o.shift || null };
   G.clockHold = (G.clockHold || 0) + 1; let res;
-  try { res = await G.minigame.play({ kind: 'custom', title: gm.title, sub: o.sub || spec.tiers[tier - 1].name, hint: gm.hint, icon: gm.icon || 'ui.star', level: lvl, size: gm.tall ? [180, 160] : null, verdicts: gm.verdicts, resultMs: 800, jobGame: spec.job + ':' + id, custom: E => gm.make(E, ctx) }); }
+  try { res = await G.minigame.play({ kind: 'custom', title: gm.title, sub: o.sub || spec.tiers[tier - 1].name, hint: o.hint || gm.hint, icon: gm.icon || 'ui.star', level: lvl, size: gm.tall ? [180, 160] : null, verdicts: gm.verdicts, resultMs: 800, jobGame: spec.job + ':' + id, custom: E => gm.make(E, ctx) }); }
   catch (e) { console.error(e); res = { auto: true, score: -1 }; } finally { G.clockHold = Math.max(0, (G.clockHold || 1) - 1); }
   if (!res || res.quit) return null; const q = res.auto || res.score < 0 ? AUTO_Q : Math.max(0, Math.min(1, res.score));
   try { const s = st(); s.games = s.games || {}; const r = s.games[spec.job + ':' + id] || (s.games[spec.job + ':' + id] = { n: 0, best: 0 }); r.n++; if (!res.auto) r.best = Math.max(r.best, Math.round(q * 100) / 100); } catch (e) { /* stats only */ }
@@ -99,7 +99,7 @@ export async function playGame(spec, id, o = {}) {
 export function miniFor(W, sp) {
   const ph = () => (W.plan && W.plan[W.pi]) || {};
   const note = (id, q) => { if (q === null || q === undefined) return q; const a = W.gs.games[id] || (W.gs.games[id] = []); a.push(Math.round(q * 100) / 100); return q; };
-  if (sp.game) return () => playGame(W.spec, sp.game, { level: W.level, data: typeof sp.data === 'function' ? sp.data(W) : sp.data, phase: ph().id, rush: !!sp.rush || /rush/.test(ph().id || ''), sub: ph().name, shift: W.sh }).then(q => note(sp.game, q));
+  if (sp.game) return () => playGame(W.spec, sp.game, { level: W.level, data: typeof sp.data === 'function' ? sp.data(W) : sp.data, phase: ph().id, rush: !!sp.rush || /rush/.test(ph().id || ''), sub: ph().name, hint: sp.hint, shift: W.sh }).then(q => note(sp.game, q));
   if (sp.run) return async () => { G.clockHold = (G.clockHold || 0) + 1; try { const q = await sp.run({ job: W.job.id, level: W.level, tier: W.tier, K, shift: W.sh, data: sp.data, play: (id, o) => playGame(W.spec, id, Object.assign({ level: W.level, sub: ph().name, shift: W.sh }, o)), go: room => G.go(room.startsWith('int:') || room === 'city' ? room : 'int:' + room) }); return note(sp.as || 'run', q); } catch (e) { console.error(e); return AUTO_Q; } finally { G.clockHold = Math.max(0, (G.clockHold || 1) - 1); } };
   return null;
 }

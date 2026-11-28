@@ -42,7 +42,7 @@ function boardNow(ctx, n = 6) {
   const rows = all.slice(i, i + n).map(r => Object.assign({}, r, tier < 2 ? { st: 0, np: 0 } : tier < 3 ? { np: 0 } : null)); if (!rows.some(r => r.st >= 0)) rows[0].st = 0;
   return { now, day, rows, prev: DAYS[(DAYS.indexOf(day.slice(0, 3)) + 6) % 7] + ' ' + Math.max(1, (parseInt(day.slice(4), 10) || 2) - 1) };
 }
-const stops = d => LINES[d].via.concat(LINES[d].to);
+const stops = d => LINES[d].via.concat(LINES[d].to), nice = t => t.split(' ').map(w => w[0] + w.slice(1).toLowerCase()).join(' ');
 const statusOf = r => (r.st < 0 ? 'CANCELED' : r.st > 0 ? 'LATE ' + r.st : 'ON TIME');
 function boardRow(g, r, x, y, w, dim) {
   const c = r.st < 0 || dim ? '#9a8f6a' : AMBER; K.R(g, x, y, w, 13, '#24212c'); K.text(g, hhmm(r.t), x + 3, y + 4, c); K.text(g, LINES[r.d].to, x + 27, y + 4, c);
@@ -52,7 +52,7 @@ function boardRow(g, r, x, y, w, dim) {
 /* ---------------------------------------------------------------- 1. the information desk: look it up ---------------------------------------------------------------- */
 const Q_NEXT = ['NEXT TRAIN TO #, PLEASE?', 'WHICH ONE GOES TO #?', 'I NEED #. WHICH TRAIN IS MINE?', '#? QUICKLY, DEAR, I AM LATE.', 'IS THERE A TRAIN TO # SOON?'];
 const Q_VIA = ['DOES ANYTHING STOP AT #?', 'HOW DO I GET TO #?', 'MY SISTER LIVES IN #. WHICH TRAIN?', 'I HAVE A JOB INTERVIEW IN #.', '#. IS THAT ON A LINE AT ALL?'];
-const Q_PLAT = ['WHAT LEAVES PLATFORM # NEXT?', 'I AM STOOD ON PLATFORM #. WHERE DOES IT GO?', 'THE NEXT ONE OFF PLATFORM #?'];
+const Q_PLAT = ['WHAT LEAVES PLATFORM # NEXT?', 'I AM ON PLATFORM #. WHERE DOES IT GO?', 'THE NEXT ONE OFF PLATFORM #?'];
 function deskGame(E, ctx) {
   const B = boardNow(ctx, 6), rows = B.rows, tier = ctx.tier; let last = -1;
   const rect = k => [4, 34 + k * 14, 172, 13];
@@ -98,7 +98,7 @@ function dispatchGame(E, ctx) {
       r.doors.forEach((q, i) => { const bx = q.x - 8 + (q.bump > 0 ? Math.round(Math.sin(q.bump * 50) * 1.5) : 0);
         if (q.shut) { K.box(g, bx, 26, 16, 38, '#4f8468'); K.R(g, bx + 8, 27, 1, 36, '#2a4a38'); K.R(g, bx + 2, 30, 5, 9, '#a9d8ef'); K.R(g, bx + 9, 30, 5, 9, '#a9d8ef'); }
         else { K.box(g, bx, 26, 16, 38, '#f8e7b0'); K.R(g, bx + 1, 27, 2, 36, '#4f8468'); K.R(g, bx + 13, 27, 2, 36, '#4f8468');
-          const own = q.own !== undefined ? q.own : q.until, nq = Math.max(0, Math.ceil((own - e) / 1.3)); for (let j = 0; j < Math.min(4, nq); j++) man(g, q.x - 2 + (j % 2 ? 4 : -4) * (j > 0), 56 + j * 10 - Math.round(((own - e) % 1.3) / 1.3 * 0), i * 2 + j);
+          const own = q.own !== undefined ? q.own : q.until, nq = Math.max(0, Math.ceil((own - e) / 1.3)); for (let j = 0; j < Math.min(3, nq); j++) man(g, q.x - 2 + (j % 2 ? 4 : -4) * (j > 0), 56 + j * 10, i * 2 + j);
           if (i === r.rk && e < r.rat) { K.text(g, '!', q.x - 1, 19, K.GOLD, { bg: K.INK }); const f = K.clamp((e - (r.rat - 4)) / 3.7); if (f > 0) { const px = K.lerp(-8, q.x - 2, f); man(g, px, 72 + Math.round(Math.sin(e * 14)), 1); K.R(g, px + 5, 76, 4, 4, '#3b82d6'); } }
           else if (e >= q.until) frame(g, dr(q), K.GOOD); } });
       const all = r.doors.every(q => q.shut); K.btn(g, FL, on ? 'FLAG UP!' : all ? 'WAIT...' : 'FLAG', { dim: !all, col: on ? '#bfe8a8' : undefined });
@@ -124,7 +124,7 @@ function inspectGame(E, ctx) {
   return shell(E, { n: seeds.length, secs: 12 - 3 * E.d,
     start(i) { const kind = plan[i], other = K.pick(LINES.filter(x => x !== L));
       return { kind, seed: seeds[i], to: kind === 'dest' ? K.pick(other.via.concat(other.to)) : K.pick(stops(train.d)), date: kind === 'date' ? B.prev : B.day, used: kind === 'used', none: kind === 'none', peak: kind === 'peak',
-        card: tier >= 3 && (kind === 'card' || Math.random() < .4) ? (kind === 'card' ? seeds[i] + 517 : seeds[i]) : 0, text: K.pick(SAYS[kind].concat(kind === 'ok' ? [] : SAYS.ok.slice(0, 2))), act: ACT[kind], pick: -1, no: K.irnd(1000, 9999) }; },
+        card: tier >= 3 && (kind === 'card' || Math.random() < .4) ? (kind === 'card' ? seeds[i] + 729 : seeds[i]) : 0, text: K.pick(SAYS[kind].concat(kind === 'ok' ? [] : SAYS.ok.slice(0, 2))), act: ACT[kind], pick: -1, no: K.irnd(1000, 9999) }; },
     draw(g, S) {
       const r = S.r; say(g, r.seed, S.wait > 0 ? (S.ok ? 1 : -1) : 0, r.text, 4, 5, 172);
       if (r.none) { K.R(g, 8, 27, 164, 56, '#e6dcc4'); frame(g, [9, 28, 162, 54], '#b8ad92'); K.text(g, 'NO TICKET SHOWN', 90, 50, '#8a8272', { align: 'c' }); }
@@ -281,13 +281,15 @@ async function boardTrain(ctx) {
   const B = boardNow(ctx, 6), train = (ctx.data && ctx.data.train) || timetable(ctx.shift && ctx.shift.in ? Math.floor(ctx.shift.in) : 77).find(r => r.t === 495) || B.rows[0];
   try {
     await G.go('int:' + ROOM); const sc = G.scene, C = sc.commuter;
-    if (C) { toast(`Coach B of the ${hhmm(train.t)} to ${LINES[train.d].to[0] + LINES[train.d].to.slice(1).toLowerCase()}. Work down the aisle.`, 'info', 3000);
+    if (C) { toast(`Coach B of the ${hhmm(train.t)} to ${nice(LINES[train.d].to)}. Work down the aisle.`, 'info', 3000);
       const bays = C.bays.slice(0, ctx.tier >= 3 ? 4 : 3);
       for (let i = 0; i < bays.length && !quit; i++) { const b = bays[i]; if (G.scene !== sc) break; await walk(b.x, b.y); try { p.dir = 1; p.faceTo(b.x, b.y - 2); bubble(p, K.pick(CALLS), 1300); } catch (e) { /* cosmetic */ }
-        const q = await ctx.play('inspect', { data: { seeds: b.seeds, train, bay: i + 1, of: bays.length } }); if (q === null || q === undefined) quit = true; else { sum += q; n++; } }
+        /* portrait: the game sheet covers the lower screen, so the camera looks a little past the bay and the passengers show above the sheet */
+        try { if (innerWidth <= innerHeight * 1.15) G.camTarget = { x: b.x + 3.4, y: b.y + 2.4, z: 0 }; if (C.glow) C.glow(i); } catch (e) { /* cosmetic */ }
+        const q = await ctx.play('inspect', { data: { seeds: b.seeds, train, bay: i + 1, of: bays.length } }); G.camTarget = null; if (q === null || q === undefined) quit = true; else { sum += q; n++; } }
       if (!quit && G.scene === sc) await walk(C.door.x, C.door.y); }
   } catch (e) { console.error(e); }
-  try { if (G.scene.id !== from) await G.go(from, back); } catch (e) { console.error(e); }
+  G.camTarget = null; try { if (G.scene.id !== from) await G.go(from, back); } catch (e) { console.error(e); }
   if (quit) { toast('You stepped off before the end of the coach. The ticket is still open.', 'info', 3200); return null; }
   toast('Back on Platform 1. Now see it away.', 'good', 2600); return n ? sum / n : .6;
 }
@@ -322,6 +324,8 @@ const SPEC = {
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier;
+    /* clocked in down in the hall (job.deskRoom): the old desk step is gone, so point the way up to the platforms (the work engine spawns nothing until you are there) */
+    try { if (G.scene && G.scene.id === 'int:central_station') { toast('Up through the gates: your shift is on Platform 1.', 'info', 4200); G.navGoals.set({ room: 'central_station:platforms', label: 'Up to the platforms: your shift is on Platform 1', short: 'the platforms', name: 'the platforms', done: () => G.scene.id === 'int:central_station:platforms' }); } } catch (e) { /* optional */ }
     const ask = title => ({ title, custAt: { tag: 'station_info' }, steps: [s('which_platform', { game: 'desk' })] });
     const train = (title, runner) => ({ title, steps: [t >= 2 && s('gladys', { game: 'announce' }), s('dispatch', { game: 'dispatch', data: { runner: !!runner, name: title.toUpperCase().slice(0, 30) } })] });
     const fare = { id: 'fare', tier: 2, every: [26, 38], first: 9, patience: 55, make: () => ({ title: 'No ticket at the gate', custAt: { tag: 'ticket_gate' }, steps: [s('sell_fare', { game: 'window' })] }) };
@@ -331,21 +335,24 @@ const SPEC = {
         { id: 'first_ask', make: () => ask('The first traveler of the day') },
         { id: 'six42', make: () => train('The 6:42 (Mrs. Santos is running)', true) }] },
       { id: 'build', name: 'Morning build-up', share: .2, say: 'Tick: "The train now approaching... I do the pause for dramatic reasons."', stream: [
-        { id: 'ask', every: [9, 14], first: 1, max: 2, patience: 45, make: () => ask('Somebody is lost') },
-        { id: 'train', every: [22, 30], first: 6, make: () => train('A train is in on Platform 1') }, fare, gate] },
+        { id: 'ask', every: [20, 30], first: 2, patience: 45, make: () => ask(K.pick(['Somebody is lost', 'A traveler at the help point', 'A tourist with a paper map'])) },
+        { id: 'train', every: [18, 26], first: 8, make: () => train(K.pick(['A train is in on Platform 1', 'The stopping train is ready', 'Doors open on Platform 1'])) }, fare, gate] },
       { id: 'rush', name: 'The 8:15', share: .3, say: 'Ada: "The 8:15. Along the train, not at it. Then get on it."', stream: [
-        { id: 'board', every: [40, 55], first: 1, make: () => ({ title: 'The 8:15 to Cedar Falls', steps: [t >= 3 && s('hold_call', { game: 'hold' }), s('board_train', { run: boardTrain, as: 'inspect' }), s('dispatch', { game: 'dispatch', name: 'Give the 8:15 the Right-Away', data: { name: 'THE 08:15 TO CEDAR FALLS' } })] }) },
-        { id: 'ask', every: [8, 12], first: 4, max: 2, patience: 40, make: () => ask('A commuter in a hurry') }, Object.assign({}, fare, { every: [22, 30], first: 14 }), gate] },
+        /* the set piece, twice at most: the 8:15 itself, then (late in the rush) the next long train on the board */
+        { id: 'board', every: [60, 75], first: 1, limit: 2, make(w) { const tt = timetable(w.sh && w.sh.in ? Math.floor(w.sh.in) : 77), second = (w.n['rush:board'] || 0) >= 1, tr = (second && tt.find(r => r.t > 515 && r.st >= 0 && r.d < 4)) || tt.find(r => r.t === 495) || tt[0], nm = hhmm(tr.t).replace(/^0/, '').replace(':', ':'), to = LINES[tr.d].to;
+          return { title: 'The ' + nm + ' to ' + nice(to), steps: [t >= 3 && s('hold_call', { game: 'hold' }), s('board_train', { run: boardTrain, as: 'inspect', data: { train: tr } }), s('dispatch', { game: 'dispatch', name: 'Give the ' + nm + ' the Right-Away', data: { name: 'THE ' + hhmm(tr.t) + ' TO ' + to } })] }; } },
+        { id: 'ask', every: [16, 24], first: 5, patience: 40, make: () => ask(K.pick(['A commuter in a hurry', 'Two questions at once', 'Somebody missed their train'])) },
+        { id: 'train', every: [24, 32], first: 30, make: () => train('A local squeezes in behind it') }, Object.assign({}, fare, { every: [22, 30], first: 14 }), gate] },
       { id: 'lull', name: 'Mid-morning lull', share: .2, say: 'Tick: "Quiet. Gladys and I are in the booth if the board misbehaves."', stream: [
         { id: 'lost', tier: 2, every: [18, 28], first: 2, patience: 60, make: () => ({ title: 'Somebody wants something back', custAt: { tag: 'lost_property' }, steps: [s('match_lost', { game: 'lost' })] }) },
         { id: 'replat', tier: 3, every: [34, 48], first: 5, make: () => ({ title: 'A late train: the board will clash', steps: [s('replatform', { game: 'replat' }), s('gladys', { game: 'announce', name: 'Announce the Changes' })] }) },
-        { id: 'ask', every: [15, 22], first: 6, patience: 50, make: () => ask('A day tripper with a map') },
+        { id: 'ask', every: [28, 40], first: 6, patience: 50, make: () => ask('A day tripper with a map') },
         { id: 'train', every: [28, 36], first: 10, make: () => train('A quiet departure') }, gate,
         { id: 'log', filler: 1, make: () => ({ title: 'Handed in on Platform 1', steps: [s('log_lost')] }) }] },
       { id: 'close', name: 'Handover', share: .18, say: 'Ada: "Hand the platform over as you found it. Preferably better."', must: [
         t >= 2 ? { id: 'shelf', make: () => ({ title: 'Lost property: the last claim', steps: [s('match_lost', { game: 'lost' })] }) } : { id: 'last_ask', make: () => ask('One last question') },
         { id: 'plan', tier: 3, make: () => ({ title: 'The afternoon plan', steps: [s('replatform', { game: 'replat', name: 'Check the Afternoon Board' })] }) },
-        { id: 'last', make: () => train('The 12:52: your last train') }] }];
+        { id: 'last', make: () => train('The 12:52: your last train') }], stream: [gate] }];
   },
   goals: [
     { id: 'ontime', text: 'Every train away clean: 2 stars or better', bonus: 4, test: q => q.count('dispatch') > 0 && q.min('dispatch') >= .55 },

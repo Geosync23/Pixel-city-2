@@ -1,0 +1,25 @@
+# Job games (the jobs overhaul, owner msg 287) — API notes
+
+Plan, lanes and rules: `docs/JOBS_OVERHAUL.md`. This file is the short "how it is wired" note.
+
+## Files
+- `src/sim/_jobkit.js` — `K`, the draw/text/button/face/tally kit every station game uses (header comment lists everything).
+- `src/sim/_jobgames_core.js` — registry and shift runner: `register(spec)`, `live(jobId)`, `tiers`, `begin/update/hud`, `playGame`, `miniFor`, `settle` (goal bonuses + pay-card data), `GAME_MIN = 6` (extra game minutes a station game step takes).
+- `src/sim/jobgames.js` (order 90) — `G.jobGames = { register, list, spec, live, tiers, tierOf, setClassic, isClassic, K, demo(jobId, gameId, level, data) }`.
+- `src/sim/jobgames/<jobId>.js` — one SPEC per job (order 126+), `init(G) { G.jobGames.register(SPEC); }`. Files starting with `_` are shared helpers of a lane.
+- Hooks in old files (search `JOB GAMES`): `src/sim/_jobs_work.js` (uses the spec's shift instead of the old script when `JG.live(job.id)`), `src/sim/jobs.js` (rooms, pace, settle, `G.jobs.debugPlay`), `src/core/game.js` (`G.clockHold` stops the clock during a game), `src/ui/minigame.js` (`def.size`, `MG.cur.fast`), `src/ui/jobs.js` (phase strip, station grades and goals on the pay card), `src/ui/phone_jobs.js` (tier card + classic switch), `src/sim/jobstory.js` (clock-in card: tier, phases, goals).
+
+## SPEC in one look
+`{ job, tiers: [3 x { name, blurb }], tasks, stations, rooms, games: { id: { title, hint, tier, tall, make(E, ctx) } }, shift(level, h) -> [phases { id, name, share, say, must[], stream[] }], goals[], tease[], pace }`
+- Tier = min(3, level); level 4 = senior (harder numbers, same mechanics).
+- A step: `h.s(task, { game, data, hint })` (station game) or `{ run: async ctx => quality, as }` (set piece). `hint` in the step replaces the game's header line.
+- Game object: `{ update(dt), draw(g), down/move/up(x, y), done, score, want() }` on 180 x 110 (180 x 160 with `tall`). `want()` is the test bot's protocol: `{ready:false}` | tap `{x,y}` | drag `{x,y,tx,ty,via}` | hold `{release}` | bin `{i}`.
+- The old job is kept: `G.jobGames.setClassic(jobId | '*', true)` (saved in `G.state.jobs.classic`; a switch on the phone's job page) plays the old ticket script again.
+
+## Testing
+- `node tools/jobgames_check.mjs <jobId> [--game id] [--level n] [--all] [--shots] [--noshift] [--nogames] [--dist]` — every game by bot / idle / Auto, then a whole bot shift per level. Shots: `out/shots/jg_<job>_<game>_L<n>.png`.
+- `node tools/jobgames_sheet.mjs <job> [--level n]` — contact sheet of a job's games.
+- In the game: `G.jobGames.demo('grocery_clerk', 'scan', 2)` plays one station game.
+
+## Size watch
+Each job file is 35-45 KB of source. The single-file build must stay under the artifact limit (16 MB); check `ls -l dist/index.html` at every stage.

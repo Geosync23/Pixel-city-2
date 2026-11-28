@@ -1,7 +1,7 @@
 // _librarian_base.js — a small ROUNDS frame shared by worker C's job station games (librarian, nurse, office_analyst). Not a module (underscore).
 // rounds(E, o) -> a ui/minigame.js game object that plays o.n timed rounds and scores them with a tally:
 //   o = { n, time: seconds | i => seconds, make(i, S) -> round state r, draw(g, r, S), down?(r, x, y, S), move?, up?, update?(r, dt, S), want(r, S) -> want object,
-//         timeout?(r, S) (called when the clock runs out on a round the player touched: may call S.end with a part score), by?: y of the result banner, pause?: seconds of feedback }
+//         timeout?(r, S) (called when the clock runs out on a round the player touched: may call S.end with a part score), by?: y of the result banner, steady?: true = no speed factor (rounds of a fixed length), pause?: seconds of feedback }
 //   S = the game object: S.i (round), S.r, S.t (seconds left), S.T, S.age (seconds into the round), S.fb (> 0 while the result of the round shows), S.ok, S.touched,
 //       S.end(q 0..1, msg?) ends the round (speed: full marks inside 60% of the clock, down to x .72 at the bell), S.spark(x, y, ok)
 // Rules it keeps for every game: a visible timer bar, always ends by itself (untouched rounds count 0), feedback banner after every round, want() silent during feedback.
@@ -13,7 +13,7 @@ export function rounds(E, o) {
   const n = o.n, tl = K.tally(n), parts = [];
   const S = { done: false, score: 0, i: -1, r: null, t: 1, T: 1, fb: 0, ok: false, msg: '', age: 0, touched: false, parts, E,
     spark(x, y, ok = true) { K.spark(parts, x, y, ok ? GOLD : BAD, ok ? 7 : 4); },
-    end(q, msg) { if (S.fb > 0 || S.done) return; q = K.clamp(q); const u = 1 - S.t / S.T, f = u < .6 ? 1 : K.lerp(1, .72, (u - .6) / .4); tl.add(q * f); S.ok = q >= .6; S.msg = msg || (q >= .85 ? 'RIGHT' : q >= .6 ? 'CLOSE' : 'NOT QUITE'); S.fb = o.pause || .8; try { E.beat(q); } catch (e) { /* cosmetic */ } },
+    end(q, msg) { if (S.fb > 0 || S.done) return; q = K.clamp(q); const u = 1 - S.t / S.T, f = o.steady || u < .6 ? 1 : K.lerp(1, .72, (u - .6) / .4); tl.add(q * f); S.ok = q >= .6; S.msg = msg || (q >= .85 ? 'RIGHT' : q >= .6 ? 'CLOSE' : 'NOT QUITE'); S.fb = o.pause || .8; try { E.beat(q); } catch (e) { /* cosmetic */ } },
   };
   const next = () => { S.i++; if (S.i >= n) { S.done = true; S.score = tl.score(); E.prog(n, n); return; } S.T = S.t = typeof o.time === 'function' ? o.time(S.i) : o.time; S.age = 0; S.touched = false; S.msg = ''; S.r = o.make(S.i, S); E.prog(S.i, n); };
   S.update = dt => {

@@ -271,14 +271,14 @@ const SPEC = {
         { id: 'case', make: () => ({ title: 'Fill the pastry case', steps: [s('stock_case', { game: 'pastry', data: { fill: 1 } })] }) }] },
       { id: 'build', name: 'First regulars', share: .2, say: 'Marlow: "Doors. Warm the cup. If the cup is cold the coffee has already lost."', stream: [
         { id: 'order', every: [9, 13], first: 1, max: 2, patience: 50, make: drink(false) }, { id: 'usual', every: [999, 999], first: 12, limit: 1, patience: 60, make: usual }, wipe] },
-      { id: 'rush', name: 'The 8:15', share: .3, say: 'Tobi: "The 8:15 is in. They are ALL looking at their watches."', stream: [
+      { id: 'rush', name: 'The 8:15', share: .28, say: 'Tobi: "The 8:15 is in. They are ALL looking at their watches."', stream: [
         { id: 'order', every: [4, 7], first: 0, max: 3, patience: 40, make: drink(true) }, { id: 'pastry', every: [14, 20], first: 6, max: 1, patience: 40, make: pastry }] },
-      { id: 'lull', name: 'Mid-morning lull', share: .24, say: 'Suki: "It has gone quiet. Do not look at my screen."', stream: [
+      { id: 'lull', name: 'Mid-morning lull', share: .22, say: 'Suki: "It has gone quiet. Do not look at my screen."', stream: [
         { id: 'here', tier: 2, every: [12, 18], first: 2, max: 1, patience: 60, make: forHere }, { id: 'order', every: [11, 16], first: 5, max: 2, patience: 55, make: drink(false) },
         { id: 'pastry', every: [16, 24], first: 9, max: 1, patience: 50, make: pastry }, wipe] },
-      { id: 'close', name: 'Closing', share: .16, say: 'Marlow: "Last orders, then she gets her bath."', must: [
+      { id: 'close', name: 'Closing', share: .2, say: 'Marlow: "Last orders, then she gets her bath."', must: [
         { id: 'left', make: () => ({ title: 'Box the leftovers', steps: [s('plate_pastry', { name: 'Box the Leftovers', game: 'pastry' })] }) },
-        { id: 'flush', make: () => ({ title: 'Clean the Duchess', steps: [s('make_drink', { name: 'Backflush the Duchess', game: 'pull', data: { shotN: 2, flush: 1 } }), s('wipe_tables', { any: 1 })] }) },
+        { id: 'flush', make: () => ({ title: 'Clean the Duchess', steps: [s('make_drink', { name: 'Backflush the Duchess', game: 'pull', data: { shotN: 2, flush: 1 } })] }) },
         { id: 'sheet', tier: 3, make: () => ({ title: 'The order sheet', steps: [s('order_sheet', { game: 'sheet' })] }) }], stream: [wipe] }];
   },
   goals: [

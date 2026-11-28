@@ -327,7 +327,7 @@ const SPEC = {
       { id: 'rush', name: 'After-school rush', share: .3, say: 'Wendy: "They are coming up the steps. ALL of them. This IS me whispering."',
         must: [{ id: 'story', tier: 3, par: true, make: () => ({ title: 'Story time on the carpet', steps: [s('story_carpet', { game: 'story', data: { story: K.irnd(0, STORIES.length - 1) } })] }) }],
         stream: [{ id: 'desk', every: [11, 16], first: 1, max: 2, patience: 42, make: patron }, { id: 'noise', every: [24, 32], first: 6, make: () => noise(K.pick(['Giggling at table four', 'A phone in the reading room', 'Somebody is humming'])) },
-          { id: 'sort', every: [30, 40], first: 14, make: () => sort('The returns slot is full') }, { id: 'read', filler: 1, make: () => read('Between patrons') }] },
+          { id: 'sort', every: [30, 40], first: 14, make: () => sort('The returns slot is full') }, { id: 'slot', filler: 1, make: () => sort('Between patrons: the slot') }] },
       { id: 'lull', name: 'Quiet hour', share: .2, say: 'Ms. Castillo: "A book left on a table is thinking about where it would like to go."',
         must: [{ id: 'read', make: () => read('Shelf reading: row by row') }, { id: 'mend', tier: 2, make: () => ({ title: 'The mending pile', steps: [s('mend_book', { game: 'mend' })] }) },
           { id: 'order', tier: 3, make: () => ({ title: 'The book order is due', steps: [s('book_order', { game: 'order' })] }) }],

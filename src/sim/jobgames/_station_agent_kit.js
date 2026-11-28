@@ -27,6 +27,7 @@ export function shell(E, o) {
   S.end = (q, x, y) => { if (S.wait > 0) return; q = K.clamp(q); const sp = K.clamp(.75 + .25 * Math.min(1, Math.max(0, S.t) / S.secs / .3)), f = q * sp; if (q <= 0) T.miss(); else T.add(f);
     S.ok = q >= .6 ? 1 : 0; S.flash = .45; S.wait = o.pause || .7; try { E.beat(f); } catch (e) { /* cosmetic */ } if (S.ok) K.spark(parts, x === undefined ? E.W / 2 : x, y === undefined ? E.H / 2 : y, K.GOLD, 8); };
   S.buzz = () => { S.ok = 0; S.flash = .3; };
+  game.S = S;   /* for games that are answered from outside the canvas (E.bins) */
   next(); return game;
 }
 export function say(g, seed, mood, text, x, y, w) { K.face(g, x, y + 1, seed, mood); const L = K.wrap(text, Math.floor((w - 20) / 4)); return K.bubble(g, x + 15, y, w - 15, L, { tail: false }); }
