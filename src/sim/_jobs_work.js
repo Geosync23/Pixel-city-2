@@ -330,7 +330,7 @@ export function debugStep() { if (!W) return null; if (!W.orders.length) { W.pau
 export async function debugPlay() {
   if (!W) return null; if (!W.orders.length) { W.paused = false; update(0); } const o = W.orders[0]; if (!o) return null; const st = o.steps[o.i], id = st.task.id; let q = 1;
   if (st.mini) { W.lock = true; try { q = await (typeof st.mini === 'function' ? st.mini() : .8); } catch (e) { console.error(e); q = .5; } finally { if (W) W.lock = false; } if (q === null || q === undefined) q = .5; }
-  if (W && W.orders.indexOf(o) >= 0 && o.steps[o.i] === st) complete(o, q); return { task: id, game: st.game || (st.run ? 'run' : null), q, title: o.title };
+  if (W && W.orders.indexOf(o) >= 0 && o.steps[o.i] === st) complete(o, q); return { task: id, game: st.game || (st.run ? 'run' : null), q, title: o.title, mins: st.task.minutes + (st.jg ? (o.must ? JG.GAME_MIN : JG.GAME_MIN_STREAM) : 0) };   /* mins: what the step costs on the shift clock when a player does it (the test bot advances by it) */
 }
 export function hud() {
   if (!W) return null; const now = G.state.t;

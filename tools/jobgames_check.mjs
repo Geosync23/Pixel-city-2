@@ -89,7 +89,7 @@ if (!has('noshift') && !only) for (const lvl of L || [1, 2, 3, 4]) {
     await pg.evaluate(() => { window.__r = undefined; G.jobs.debugPlay().then(r => { window.__r = r || null; }, e => { window.__r = { err: String(e) }; }); });
     let r; for (let i = 0; i < 4000; i++) { r = await pg.evaluate(() => window.__r); if (r !== undefined) break; if (await pg.evaluate(() => !!G.minigame.MG.cur)) await drive('bot', null); else await sleep(30); }
     if (r && r.game) (games[r.game] = games[r.game] || []).push(r.q); if (r) steps++;
-    await pg.evaluate(() => { if (G.busy) G.endActivity(true); if (G.jobs.onShift()) G.advance(r0()); function r0() { return 7; } }); await sleep(40);
+    await pg.evaluate(m => { if (G.busy) G.endActivity(true); if (G.jobs.onShift()) G.advance(m); }, r && r.mins ? r.mins + 4 : 5); await sleep(40);   /* the step's own minutes + about 4 for the walk, as in a played shift */
   }
   const sum = await pg.evaluate(() => G.jobs.lastSummary()), names = plan ? plan.names : [];
   const gl = Object.keys(games).map(k => `${k} x${games[k].length} ${(games[k].reduce((x, y) => x + y, 0) / games[k].length).toFixed(2)}`).join(', ');

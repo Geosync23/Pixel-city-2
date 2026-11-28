@@ -62,3 +62,8 @@ that chain several games at the real stations of the existing rooms (the player 
 - Set piece `theBell` ('call'): kit (T3) -> turnout at the hooks -> walk to Engine 2, engine + player hidden -> spray or cat (call deck of 8) -> back -> log (T3). Verified by eval in a
   real run: engine gone from the bay with "On Scene" open, both back afterwards.
 - Phases: Evening chores (must) > Supper and drills > THE BELL > The small hours (bunk; a second call from tier 2) > End of watch (must).
+
+## Round 2 final test state (2026-11-28, after the last edit)
+- Games (`--noshift`): gate_agent 7, dock_worker 7, firefighter 8: ALL PASS (bot 1.00; idle <= .17; auto .60).
+- Shifts, one level at a time, L1-4 each: ALL PASS, 5 phases, every must ticket. Steps / real seconds: gate 46-49 / 130-205 s, dock 45-48 / 118-158 s, firefighter 32-34 / 80-134 s.
+- Not done: no human-played shift; the `hint` step option is not used; round 1 baggage_handler cadence (68 steps) was not retuned.
