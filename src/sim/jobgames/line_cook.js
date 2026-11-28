@@ -238,10 +238,10 @@ const SPEC = {
         { id: 'oil', make: () => ({ title: 'Test the fryer', steps: [s('fry', { name: 'Test Batch', game: 'fry' })] }) }] },
       { id: 'rush', name: 'Lunch rush', share: .28, say: 'Lorraine: "Doors! Burn one, take it through the garden, and pin a rose on it!"', stream: [tk(10, 14), prep, exped] },
       { id: 'lull', name: 'Afternoon lull', share: .2, say: 'Dot: "If you are standing still, wipe something."', stream: [tk(22, 30),
-        { id: 'quill', every: [999, 999], first: 14, limit: 1, patience: 70, make: () => ({ title: 'A traveler in a hat', steps: [s('read_ticket'), s('plate_up', { name: 'Plate the Pie', game: 'plate', data: PIE, item: 'box' })] }) },
+        { id: 'quill', every: [16, 24], first: 10, limit: 1, patience: 70, make: () => ({ title: 'A traveler in a hat', steps: [s('read_ticket'), s('plate_up', { name: 'Plate the Pie', game: 'plate', data: PIE, item: 'box' })] }) },
         { id: 'dinner', every: [26, 34], first: 20, max: 1, make: () => ({ title: 'Prep for dinner', steps: [s('prep', { name: 'Cut for Dinner', game: 'chop' })] }) }, dishes] },
-      { id: 'rush2', name: 'Dinner rush', share: .26, say: 'Lorraine: "Yard crew is in. They want everything and they want it together."', stream: [tk(10, 14), exped,
-        { id: 'six', tier: 3, every: [999, 999], first: 12, limit: 1, patience: 80, make: () => ({ title: 'Yard crew: table of six', steps: [s('fire_table', { as: 'fire', run: async ctx => { const a = await ctx.play('fire'); if (a === null) return null; const b = await ctx.play('pass'); return b === null ? null : (a + b) / 2; } })] }) }] },
+      { id: 'rush2', name: 'Dinner rush', share: .26, say: 'Lorraine: "Yard crew is in. They want everything and they want it together."', stream: [tk(10, 14), exped], must: [
+        { id: 'six', tier: 3, make: () => ({ title: 'Yard crew: table of six', steps: [s('fire_table', { as: 'fire', run: async ctx => { const a = await ctx.play('fire'); if (a === null) return null; const b = await ctx.play('pass'); return b === null ? null : (a + b) / 2; } })] }) }] },
       { id: 'close', name: 'Closing', share: .16, say: 'Dot: "Last ticket is in. I am not tired. This is my face."', must: [
         { id: 'top', tier: 2, make: () => ({ title: 'Scrape the flat top', steps: [s('scrape_grill', { game: 'dishes', data: { grill: 1 } })] }) },
         { id: 'last', tier: 3, make: () => ({ title: 'The last table of the night', steps: [s('fire_table', { name: 'Fire the Last Table', game: 'fire' })] }) },

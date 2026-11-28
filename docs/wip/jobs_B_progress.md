@@ -38,3 +38,27 @@ the commuter coach `src/scenes/rooms/commuter_car.js` + art `src/art/jobs/commut
   Baggage shifts take 370-510 s of the tool's 600 s per shift on a loaded machine (8 h shift = 68 steps).
 - Open: desk has no "connections" question yet; the HUD guide arrow points at the exit mat while the player is inside the coach (lead-owned HUD); station_agent L1 / L3 shift runs
   were made before the last cadence edits (L2 / L4 after).
+
+# ROUND 2 (gate_agent, dock_worker, firefighter)
+Files: `src/sim/jobgames/gate_agent.js`, `dock_worker.js`, `firefighter.js`; `_station_agent_kit.js` gained `walkTo`, `walkToStation`, `man`. No new rooms: the set pieces are `run` steps
+that chain several games at the real stations of the existing rooms (the player walks between them).
+
+## gate_agent (7 games, ALL PASS)
+- scan T1 (drag each pass right to BOARD / left to the DESK: wrong gate, yesterday's date; T2 wrong flight; T3 standby), door T1 (moving queue: tap whoever is not in the rows called),
+  info T1 (tap the place on the concourse map), call T2 (order the boarding groups, then pick Connie's wording), seat T2 (find the seat on the seat map), count T3 (one click per passenger,
+  then close or page), rebook T3 (stranded passengers onto three flights with too few seats).
+- Set piece `boardFlight` (noted 'boarding'): call (T2+) -> scan at the gate desk -> walk -> door at the boarding door -> count (T3). Three per shift: the 6:10 (Captain Demir), the 7:55, the 10:30.
+- Phases: Gates open (must) > The 6:10 > The 7:55 bank > Fog on the field > The 10:30 (must).
+
+## dock_worker (7 games, ALL PASS)
+- unload T1 (drag the hand truck under falling crates), stack T1 (tap to pick, tap again to turn the label out, place heavy low), manifest T1 (count, fix the sheet with + / -),
+  crane T2 (step the trolley, DROP on the swing), crabs T2 (tap the runaway LIVE CRABS), forklift T3 (four arrows on a grid, BFS par), check T3 (tap the wrong crate on Kip's pallet or pass it).
+- Set pieces: `truckRun` ('truck': unload -> stack -> manifest), `ospreyRun` ('osprey': T1 stack -> manifest, T2 stack -> crane, T3 forklift -> crane).
+- Phases: First truck (must) > Morning freight > The Osprey on the tide > Tea break (no filler: it is a break) > Last boat out (must).
+
+## firefighter (8 games, ALL PASS)
+- gauges T1 (six gauges, tap the odd one), hose T1 (tap on the beat), turnout T1 (gear in order among decoys; gloves T2, air pack T3), spray T1 (touch where the water lands: the base
+  of each flame), cat T2 (raise a rung only while the animal is calm, then hands off), chili T2 (three pots: stir in the gold band), kit T3 (three clues, three tools), log T3 (events in order).
+- Set piece `theBell` ('call'): kit (T3) -> turnout at the hooks -> walk to Engine 2, engine + player hidden -> spray or cat (call deck of 8) -> back -> log (T3). Verified by eval in a
+  real run: engine gone from the bay with "On Scene" open, both back afterwards.
+- Phases: Evening chores (must) > Supper and drills > THE BELL > The small hours (bunk; a second call from tier 2) > End of watch (must).

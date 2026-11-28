@@ -30,10 +30,10 @@ const mean = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 
 /* ---------- 1. walk the galleries: put it right before it gets worse ---------- */
 function patrol(E, ctx) {
-  const lv = ctx.level, WW = 480, N = lv >= 3 ? 7 : 6, life = K.lerp(8.5, 5.5, E.d), gap = K.lerp(4.2, 3.1, E.d);
+  const lv = ctx.level, WW = 480, N = lv >= 3 ? 5 : 4, life = K.lerp(7.5, 5, E.d), gap = K.lerp(3.4, 2.6, E.d);
   const EX = [[40, 'frame', 0], [95, 'case', 1], [150, 'bench'], [240, 'marge'], [330, 'frame', 3], [385, 'model'], [440, 'case', 5]], folk = [70, 180, 300, 410].map(x => [x + K.irnd(-12, 12), K.irnd(1, 4000)]), names = K.shuffle(TROUBLE);
   E.cap('Drag to walk along the gallery. Tap each problem before its ring runs out.');
-  return rounds(E, { n: 1, time: 38, steady: true, by: 96, pause: 1.1,
+  return rounds(E, { n: 1, time: 30, steady: true, by: 96, pause: 1.1,
     make() { return { cam: 150, inc: [], sp: 0, next: .7, res: [], drag: null, lastX: -99, note: '', nt: 0 }; },
     update(r, dt, S) {
       r.nt = Math.max(0, r.nt - dt);
@@ -286,13 +286,13 @@ const SPEC = {
         must: [{ id: 'first', make: () => round('The first round, past Marge') }, { id: 'brushes', make: () => pit('Set out the dig brushes') }] },
       { id: 'rush', name: 'The eleven o\'clock tour', share: .3, say: 'Ines: "Walk backwards. Keep talking. Never turn your back on a school party."',
         must: [t >= 2 ? { id: 'tour', par: true, make: () => walk('The tour is gathering') } : { id: 'heads', par: true, make: () => round('Follow the tour and mind the stragglers') }],
-        stream: [{ id: 'ask', every: [12, 17], first: 3, max: 2, patience: 45, make: ask }, { id: 'dig', every: [28, 38], first: 10, make: () => pit('The dig pit is full of children') }, { id: 'round', every: [34, 44], first: 20, make: () => round('Gallery round') }, { id: 'stand', filler: 1, make: () => round('Stand where you can be asked') }] },
+        stream: [{ id: 'ask', every: [15, 21], first: 3, max: 2, patience: 45, make: ask }, { id: 'dig', every: [28, 38], first: 10, make: () => pit('The dig pit is full of children') }, { id: 'round', every: [34, 44], first: 20, make: () => round('Gallery round') }, { id: 'stand', filler: 1, make: () => ({ title: 'Stand where you can be asked', steps: [s('gallery_round', { any: 1, name: 'Stand Where You Can Be Asked' })] }) }] },
       { id: 'lull', name: 'Quiet galleries', share: .2, say: 'Dr. Okafor: "Notice what stops them. That is the exhibit working."',
         must: [t >= 2 ? { id: 'frames', par: true, make: () => frames('Flo says a frame is off') } : { id: 'bury', par: true, make: () => pit('Bury the fossils again') }, { id: 'rota', tier: 3, par: true, make: () => ({ title: 'Tomorrow\'s school rota', steps: [s('school_rota', { game: 'rota' })] }) }],
-        stream: [{ id: 'ask', every: [26, 36], first: 12, max: 1, patience: 55, make: ask }, { id: 'stand', filler: 1, make: () => round('A quiet gallery') }] },
+        stream: [{ id: 'ask', every: [26, 36], first: 12, max: 1, patience: 55, make: ask }, { id: 'stand', filler: 1, make: () => ({ title: 'A quiet gallery', steps: [s('gallery_round', { any: 1, name: 'Say Good Afternoon to Marge' })] }) }] },
       { id: 'after', name: 'The afternoon', share: .23, say: 'Ines: "Six stops, forty minutes. If they want forty-five, they can buy a membership."',
         must: [{ id: 'door', tier: 3, par: true, make: () => ({ title: 'Free hour: the door is yours', steps: [s('door_duty', { game: 'crowd' })] }) }, { id: 'tour2', tier: 2, par: true, make: () => walk('The two o\'clock tour') }],
-        stream: [{ id: 'ask', every: [14, 20], first: 2, max: 2, patience: 45, make: ask }, { id: 'round', every: [30, 40], first: 8, make: () => round('The harbor model lights on the hour') }, { id: 'dig', every: [45, 60], first: 25, make: () => pit('One more family at the dig pit') }, { id: 'stand', filler: 1, make: () => round('Stand where you can be asked') }] },
+        stream: [{ id: 'ask', every: [17, 23], first: 2, max: 2, patience: 45, make: ask }, { id: 'round', every: [30, 40], first: 8, make: () => round('The harbor model lights on the hour') }, { id: 'dig', every: [45, 60], first: 25, make: () => pit('One more family at the dig pit') }, { id: 'stand', filler: 1, make: () => ({ title: 'Stand where you can be asked', steps: [s('gallery_round', { any: 1, name: 'Stand Where You Can Be Asked' })] }) }] },
       { id: 'close', name: 'Closing', share: .15, say: 'Norm: "Half past, and her shadow is on the donation box. Time, everybody."',
         must: [{ id: 'last', make: () => round('The last round: everybody out') }, { id: 'bury', make: () => pit('Bury the fossils for tomorrow') }, { id: 'frames', tier: 2, make: () => frames('Straighten up before the lights go') }] },
     ];

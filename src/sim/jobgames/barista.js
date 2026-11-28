@@ -270,7 +270,7 @@ const SPEC = {
         { id: 'test', make: () => ({ title: 'Wake the Duchess', steps: [s('make_drink', { name: 'Pull a Test Shot', game: 'pull', data: { shotN: 1, test: 1 } })] }) },
         { id: 'case', make: () => ({ title: 'Fill the pastry case', steps: [s('stock_case', { game: 'pastry', data: { fill: 1 } })] }) }] },
       { id: 'build', name: 'First regulars', share: .2, say: 'Marlow: "Doors. Warm the cup. If the cup is cold the coffee has already lost."', stream: [
-        { id: 'order', every: [9, 13], first: 1, max: 2, patience: 50, make: drink(false) }, { id: 'usual', every: [999, 999], first: 12, limit: 1, patience: 60, make: usual }, wipe] },
+        { id: 'order', every: [9, 13], first: 1, max: 2, patience: 50, make: drink(false) }, { id: 'usual', every: [14, 20], first: 10, limit: 1, patience: 60, make: usual }, wipe] },
       { id: 'rush', name: 'The 8:15', share: .28, say: 'Tobi: "The 8:15 is in. They are ALL looking at their watches."', stream: [
         { id: 'order', every: [4, 7], first: 0, max: 3, patience: 40, make: drink(true) }, { id: 'pastry', every: [14, 20], first: 6, max: 1, patience: 40, make: pastry }] },
       { id: 'lull', name: 'Mid-morning lull', share: .22, say: 'Suki: "It has gone quiet. Do not look at my screen."', stream: [

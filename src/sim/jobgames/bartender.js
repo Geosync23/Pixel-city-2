@@ -209,7 +209,7 @@ const SPEC = {
     const s = h.s, T3 = h.tier, BAR = { tag: 'bar_counter' };
     const beer = () => ({ title: 'A round of drafts', custAt: BAR, steps: [s('take_order'), s('pour_beer', { game: 'pour' }), s('serve_drink', { game: 'slide' })] });
     const cock = () => { const c = h.pick(T3 >= 3 ? COCKTAILS : COCKTAILS.slice(0, 10)); return { title: c.name, custAt: BAR, steps: [s('take_order'), s('mix_cocktail', { name: 'Build: ' + c.name, game: 'mix', data: c }), s('shake', { game: 'shake', data: c }), s('serve_drink')] }; };
-    const ear = { id: 'ear', tier: 2, every: [999, 999], first: 8, limit: 1, patience: 70, make: () => ({ title: 'A regular wants to talk', custAt: { tag: 'bar_stool', mode: 'seat', anim: 'sit' }, steps: [s('lend_an_ear', { game: 'ear' })] }) };
+    const ear = { id: 'ear', tier: 2, every: [14, 20], first: 8, limit: 1, patience: 70, make: () => ({ title: 'A regular wants to talk', custAt: { tag: 'bar_stool', mode: 'seat', anim: 'sit' }, steps: [s('lend_an_ear', { game: 'ear' })] }) };
     const rack = (a, b) => ({ id: 'rack', every: [a, b], first: a * .6, max: 1, make: () => ({ title: 'Out of clean glasses', steps: [s('wash_glasses', { name: 'Check the Rack', game: 'glasses' })] }) });
     const polish = { id: 'polish', filler: 1, make: () => ({ title: 'Quiet bar', steps: [s('wash_glasses', { name: 'Polish Glasses' })] }) };
     return [
@@ -221,7 +221,7 @@ const SPEC = {
       { id: 'rush', name: 'The nine o\'clock set', share: .26, say: 'Lou: "Music starts when it feels like it. Tonight, it feels like it."', stream: [
         { id: 'beer', every: T3 >= 2 ? [7, 10] : [4, 6], first: 0, max: 3, patience: 35, make: beer }, { id: 'cock', tier: 2, every: [6, 9], first: 2, max: 2, patience: 40, make: cock }, rack(34, 44)] },
       { id: 'lull', name: 'Between sets', share: .12, say: 'Kit: "Band is on a break. This is when they talk to you."', stream: [
-        ear, { id: 'teal', tier: 3, every: [999, 999], first: 4, limit: 1, patience: 70, make: () => ({ title: 'Table six: "the color teal"', custAt: BAR, steps: [s('house_special', { game: 'special' }), s('serve_drink')] }) },
+        ear, { id: 'teal', tier: 3, every: [12, 16], first: 4, limit: 1, patience: 70, make: () => ({ title: 'Table six: "the color teal"', custAt: BAR, steps: [s('house_special', { game: 'special' }), s('serve_drink')] }) },
         { id: 'beer', every: [9, 13], first: 2, max: 2, patience: 45, make: beer }, polish] },
       { id: 'close', name: 'Last call', share: .18, say: 'Lou: "Last call. Nobody leaves a dry bar for a wet street, but they have to."', must: [
         { id: 'call', make: () => ({ title: 'Last call!', steps: [s('last_call', T3 >= 3 ? { game: 'judge' } : {}), s('serve_drink', { name: 'One Last Round', game: 'slide' })] }) },

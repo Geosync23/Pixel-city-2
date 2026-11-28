@@ -20,3 +20,11 @@ Files: `src/sim/jobgames/barista.js`, `line_cook.js`, `bartender.js`, shared bas
   T2 `mix` (counted pours from the right bottles in order), `shake` (drag up and down to the frost band), `ear` (listen to a story, answer recall questions); T3 `judge` (last call: serve / water / cab per guest: the responsibility game), `special` (sweet / sour / strong to a vague ask, few sips).
 - Phases: Setting up > Early doors > The nine o'clock set (`rush`) > Between sets (ear, "the color teal" T3) > Last call (judge T3 + one last round, last rack). 10 goals.
 - Tested: all 8 games bot 1.00, idle 0.00; shots looked at (glass picture then doubled in size). Shifts: see final report.
+
+## Final state (all three jobs complete)
+- jobgames_check: every game of all three jobs bot >= .99, idle 0.00, auto .60. Bot shifts pass at L1-L4 for all three jobs, zero page errors
+  (line_cook must 4/4, 6/6, 8/8, 8/8; barista 4/4, 4/4, 6/6, 6/6; bartender 4/4 at every level).
+- Late changes: line_cook "table of six" is now a must ticket of the dinner rush (as a stream ticket it never got a rail slot); a tier 3 closing ticket "Fire the last table"; one-off tickets
+  (Lindgren's usual, Quill's pie, ear, teal) retry every ~15 min instead of [999, 999]; more cocktails vs drafts at tier 2+ in the bartender.
+- Not rerun after the last small edits: barista L2-L4 and bartender L1, L3, L4 after the "retry" timing change (barista L1 and bartender L2 were rerun and pass).
+- Open / for the lead: `as: 'fire'` on a `run` step is recorded as `run` (h.s seems to drop `as`); a line cook shift is long (about 65 steps, ~60 games at tier 2+, bot needs ~8 min).

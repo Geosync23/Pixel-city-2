@@ -21,3 +21,19 @@
 - Shifts with the bot: librarian L1-L4 pass (L2 re-run after the filler change), nurse L1, L2, L4 pass + L3 pass after the fix (first L3 run: 8/9 must, the bed board did not fit the lull; lull checklist tickets are now `par`), office_analyst L1-L3 pass in the full run, L4 pass in a separate run (the full run's L4 hung while files were being edited / the machine was loaded; not reproduced).
 - Not re-run after the last small edits: nurse L1 / L2 and office L1-L3 shifts (only lull `par` flags and stream timings changed).
 - Requests for lead-owned files: none blocking. Notes: the shared frame lives in _librarian_base.js (rename to a neutral name if wanted); game `hint` is static per game, so shelve's shelf-read mode explains itself through E.cap.
+
+# ROUND 2 (museum_guide, aquarist, observatory_guide)
+- Round 1 follow-up: librarian shelf-read step now passes `hint` (lead added the step option).
+
+## museum_guide — games written and passing (src/sim/jobgames/museum_guide.js, order 134)
+- Games (7): T1 patrol (pan a long gallery, tap problems before their ring runs out; Marge in the middle), directions (draw the route on the floor plan through open doors), dig (brush sand off a fossil, then name it). T2 tour (set piece: hold to walk backwards, stop on each plaque, wait for the group, choose what to say; once the answer is to say nothing; "as you can see" = a dollar in the jar), level (drag a frame side until the bubble is centered). T3 rota (Latin square: classes x times x rooms) and crowd (send each group to a gallery with room, or hold at the door): both responsibility games.
+- Phases: Before the doors > The eleven o'clock tour > Quiet galleries > The afternoon > Closing. 8 goals.
+- First shift run timed out in the tool (600 s real) because patrol was 24 s and used as filler: patrol shortened (4 or 5 incidents), fillers are plain steps now.
+
+## aquarist — games written and passing (src/sim/jobgames/aquarist.js, order 135)
+- Games (8): T1 count (tap each moving penguin once; "one short" -> follow the wet footprints to the hiding place), diet (pick the food, hold to pour to the gram on the scale), water (slide the test strip to its color, L2+ correction drops, L3+ wait for the strip to turn), pool (tap grabbing hands, leave two-finger hands). T2 feed (set piece: throw fish; Waddles paces and steals, Olive only eats alone), jar (Inky's linked latches). T3 dive (steer the diver, scrub algae, mind the hammerhead, air = timer), health (find the drifting tank on a week of readings, choose the remedy: responsibility).
+- Phases: Before opening > Doors open > The 11:30 feed > After the show > The closing count (60% chance one short). 9 goals.
+
+## observatory_guide — games written and passing (src/sim/jobgames/observatory_guide.js, order 136)
+- Games (7): T1 torch (drag a red light, visitor follows it round the tripods to a deckchair), hop (pan the star field, follow the clues from the bright star to the target; a shooting star may be tapped), focus (turn the wheel until the blur is sharp). T2 cues (set piece: press each cue on Stella's gold word, never sunrise early), slew (hold left / right to keep the dome slit on a drifting star; L3+ star hidden behind the wall, read the dial). T3 plan (one target per hour while it is up, faint ones after moonset, the starred request: responsibility), estimate (variable star against A and B to a tenth; look to one side).
+- Phases: Dusk > First dark > The eight o'clock show > The Great Telescope > Last light. Clear nights: roof tickets (hop / focus); cloud: visitors are seated in the dome and (T2+) a second show. 9 goals.

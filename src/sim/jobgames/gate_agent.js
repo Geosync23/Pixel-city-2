@@ -52,10 +52,10 @@ function scanGame(E, ctx) {
 
 /* ---------------------------------------------------------------- 2. the door: only the rows that were called ---------------------------------------------------------------- */
 function doorGame(E, ctx) {
-  const N = Math.round(9 + 4 * E.d), speed = 26 + 18 * E.d, gap = 1.5 - .45 * E.d, f = flightOf(ctx.data), STAGE = [[20, 30], [10, 30], [1, 30]], total = .6 + N * gap + 150 / speed, called = e => STAGE[Math.min(2, Math.floor(e / (total / 3)))];
+  const N = Math.round(9 + 4 * E.d), speed = 26 + 18 * E.d, gap = 1.2 - .35 * E.d, f = flightOf(ctx.data), STAGE = [[20, 30], [10, 30], [1, 30]], total = .6 + N * gap + 150 / speed, called = e => STAGE[Math.min(2, Math.floor(e / (total / 3)))];
   E.cap('Tap anyone whose row has not been called: they wait by the rope. Let the others through.');
   return shell(E, { n: 1, secs: 55, pause: 1,
-    start() { const ps = []; for (let i = 0; i < N; i++) { const t0 = .6 + i * gap, c = called(t0 + 120 / speed), bad = i % 3 !== 2 && c[0] > 1; ps.push({ t0, row: bad ? K.irnd(1, c[0] - 1) : K.irnd(c[0], 30), k: K.irnd(0, 40), st: 0, x: 190, y: 0 }); }
+    start() { const ps = []; for (let i = 0; i < N; i++) { const t0 = .6 + i * gap, c = called(t0 + 164 / speed), bad = i % 3 !== 2 && c[0] > 1; ps.push({ t0, row: bad ? K.irnd(1, c[0] - 1) : K.irnd(c[0], 30), k: K.irnd(0, 40), st: 0, x: 190, y: 0 }); }
       if (!ps.some(p => p.row < 10)) ps[1].row = K.irnd(1, 9); return { ps, good: 0, bad: 0, done: 0 }; },
     tick(dt, S) { const r = S.r, c = called(S.e);
       for (const p of r.ps) { if (S.e < p.t0 || p.st >= 2) continue; if (p.st === 1) { p.y = Math.min(22, p.y + dt * 70); if (p.y >= 22) { p.st = 3; r.done++; } continue; } p.x = 190 - (S.e - p.t0) * speed;
@@ -224,12 +224,12 @@ const SPEC = {
     return [
       { id: 'open', name: 'Gates open', share: .1, say: 'Connie: "Good morning. Smile before you press the button. They can hear it."', must: [{ id: 'first', make: () => ask('The first lost passenger of the day') }] },
       { id: 'build', name: 'The 6:10', share: .22, say: 'Rafi: "Captain Demir is in. There is a box of pastries from wherever he woke up."', stream: [
-        { id: 'f1', every: [200, 200], first: 4, limit: 1, make: () => board(FLIGHTS[0], 'The 6:10 to Port Ansel (Captain Demir)') }, { id: 'ask', every: [26, 36], first: 14, patience: 50, make: () => ask('A passenger has a question') }, seat([40, 55], 30), quiet] },
+        { id: 'f1', every: [200, 200], first: 4, limit: 1, make: () => board(FLIGHTS[0], 'The 6:10 to Port Ansel (Captain Demir)') }, { id: 'ask', every: [45, 60], first: 16, patience: 50, make: () => ask('A passenger has a question') }, seat([70, 90], 34), quiet] },
       { id: 'rush', name: 'The 7:55 bank', share: .3, say: 'Connie: "The 7:55 is full. Rows twenty and up first. A full aisle is a slow aisle."', stream: [
-        { id: 'f2', every: [200, 200], first: 22, limit: 1, make: () => board(FLIGHTS[1], 'The 7:55 to Lakehead: every seat sold') }, { id: 'ask', every: [22, 30], first: 3, patience: 40, make: () => ask(K.pick(['Somebody cannot find their gate', 'A queue at the board', 'A question, urgently'])) }, seat([28, 38], 8), quiet] },
+        { id: 'f2', every: [200, 200], first: 22, limit: 1, make: () => board(FLIGHTS[1], 'The 7:55 to Lakehead: every seat sold') }, { id: 'ask', every: [40, 55], first: 3, patience: 40, make: () => ask(K.pick(['Somebody cannot find their gate', 'A queue at the board', 'A question, urgently'])) }, seat([50, 65], 10)] },
       { id: 'lull', name: 'Fog on the field', share: .2, say: 'Connie: "Fog on the field. Put the kettle on in the back. It is going to be a long, polite morning."', stream: [
-        { id: 'fog', tier: 3, every: [40, 55], first: 4, limit: 2, patience: 90, make: () => ({ title: 'The 9:40 is fogged out', custAt: { tag: 'gate_desk' }, steps: [s('rebook', { game: 'rebook' })] }) },
-        { id: 'ask', every: [24, 34], first: 8, patience: 60, make: () => ask(K.pick(['Juno wants to know where the fish live', 'A long wait and a dead phone', 'Is there coffee past here?'])) }, seat([36, 50], 16), quiet] },
+        { id: 'fog', tier: 3, every: [300, 300], first: 4, limit: 1, patience: 90, make: () => ({ title: 'The 9:40 is fogged out', custAt: { tag: 'gate_desk' }, steps: [s('rebook', { game: 'rebook' })] }) },
+        { id: 'ask', every: [40, 55], first: 10, patience: 60, make: () => ask(K.pick(['Juno wants to know where the fish live', 'A long wait and a dead phone', 'Is there coffee past here?'])) }, seat([60, 80], 22), quiet] },
       { id: 'close', name: 'The 10:30', share: .18, say: 'Connie: "Last one of the morning. The door closes when the door closes."', must: [
         { id: 'f3', make: () => board(FLIGHTS[2], 'The 10:30 to Saint-Remy') }, { id: 'last', make: () => ask('One more before you go') }], stream: [quiet] }];
   },

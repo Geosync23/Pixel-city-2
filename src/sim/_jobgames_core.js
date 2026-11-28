@@ -23,7 +23,7 @@ import { toast } from '../ui/kit.js';
 
 export const REG = {};
 const LEVEL10 = [2, 4, 6, 8];
-export const GAME_MIN = 6;   // extra game minutes a station game step takes on the shift clock (tuning: shift length)
+export const GAME_MIN = 6, GAME_MIN_STREAM = 14;   // must (checklist) tickets keep the short value so that a phase's list always fits; stream tickets use the long one, which is what sets how many games a shift has
 const st = () => (G.state.jobs || (G.state.jobs = {}));
 export const tierOf = level => Math.max(1, Math.min(3, level || 1));
 export function register(spec) {
@@ -100,7 +100,7 @@ export function miniFor(W, sp) {
   const ph = () => (W.plan && W.plan[W.pi]) || {};
   const note = (id, q) => { if (q === null || q === undefined) return q; const a = W.gs.games[id] || (W.gs.games[id] = []); a.push(Math.round(q * 100) / 100); return q; };
   if (sp.game) return () => playGame(W.spec, sp.game, { level: W.level, data: typeof sp.data === 'function' ? sp.data(W) : sp.data, phase: ph().id, rush: !!sp.rush || /rush/.test(ph().id || ''), sub: ph().name, hint: sp.hint, shift: W.sh }).then(q => note(sp.game, q));
-  if (sp.run) return async () => { G.clockHold = (G.clockHold || 0) + 1; try { const q = await sp.run({ job: W.job.id, level: W.level, tier: W.tier, K, shift: W.sh, data: sp.data, play: (id, o) => playGame(W.spec, id, Object.assign({ level: W.level, sub: ph().name, shift: W.sh }, o)), go: room => G.go(room.startsWith('int:') || room === 'city' ? room : 'int:' + room) }); return note(sp.as || 'run', q); } catch (e) { console.error(e); return AUTO_Q; } finally { G.clockHold = Math.max(0, (G.clockHold || 1) - 1); } };
+  if (sp.run) return async () => { G.clockHold = (G.clockHold || 0) + 1; const played = {}; try { const q = await sp.run({ job: W.job.id, level: W.level, tier: W.tier, K, shift: W.sh, data: sp.data, play: (id, o) => playGame(W.spec, id, Object.assign({ level: W.level, sub: ph().name, shift: W.sh }, o)).then(r => { played[id] = 1; return note(id, r); }),   /* games played inside a set piece count in the shift's per-game stats */ go: room => G.go(room.startsWith('int:') || room === 'city' ? room : 'int:' + room) }); const as = sp.as || 'run'; return played[as] ? q : note(as, q); } catch (e) { console.error(e); return AUTO_Q; } finally { G.clockHold = Math.max(0, (G.clockHold || 1) - 1); } };
   return null;
 }
 
