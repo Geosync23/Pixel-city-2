@@ -204,16 +204,16 @@ const SPEC = {
   shift: (level, h) => {
     const s = h.s, t = h.tier;
     const one = (id, task, game, title, o, so) => Object.assign({ id, make: () => ({ title: typeof title === 'function' ? title() : title, steps: [s(task, Object.assign({ game, any: 1 }, so))] }) }, o);
-    const fill = { id: 'fill', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1); return n % 3 === 0 ? { title: 'The radio wants the weather', steps: [s('chalk_board'), s('weather_report')] } : n % 3 === 1 ? { title: 'Lights off the point', steps: [s('log_ships', { game: 'ships' })] } : { title: 'The weight is nearly down', steps: [s('wind_clockwork', { game: 'wind' })] }; } };
+    const fill = { id: 'fill', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1); return n % 4 === 0 ? { title: 'The radio wants the weather', steps: [s('chalk_board'), s('weather_report')] } : n % 4 === 1 ? { title: 'Lights off the point', steps: [s('log_ships', { game: 'ships' })] } : n % 4 === 2 ? { title: 'Chalk up the ship board', steps: [s('chalk_board')] } : { title: 'The weight is nearly down', steps: [s('wind_clockwork', { game: 'wind' })] }; } };
     return [
       { id: 'open', name: 'Dusk', share: .15, say: 'Silas: "You are punctual. Good. Forty turns. Then the lamp. Then we watch."', must: [one('wind', 'wind_clockwork', 'wind', 'Wind the clockwork'), { id: 'light', make: () => ({ title: 'Light the lamp before the sun goes', steps: [s('light_up', { run: lightUp, as: 'lighting' })] }) }] },
-      { id: 'build', name: 'Evening traffic', share: .23, say: 'Silas: "Red over white: fishing. White over red: pilot. You will dream of them."', stream: [
+      { id: 'build', name: 'Evening traffic', share: .22, say: 'Silas: "Red over white: fishing. White over red: pilot. You will dream of them."', stream: [
         one('ship', 'log_ships', 'ships', () => K.pick(['Lights off the point', 'Something inbound, slowly', 'The mail boat, perhaps']), { every: [300, 300], first: 3, limit: 1 }), one('flags', 'answer_flags', 'flags', 'A ship is asking something', { tier: 2, every: [300, 300], first: 28, limit: 1 }), one('glass', 'storm_watch', 'storm', 'The glass is doing something', { tier: 3, every: [300, 300], first: 52, limit: 1 }), fill] },
-      { id: 'rush', name: 'A boat in the dark', share: .26, say: 'Captain Dahl: "Gull Point, Kittiwake. I have a tanker at the fairway buoy. Keep the light honest."', stream: [
+      { id: 'rush', name: 'A boat in the dark', share: .25, say: 'Captain Dahl: "Gull Point, Kittiwake. I have a tanker at the fairway buoy. Keep the light honest."', stream: [
         { id: 'pilot', every: [300, 300], first: 3, limit: 1, make: () => ({ title: 'Kittiwake needs talking in', steps: [s('guide_in', { run: bringIn, as: 'pilot' })] }) }, one('fog', 'fog_signal', 'fog', 'The fog is not lifting', { tier: 2, every: [300, 300], first: 62, limit: 1 }), fill] },
-      { id: 'lull', name: 'The long watch', share: .18, say: 'Silas: "Cocoa at ten. It is not a reward. It is a procedure."', stream: [
+      { id: 'lull', name: 'The long watch', share: .14, say: 'Silas: "Cocoa at ten. It is not a reward. It is a procedure."', stream: [
         t >= 3 ? one('oil', 'oil_order', 'oil', 'The oil order for Mose', { every: [300, 300], first: 3, limit: 1 }) : one('ship2', 'log_ships', 'ships', 'A late trawler', { every: [300, 300], first: 3, limit: 1 }), fill] },
-      { id: 'close', name: 'Midnight', share: .18, say: 'Silas: "Log it as you saw it, not as you expected it. Then go home. I have the light."', must: [
+      { id: 'close', name: 'Midnight', share: .24, say: 'Silas: "Log it as you saw it, not as you expected it. Then go home. I have the light."', must: [
         one('rewind', 'wind_clockwork', 'wind', 'Wind her for the small hours'), t >= 3 ? one('report', 'storm_watch', 'storm', 'The midnight reading') : one('last', 'log_ships', 'ships', 'The last ship in the book')], stream: [fill] }];
   },
   goals: [

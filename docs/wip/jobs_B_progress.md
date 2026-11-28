@@ -99,3 +99,13 @@ stays the filler of the small hours), radio_dj, fitness_trainer. courier unchang
 - L3 shift re-runs of the earlier six, all PASS, every must ticket: station_agent 22 steps / 172 s (5/5), courier 19 / 79 s (3/3), baggage_handler 23 / 244 s (4/4),
   gate_agent 20 / 203 s (3/3), dock_worker 24 / 183 s (3/3), firefighter 23 / 143 s (4/4).
 - Not re-run after the filler edits: the game-level checks and L1 / L2 / L4 shifts of the six earlier jobs (only their shift tables changed).
+
+# NEW JOBS (26-29): the way in + postal_clerk, lifeguard, stagehand, lighthouse_keeper
+- Plumbing: one data file per job `src/story/newjobs/_<jobId>.js` (row + stations + cast / arc / lines / texts), the list `src/story/jobs_more.js`, read by `story/jobs_arcs.js`,
+  `sim/_jobstory_stations.js` (stations + a plain fallback ticket script) and `tools/jobs_check.mjs` (counts + lighter arc rules). Recipe: docs/wip/new_jobs_howto.md.
+- All four rooms existed and had enough fixtures: no room file was touched. Rooms: post_sort, natatorium:pool, concerthall:hall, lighthouse_watch (+ lighthouse_lantern in SPEC.rooms).
+- postal_clerk: weigh, sort, stamps, cancel (T1); redirect, box (T2); walks, drawer (T3). Set piece `noonVan` ('van').
+- lifeguard: scan, whistle, test (T1); ropes, ring (T2); rota, swimtest (T3). Set piece `familyHour` ('family').
+- stagehand: set, spot, strike (T1); fly, change (T2); call, plot (T3). Set piece `concert` ('concert').
+- lighthouse_keeper: wind, lamp, ships, guide (T1); fog, flags (T2); storm, oil (T3). Set pieces `lightUp` ('lighting': goes up into the lantern room and back) and `bringIn` ('pilot').
+- Checked: jobs_check OK (29 jobs), validate OK, listing + hire + clock-in + pay by eval for all four, every game by the bot, shifts per level (see the report).
