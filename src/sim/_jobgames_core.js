@@ -23,6 +23,7 @@ import { toast } from '../ui/kit.js';
 
 export const REG = {};
 const LEVEL10 = [2, 4, 6, 8];
+export const GAME_MIN = 6;   // extra game minutes a station game step takes on the shift clock (tuning: shift length)
 const st = () => (G.state.jobs || (G.state.jobs = {}));
 export const tierOf = level => Math.max(1, Math.min(3, level || 1));
 export function register(spec) {

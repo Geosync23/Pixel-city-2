@@ -244,7 +244,8 @@ function stepUse(o, oi) {
     const t = st.task, fx = st.city ? null : fxList(st.tag)[st.opts && oi !== undefined ? st.opts[oi].fi : st.fi], ps = fx ? posOf(fx, st) : {}, p = G.player, item = st.item || (t.anim === 'carry' ? 'box' : null), dur = Math.min(st.jg ? 1.3 : 3.4, 1 + t.minutes * .12);
     const back = () => { W && (W.active = null); p.poseOpts = W && W.carry ? { item: W.carry } : null; };
     if (item) p.poseOpts = { item }; W.active = o; if (fx) p.faceTo(fx.x, fx.y);
-    G.startActivity({ label: st.name, anim: t.anim, minutes: t.minutes, rate: t.minutes / dur, at: ps.at || undefined, jobTask: true, done: () => { back(); if (W && W.orders.indexOf(o) >= 0) complete(o, q); }, cancel: back });
+    const mins = t.minutes + (st.jg ? JG.GAME_MIN : 0);   /* JOB GAMES: a station game stands for more shift time than a tap did (the clock waited while it was played), so a worked shift is about 20 games, not 50 */
+    G.startActivity({ label: st.name, anim: t.anim, minutes: mins, rate: mins / dur, at: ps.at || undefined, jobTask: true, done: () => { back(); if (W && W.orders.indexOf(o) >= 0) complete(o, q); }, cancel: back });
   };
   if (!st.mini) return go(st.wrong ? .5 : 1);
   W.lock = true; (typeof st.mini === 'function' ? Promise.resolve().then(st.mini).catch(e => { console.error(e); return .5; }) : mini(st.mini)).then(q => { if (!W) return; W.lock = false; if (q === null || q === undefined || W.orders.indexOf(o) < 0 || o.steps[o.i] !== st) return; go(q); });
