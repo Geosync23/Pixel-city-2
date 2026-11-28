@@ -1145,3 +1145,8 @@ Great. Please prep the project to be moved to a new account
 
 ## 285 (2026-11-26)
 Quick question. What would it tskr to make.this gsme  a stand alone executable
+
+## 286 (2026-11-28)
+Please write me a promt to start it off
+[Request interrupted by user]
+Pleaae write me a promt to start ofd the new account
