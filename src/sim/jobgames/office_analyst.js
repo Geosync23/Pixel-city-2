@@ -42,7 +42,7 @@ function sheet(E, ctx) {
     },
     cellAt(x, y) { const r = y >= 24 && y < 78 ? Math.floor((y - 24) / 18) : y >= 78 && y < 97 && mode ? 3 : -1, c = x >= TX - 2 ? 3 : x >= 46 && x < 133 ? Math.floor((x - 46) / 29) : -1; return r < 0 || c < 0 ? null : [r, c]; },
     draw(g, r, S) {
-      R(g, 0, 8, 180, 102, '#dfe6ea'); box(g, 3, 9, 174, mode ? 89 : 71, '#fff'); R(g, 4, 10, 172, 13, '#3a6a7a'); T(g, rp[0], 7, 14, '#fff'); ['JAN', 'FEB', 'MAR'].forEach((m, c) => T(g, m, CX[c] + 24, 14, '#cfe3e6', { align: 'r' })); T(g, 'TOTAL', 172, 14, '#ffd84a', { align: 'r' });
+      R(g, 0, 8, 180, 102, '#dfe6ea'); box(g, 3, 9, 174, mode ? 89 : 71, '#fff'); R(g, 4, 10, 172, 13, '#3a6a7a'); T(g, rp[0].split(' ')[0], 7, 14, '#fff'); ['JAN', 'FEB', 'MAR'].forEach((m, c) => T(g, m, CX[c] + 24, 14, '#cfe3e6', { align: 'r' })); T(g, 'TOTAL', 172, 14, '#ffd84a', { align: 'r' });
       const cell = (rr, cc, v, tot) => { const x = cc === 3 ? TX : CX[cc], y = 24 + rr * 18, w = cc === 3 ? 42 : 28, isA = S.fb > 0 && r.ans[1] === rr && r.ans[2] === cc, isP = r.pick && r.pick[0] === rr && r.pick[1] === cc; R(g, x, y, w, 17, isA ? '#bfe8b0' : isP ? '#ffb0a0' : tot ? '#fff4c8' : (rr % 2 ? '#f2f5f7' : '#fff')); T(g, v, x + w - 4, y + 6, tot ? '#7a4a2b' : INK, { align: 'r' }); };
       r.rows.forEach((n, k) => { R(g, 4, 24 + k * 18, 41, 17, '#e4ecf0'); T(g, n, 7, 30 + k * 18, '#3a6a7a'); r.D[k].forEach((v, c) => cell(k, c, v)); cell(k, 3, r.rt[k], true); });
       if (mode) { R(g, 4, 78, 41, 17, '#e4ecf0'); T(g, 'TOTAL', 7, 84, '#7a4a2b'); r.ct.forEach((v, c) => cell(3, c, v, true)); R(g, TX, 78, 42, 17, '#e4ecf0'); }
@@ -63,13 +63,13 @@ function inbox(E, ctx) {
   E.cap('Today or urgent: Do now. No rush: Later.' + (four ? ' Keys, supplies, repairs: Gideon.' : '') + (ctx.level >= 3 ? ' Check who it is really from.' : ''));
   let S; const fl = E.bins(labels, i => { if (!S || S.fb > 0 || S.done) return; const ok = i === S.r.m[2]; fl(i, ok); S.touched = true; S.spark(90, 60, ok); S.end(ok ? 1 : 0, ok ? K.pick(['FILED', 'RIGHT TRAY', 'GOOD CALL']) : 'THAT ONE: ' + labels[S.r.m[2]].toUpperCase()); });
   S = rounds(E, { n: N, time: 48 / N, by: 96,
-    make(i) { return { m: deck[i], lines: K.wrap(deck[i][1], 22).slice(0, 2), left: N - i }; },
+    make(i) { return { m: deck[i], lines: K.wrap(deck[i][1], 14).slice(0, 3), left: N - i }; },
     draw(g, r, S) {
       R(g, 0, 8, 180, 102, '#5b6a7a'); box(g, 3, 9, 174, 99, '#dfe6ea'); R(g, 4, 10, 172, 11, '#3a6a7a'); T(g, 'INBOX', 8, 13, '#fff'); T(g, r.left + ' UNREAD', 172, 13, '#ffd84a', { align: 'r' });
       for (let k = 0; k < Math.min(3, r.left - 1); k++) box(g, 14 + k * 3, 30 + k * 3 - 6, 150, 60, '#f2f5f7', '#9ab0b8');
       const sx = Math.round(Math.max(0, .2 - S.age) * 500); K.card(g, 10 + sx, 28, 160, 64, '#fff');
       K.sprite(g, ['aaaaaaaaaaaa', 'abbbbbbbbbba', 'ababbbbbbaba', 'abbabbbbabba', 'abbbaaaabbba', 'abbbbbbbbbba', 'abbbbbbbbbba', 'aaaaaaaaaaaa'], { a: INK, b: '#fff4c8' }, 15 + sx, 33, 1);
-      T(g, 'FROM:', 32 + sx, 33, '#7a8a90'); T(g, r.m[0], 54 + sx, 33, '#3a6a7a'); R(g, 14 + sx, 44, 152, 1, '#c8d0d8'); r.lines.forEach((l, k) => T(g, l, 90 + sx, 52 + k * 13, INK, { align: 'c', s: K.textW(l, 2) <= 150 ? 2 : 1 }));
+      T(g, 'FROM:', 32 + sx, 33, '#7a8a90'); T(g, r.m[0], 54 + sx, 33, '#3a6a7a'); R(g, 14 + sx, 44, 152, 1, '#c8d0d8'); r.lines.forEach((l, k) => T(g, l, 90 + sx, (r.lines.length > 2 ? 48 : 53) + k * 13, INK, { align: 'c', s: 2 }));
     },
     want(r) { return { type: 'bin', i: r.m[2], ready: true }; },
   });

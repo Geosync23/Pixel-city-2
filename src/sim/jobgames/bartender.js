@@ -49,7 +49,7 @@ function gSlide(E) {
   g.up = () => { if (!pulling) return; pulling = false; if (pull < 4) { pull = 0; return; } land = x0 + pull * kx; fly = 0; };
   g.draw = c => { R(c, 0, 0, E.W, 50, NIGHT); R(c, 0, 50, E.W, 34, WOOD2); R(c, 0, 50, E.W, 2, '#c9a070'); R(c, 0, 84, E.W, 4, WOOD); R(c, 173, 50, 7, 34, '#5a321c');
     seats.forEach((sx, k) => { const on = k === tgt; bigFace(c, sx - 12, 18, who[k][1], on ? (verdict[0] === 'R' ? 1 : 0) : 0, 2); if (on) { T(c, 'HERE!', sx, 8, INK, { align: 'c', bg: GOLD }); R(c, sx - 1, 44, 3, 5, GOLD); } R(c, sx - 6, 86, 12, 2, on ? GOLD : '#5a321c'); T(c, k + 1, sx, 91, on ? INK : DIM, { align: 'c' }); });
-    for (let k = 0; k < 4; k++) { const px = x0 - (seats[k] - x0) / kx; R(c, px, 80, 1, 4, k === tgt ? GOLD : '#5a321c'); T(c, k + 1, px, 91, k === tgt ? BAD : DIM, { align: 'c' }); } T(c, 'PULL BACK TO', 2, 98, DIM);
+    for (let k = 0; k < 4; k++) { const px = x0 - (seats[k] - x0) / kx; R(c, px, 80, 1, 4, k === tgt ? GOLD : '#5a321c'); T(c, k + 1, px, 91, k === tgt ? BAD : DIM, { align: 'c' }); } T(c, '< PULL', 44, 91, DIM);
     const gx = fly >= 0 ? K.lerp(x0, Math.min(land, 176), K.ease(Math.min(1, fly))) : wait > 0 ? Math.min(land, 176) : x0 - pull; if (pulling && ghost) { const lx = x0 + pull * kx; c.globalAlpha = .5; glass(c, Math.min(lx, 176), 66); c.globalAlpha = 1; }
     if (pulling) line(c, x0, 66, x0 - pull, 66, '#ffffff'); if (!(wait > 0 && land > 172)) glass(c, gx, 66); T(c, verdict, 90, 54, verdict[0] === 'R' || verdict[0] === 'A' ? '#ffffff' : '#ffd0c8', { align: 'c' }); g.fx(c); };
   g.want = () => (g.busy() || wait > 0 || fly >= 0 ? NO : { type: 'drag', x: x0, y: 66, tx: x0 - (seats[tgt] - x0) / kx, ty: 66, ready: true });

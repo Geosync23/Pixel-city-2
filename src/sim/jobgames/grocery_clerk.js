@@ -226,7 +226,7 @@ function change(E, ctx) {
 /** ORDER: the truck order. need = sells per day x days until the truck, minus what is on the shelf */
 function truckOrder(E, ctx) {
   const rowsN = E.d > .6 ? 5 : 4, days = K.pick([2, 3]), T = 30 + rowsN * 5, parts = [];
-  const rows = K.sample(SHELF.concat(['milk', 'bread', 'eggs']), rowsN).map((id, i) => { const sells = K.irnd(2, 6), sale = E.d > .5 && i === 1, need0 = sells * days * (sale ? 2 : 1), stock = K.irnd(0, Math.max(1, Math.floor(need0 * .6))) & ~1; return { id, sells, sale, stock, need: Math.max(2, (need0 - stock + 1) & ~1), q: 0, y: 30 + i * 22 }; });
+  const rows = K.sample([...new Set(SHELF.concat(['milk', 'bread', 'eggs']))], rowsN).map((id, i) => { const sells = K.irnd(2, 6), sale = E.d > .5 && i === 1, need0 = sells * days * (sale ? 2 : 1), stock = K.irnd(0, Math.max(1, Math.floor(need0 * .6))) & ~1; return { id, sells, sale, stock, need: Math.max(2, (need0 - stock + 1) & ~1), q: 0, y: 30 + i * 22 }; });
   const SEND = [116, 30 + rowsN * 22 + 2, 58, 16]; let t = 0, sent = false;
   const minus = r => [112, r.y + 2, 16, 16], plus = r => [158, r.y + 2, 16, 16];
   const fin = () => { g.done = true; g.score = K.clamp(rows.reduce((a, r) => a + Math.max(0, 1 - Math.abs(r.q - r.need) / Math.max(4, r.need)), 0) / rows.length * (sent && t < T * .85 ? 1 : .9)); };

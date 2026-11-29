@@ -240,7 +240,7 @@ function replatGame(E, ctx) {
       const r = S.r; K.text(g, 'PLATFORM PLAN', 4, 6, K.INK); K.text(g, 'MOVES ' + r.moves + '  PAR ' + need, 176, 6, K.INK, { align: 'r' });
       for (let p = 0; p < 4; p++) { const y = 19 + p * 22; K.R(g, X0, y, 150, 18, p % 2 ? '#e2d6b8' : '#d8ccae'); for (let k = 1; k < SL; k++) K.R(g, X0 + k * SW, y, 1, 18, '#c8bc9e'); K.btn(g, [2, y, 22, 18], 'P' + (p + 1), { on: !!r.sel && r.sel.p !== p && !(r.sel.long && p >= 2), dim: !!r.sel && r.sel.long && p >= 2 }); }
       for (const t of r.tr) { const q = trect(t), bad = r.tr.some(o => over(t, o)); K.box(g, q[0], q[1], q[2], q[3], bad ? '#e8776c' : t.late ? '#f2d470' : '#8fb4f0'); K.R(g, q[0] + 1, q[1] + q[3] - 4, q[2] - 2, 2, bad ? '#8f1f1b' : '#3b4a7a');
-        K.text(g, LINES[t.d].to.slice(0, t.b - t.a > 2 ? 5 : 3) + (t.long ? '+' : ''), q[0] + 3, q[1] + 5, K.INK); if (r.sel === t) { frame(g, q, K.INK); frame(g, [q[0] - 1, q[1] - 1, q[2] + 2, q[3] + 2], K.GOLD); } }
+        K.text(g, LINES[t.d].to.slice(0, 3) + (t.long ? '+' : ''), q[0] + 3, q[1] + 5, K.INK);   /* three-letter codes on purpose (CED, GUL, NOR, LAK, AIR, HIL) */ if (r.sel === t) { frame(g, q, K.INK); frame(g, [q[0] - 1, q[1] - 1, q[2] + 2, q[3] + 2], K.GOLD); } }
     },
     down(x, y, S) { const r = S.r, t = r.tr.filter(o => K.hit(trect(o), x, y)).pop(); if (t) { r.sel = r.sel === t ? null : t; return; } if (!r.sel || y < 19 || y >= 107) return; const p = Math.floor((y - 19) / 22); if (p === r.sel.p) return;
       if (r.sel.long && p >= 2) { S.buzz(); E.cap('Too long for platform ' + (p + 1) + '. Long trains: 1 or 2.'); return; } r.sel.p = p; r.sel = null; r.moves++;

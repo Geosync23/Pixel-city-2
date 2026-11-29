@@ -112,7 +112,7 @@ function callGame(E, ctx) {
   E.cap('The book. STANDBY while the cue is in the amber. GO as it crosses the line. Whisper both.');
   return shell(E, { n: 1, secs: 44, pause: 1.1,
     start() { let t = 3; return { cs: K.sample(CUES, N).map(n0 => { const c = { n: n0, t, sb: 0, q: -1 }; t += 3.2 + Math.random() * 1.6 - .8 * E.d; return c; }), sum: 0, bad: 0 }; },
-    tick(dt, S) { const r = S.r; for (const c of r.cs) if (c.q < 0 && S.e > c.t + .4) { c.q = 0; S.buzz(); E.cap(c.n + ' never went. The orchestra plays on in the wrong light.'); } if (r.cs.every(c => c.q >= 0)) { S.t = S.secs; S.end(K.clamp(r.sum / N - .08 * r.bad) - .001, LX, 40); } },
+    tick(dt, S) { const r = S.r; for (const c of r.cs) if (c.q < 0 && S.e > c.t + .7) { c.q = 0; S.buzz(); E.cap(c.n + ' never went. The orchestra plays on in the wrong light.'); } if (r.cs.every(c => c.q >= 0)) { S.t = S.secs; S.end(K.clamp(r.sum / N - .08 * r.bad) - .001, LX, 40); } },
     draw(g, S) {
       const r = S.r; K.R(g, 0, 0, 180, 110, DARK); K.R(g, 4, 22, 172, 44, '#f4e9cf'); for (let k = 0; k < 5; k++) K.R(g, 4, 30 + k * 6, 172, 1, '#8a8272'); for (let x = 172 - ((S.e * sp) % 30); x > 4; x -= 30) K.R(g, x, 30, 1, 25, '#8a8272');
       K.R(g, LX + sp * .7, 22, sp * 1.5, 44, '#f2c23044'); K.R(g, LX, 18, 2, 52, '#d8342e');
@@ -120,8 +120,8 @@ function callGame(E, ctx) {
       K.btn(g, SB, 'STANDBY', { col: '#f2d470' }); K.btn(g, GO, 'GO', { col: '#bfe8a8' }); K.text(g, r.cs.filter(c => c.q > 0).length + ' OF ' + N, 176, 72, '#f4e9cf', { align: 'r' });
     },
     down(x, y, S) { const r = S.r, c = r.cs.find(q => q.q < 0); if (!c) return; const dt = c.t - S.e; if (K.hit(SB, x, y, 1)) { if (dt <= 2.2 && dt >= .5 && !c.sb) { c.sb = 1; K.spark(S.parts, 46, 96, K.GOLD, 2); } else { r.bad++; S.buzz(); } return; }
-      if (!K.hit(GO, x, y, 1)) return; if (Math.abs(dt) > .45) { r.bad++; S.buzz(); E.cap(dt > 0 ? 'Too early. Kasper did not move. He knows better.' : 'Late.'); return; } c.q = (c.sb ? .4 : 0) + (Math.abs(dt) <= .22 ? .6 : .35); r.sum += c.q; K.spark(S.parts, LX, 44, K.GOLD, 4); if (!c.sb) E.cap('No standby. It went, but nobody was ready for it.'); },
-    want(S) { const r = S.r, c = r.cs.find(q => q.q < 0); if (!c) return { ready: false }; const dt = c.t - S.e; if (!c.sb && dt <= 2 && dt >= .7) return { type: 'tap', x: 46, y: 96, ready: true }; return dt < .09 && dt > -.15 ? { type: 'tap', x: 134, y: 96, ready: true } : { ready: false }; } });
+      if (!K.hit(GO, x, y, 1)) return; if (dt > .6 || dt < -.7) { r.bad++; S.buzz(); E.cap(dt > 0 ? 'Too early. Kasper did not move. He knows better.' : 'Late.'); return; } c.q = (c.sb ? .4 : 0) + (Math.abs(dt) <= .4 ? .6 : .35);   /* a thumb, not a metronome: four tenths either side of the line is clean */ r.sum += c.q; K.spark(S.parts, LX, 44, K.GOLD, 4); if (!c.sb) E.cap('No standby. It went, but nobody was ready for it.'); },
+    want(S) { const r = S.r, c = r.cs.find(q => q.q < 0); if (!c) return { ready: false }; const dt = c.t - S.e; if (!c.sb && dt <= 2 && dt >= .7) return { type: 'tap', x: 46, y: 96, ready: true }; return dt < .25 && dt > -.6 ? { type: 'tap', x: 134, y: 96, ready: true } : { ready: false }; } });
 }
 
 /* ---------------------------------------------------------------- 7. draw the plot ---------------------------------------------------------------- */

@@ -153,14 +153,13 @@ function tour(E, ctx) {
     next(r, S) { r.cur++; if (r.cur >= r.stops.length) { const q = mean(r.stops.map(s => s.q || 0)) * (.6 + .4 * r.att); S.end(q, q >= .85 ? 'NO STRAGGLERS. A FINE TOUR.' : r.att < .6 ? 'HALF THE GROUP WANDERED OFF' : 'THEY FOLLOWED. MOSTLY.'); } },
     draw(g, r, S) {
       R(g, 0, 8, 180, 38, '#d8cdb8'); R(g, 0, 46, 180, 13, '#b89868'); const X = wx => Math.round(wx - r.gx + 112);
-      r.stops.forEach((s, k) => { const x = X(s.x); if (x < -50 || x > 230) return; box(g, x - 16, 13, 32, 22, '#c9962f'); R(g, x - 13, 16, 26, 16, ['#4f7df0', '#e8dcc0', '#2f9c95', '#a66bea'][k]); T(g, s.e[0], x, 38, '#7a6a55', { align: 'c' }); R(g, x - 11, 55, 22, 3, s.q !== null ? '#8a8f99' : GOLD); });
+      r.stops.forEach((s, k) => { const x = X(s.x); if (x < -50 || x > 230) return; T(g, s.e[0], x, 10, '#5a4a35', { align: 'c' }); box(g, x - 16, 17, 32, 20, '#c9962f'); R(g, x - 13, 20, 26, 14, ['#4f7df0', '#e8dcc0', '#2f9c95', '#a66bea'][k]); R(g, x - 11, 55, 22, 3, s.q !== null ? '#8a8f99' : GOLD); });
       for (let k = 0; k < 5; k++) { const x = X(r.grp - k * 11 - (k > 2 ? (1 - r.att) * 40 : 0)); if (x > -14) K.face(g, x, 40 + (k % 2) * 3 + (r.hold ? Math.round(Math.sin(S.age * 10 + k)) : 0), heads[k], r.att > .7 ? (r.dlg ? 1 : 0) : -1); }
       R(g, 114, 46, 8, 9, '#3b4a7a'); K.face(g, 112, 35 + (r.hold ? Math.round(Math.sin(S.age * 12)) : 0), 4242, 1); T(g, '>', 126, 42, r.hold ? '#b8452f' : '#b0a590');
-      K.bar(g, 4, 9, 50, r.att); T(g, 'GROUP', 58, 8, INK);
-      R(g, 0, 59, 180, 51, '#4a4458');
+      R(g, 0, 59, 180, 51, '#4a4458'); if (!r.dlg) { K.bar(g, 4, 62, 50, r.att); T(g, 'GROUP', 58, 61, '#fff'); }
       if (r.dlg) { T(g, 'THE GROUP: ' + GROUPS[r.dlg.ty], 90, 49, '#fff', { align: 'c', bg: INK }); r.dlg.opts.forEach((o, k) => K.btn(g, BT(k), o)); }
-      else { K.btn(g, [30, 68, 120, 28], r.hold ? 'WALKING BACKWARDS...' : 'HOLD TO WALK', { on: r.hold, col: '#ffd84a' }); const st = r.stops[r.cur]; if (st) T(g, 'NEXT STOP: ' + st.e[0] + '  ' + Math.max(0, Math.round((st.x - r.gx) / 10)) + ' M', 90, 101, '#fff', { align: 'c' }); }
-      if (r.nt > 0) T(g, r.note, 90, 24, r.good ? '#3a7a34' : BAD, { align: 'c', bg: PAPER });
+      else { K.btn(g, [30, 68, 120, 28], r.hold ? 'WALKING BACKWARDS...' : 'HOLD TO WALK', { on: r.hold, col: '#ffd84a' }); const st = r.stops[r.cur]; if (st && r.nt <= 0) T(g, 'NEXT STOP: ' + st.e[0] + '  ' + Math.max(0, Math.round((st.x - r.gx) / 10)) + ' M', 90, 101, '#fff', { align: 'c' }); }
+      if (r.nt > 0 && !r.dlg) T(g, r.note, 90, 101, r.good ? '#bfe8b0' : '#ffb0a0', { align: 'c', bg: '#4a4458' });
     },
     down(r, x, y, S) {
       if (r.dlg) { const k = [0, 1, 2].find(i => K.hit(BT(i), x, y)); if (k === undefined) return; const st = r.dlg, o = st.opts[k]; st.q = k === st.ans ? 1 : o === SAY.trap ? 0 : .35; r.good = k === st.ans; r.note = r.good ? K.pick(['THEY LEAN IN', 'THAT LANDED', 'A GOOD STOP']) : o === SAY.trap ? 'A DOLLAR IN THE JAR.' : 'NOT FOR THIS GROUP'; r.nt = 1.3; S.spark(90, 30, r.good); r.dlg = null; this.next(r, S); return; }

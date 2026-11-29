@@ -130,7 +130,7 @@ const money = t => { const m = /\$([\d,]+(?:\.\d+)?)/.exec(t || ''); return m ? 
 async function payCard(tag) {
   for (let i = 0; i < 120; i++) { const s = await ev(() => ({ res: !!document.querySelector('.jobres'), chd: !!document.querySelector('.chd-wrap') })); if (s.res) break; if (s.chd) await talk(null); else await sleep(250); }
   const c = await ev(() => { const m = document.querySelector('.jobres'); if (!m) return null; const rows = [...m.querySelectorAll('.jr-row')].map(r => [r.children[0].textContent, r.children[1].textContent, r.className]); const b = m.querySelector('.jr-promo'), body = [...m.querySelectorAll('*')].find(e => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)); const r = m.getBoundingClientRect(); return { title: (m.querySelector('h2, .m-title, [class*="title"]') || {}).textContent || '', rows, head: (m.querySelector('.jr-head') || {}).innerText || '', games: [...m.querySelectorAll('.jr-games span')].map(x => x.textContent.trim()), promo: b ? b.innerText : '', prog: (m.querySelector('.jr-prog') || {}).innerText || '', text: m.innerText, top: Math.round(r.top), bottom: Math.round(r.bottom), scroll: body ? [body.scrollHeight, body.clientHeight] : null, sum: G.jobs.lastSummary() }; });
-  if (!c) { BAD(`${tag}: no pay card`); return null; }
+  if (!c) { const d = await ev(() => ({ on: !!G.jobs.onShift(), quiet: G.jobs.quiet, modal: G.modal, busy: !!G.busy, last: G.jobs.lastSummary() && { reason: G.jobs.lastSummary().reason, pay: G.jobs.lastSummary().pay, day: G.jobs.lastSummary().day }, wins: [...document.querySelectorAll('#ui > *')].map(e => e.className || e.id).join(','), scene: G.scene.id })); await shot(tag + '_nopay'); BAD(`${tag}: no pay card. ${JSON.stringify(d)}`); return null; }
   const get = re => { const r = c.rows.find(x => re.test(x[0])); return r ? money(r[1]) : 0; }, wages = get(/^Wages/), bonus = get(/^Task bonuses/), tips = get(/^Tips/), paid = get(/^Paid/), goals = c.rows.filter(x => /goal/.test(x[2]) && /^\+/.test(x[1])).reduce((a2, x) => a2 + money(x[1]), 0);
   OK(`${tag} pay card "${c.title}": ${c.head.replace(/\n+/g, ' | ')}`); OK(`   rows: ${c.rows.map(r => r[0] + ' = ' + r[1]).join(' ; ')}`); if (c.games.length) OK('   stations: ' + c.games.join(' , '));
   if (Math.abs(wages + bonus + tips - paid) > .011) BAD(`${tag}: the pay card does not add up: wages ${wages} + bonuses ${bonus} + tips ${tips} != paid ${paid}`); else OK(`   sum ok: ${wages} + ${bonus} + ${tips} = ${paid}` + (goals ? ` (goal rows ${goals} are inside the bonuses row)` : ''));
@@ -233,5 +233,7 @@ S.beat = async () => {
   }
 };
 export { S, A1, A2, br, srv, finds };
-if (!S[sc]) { console.log('scenarios: ' + Object.keys(S).join(', ')); await br.close(); srv.close(); }
+const MAIN = /jobs_surfaces\.mjs$/.test(process.argv[1] || '');
+if (!MAIN) { /* imported by another script: it drives the page itself */ }
+else if (!S[sc]) { console.log('scenarios: ' + Object.keys(S).join(', ')); await br.close(); srv.close(); }
 else { try { await S[sc](); } catch (e) { BAD('scenario crashed: ' + (e.stack || e.message).slice(0, 400)); } if (errs.length) BAD('page errors: ' + [...new Set(errs)].slice(0, 5).join(' | ')); console.log(finds ? finds + ' finding(s)' : 'no findings'); await br.close(); srv.close(); }

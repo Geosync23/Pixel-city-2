@@ -104,7 +104,7 @@ function rush(E, ctx) {
       R(g, 0, 8, 180, 102, '#d8cdb8'); box(g, 60, 12, 60, 50, '#cfe3e6'); R(g, 60, 58, 60, 4, '#8a6242'); const m = Math.min(5, Math.floor(S.age / LEN * 5)), sec = Math.floor((S.age / LEN * 300) % 60); box(g, 132, 11, 44, 18, INK); T(g, '16:5' + (5 + m > 9 ? 9 : 5 + m), 154, 14, m >= 4 ? '#ff8a7a' : '#9df0b0', { align: 'c', s: 1 }); K.bar(g, 136, 23, 36, 1 - S.age / LEN);
       for (let k = r.i + 1; k < Math.min(N, r.i + 4); k++) K.face(g, 8 + (k - r.i - 1) * 16, 44, seed + k * 37, 0); T(g, (N - r.i) + ' IN THE QUEUE', 8, 34, '#7a6a55');
       if (r.i < N && r.wait <= 0) { K.face(g, 84, 30, seed + r.i * 37, r.bz > 0 ? -1 : 0); R(g, 80, 42, 20, 16, '#5b5566'); const l = K.wrap(NEED[deck[r.i]], 22); l.forEach((s, k) => T(g, s, 90, 14 + k * 7, r.bz > 0 ? BAD : INK, { align: 'c', bg: '#fff' })); }
-      R(g, 0, 70, 180, 40, '#8a6242'); R(g, 0, 70, 180, 2, INK); TOOLS.forEach((t, k) => { if (r.drag && r.drag.k === k) return; box(g, TX(k) - 4, 76, 26, 28, '#b08050'); tool(g, t, TX(k) + 1, 79); T(g, t.slice(0, 5), TX(k) + 9, 97, '#fff4dc', { align: 'c' }); });
+      R(g, 0, 70, 180, 40, '#8a6242'); R(g, 0, 70, 180, 2, INK); TOOLS.forEach((t, k) => { if (r.drag && r.drag.k === k) return; box(g, TX(k) - 9, 76, 36, 28, '#b08050'); tool(g, t, TX(k) + 1, 79); T(g, t, TX(k) + 9, 97, '#fff4dc', { align: 'c' }); });
       if (r.drag) tool(g, TOOLS[r.drag.k], r.drag.x - 8, r.drag.y - 8);
     },
     down(r, x, y) { if (y < 72) return; const k = TOOLS.findIndex((t, i) => Math.abs(x - TX(i) - 9) < 20); if (k >= 0) r.drag = { k, x, y }; },
@@ -196,10 +196,10 @@ function notice(E, ctx) {
     fits(r, p, cx, cy) { if (cx < 0 || cy < 0 || cx + p.w > GW || cy + p.h > GH) return false; return !r.P.some(q => q !== p && q.at && cx < q.at[0] + q.w && cx + p.w > q.at[0] && cy < q.at[1] + q.h && cy + p.h > q.at[1]); },
     piece(g, p, x, y, c, hi) { box(g, x, y, p.w * c, p.h * c, p.c, hi || INK); if (c > 8) { K.wrap(p.nm, Math.max(4, Math.floor(p.w * c / 4) - 1)).slice(0, 3).forEach((l, k) => T(g, l, x + 3, y + 4 + k * 7, INK)); K.disc(g, x + p.w * c / 2, y + 2, 1, BAD); } },
     draw(g, r, S) {
-      R(g, 0, 8, 180, 152, '#d8cdb8'); box(g, BX - 3, BY - 3, GW * C + 6, GH * C + 6, '#7a5a3c'); R(g, BX, BY, GW * C, GH * C, '#c9a877'); for (let k = 1; k < GW; k++) R(g, BX + k * C, BY, 1, GH * C, '#b8966a'); for (let k = 1; k < GH; k++) R(g, BX, BY + k * C, GW * C, 1, '#b8966a'); T(g, 'PUBLIC NOTICES', 90, 12, '#7a4a2b', { align: 'c' });
+      R(g, 0, 8, 180, 152, '#d8cdb8'); box(g, BX - 3, BY - 3, GW * C + 6, GH * C + 6, '#7a5a3c'); R(g, BX, BY, GW * C, GH * C, '#c9a877'); for (let k = 1; k < GW; k++) R(g, BX + k * C, BY, 1, GH * C, '#b8966a'); for (let k = 1; k < GH; k++) R(g, BX, BY + k * C, GW * C, 1, '#b8966a'); T(g, 'PUBLIC NOTICES', 8, 12, '#7a4a2b');
       r.P.forEach((p, k) => { if (r.drag && r.drag.p === p) return; if (p.at) this.piece(g, p, BX + p.at[0] * C, BY + p.at[1] * C, C); else { const t = TR(k); this.piece(g, p, t[0], t[1], 6); T(g, p.nm.split(' ')[0].slice(0, 7), t[0], t[1] + 34, '#7a6a55'); } });
       if (r.drag) { const p = r.drag.p, cx = Math.round((r.drag.x - r.drag.ox - BX) / C), cy = Math.round((r.drag.y - r.drag.oy - BY) / C), ok = this.fits(r, p, cx, cy); if (ok) R(g, BX + cx * C, BY + cy * C, p.w * C, p.h * C, '#ffffff66'); this.piece(g, p, r.drag.x - r.drag.ox, r.drag.y - r.drag.oy, C, ok ? GOOD : BAD); }
-      T(g, r.P.filter(p => p.at).length + ' OF 5 UP', 174, 150, INK, { align: 'r' });
+      T(g, r.P.filter(p => p.at).length + ' OF 5 UP', 174, 12, INK, { align: 'r' });
     },
     down(r, x, y) {
       const on = r.P.find(p => p.at && x >= BX + p.at[0] * C && x < BX + (p.at[0] + p.w) * C && y >= BY + p.at[1] * C && y < BY + (p.at[1] + p.h) * C); if (on) { r.drag = { p: on, x, y, ox: x - BX - on.at[0] * C, oy: y - BY - on.at[1] * C }; on.at = null; return; }

@@ -210,7 +210,7 @@ function gDial(E) {
 }
 
 /* ---------- 8. sheet (tier 3, the responsibility): what does Bean & Gone buy? ---------- */
-const NOTES = [['RAIN ALL DAY', { MILK: 2 }], ['MARKET DAY', { PASTRY: 3 }], ['BOOK CLUB', { OAT: 2 }], ['HEAT WAVE', { MILK: -1 }], ['SCHOOL TRIP', { PASTRY: 2 }], ['FOG, FERRY LATE', { BEANS: 1 }], ['HARBOR FESTIVAL', { BEANS: 2 }], ['QUIET MONDAY', { PASTRY: -2 }], ['SUKI HAS A DEADLINE', { OAT: 1 }], ['FIRST SNOW', { MILK: 3 }]];
+const NOTES = [['RAIN ALL DAY', { MILK: 2 }], ['MARKET DAY', { PASTRY: 3 }], ['BOOK CLUB', { OAT: 2 }], ['HEAT WAVE', { MILK: -1 }], ['SCHOOL TRIP', { PASTRY: 2 }], ['FOG, FERRY LATE', { BEANS: 1 }], ['HARBOR FESTIVAL', { BEANS: 2 }], ['QUIET MONDAY', { PASTRY: -2 }], ['SUKI: DEADLINE', { OAT: 1 }], ['FIRST SNOW', { MILK: 3 }]];
 function gSheet(E) {
   const g = base(E, 55), days = K.irnd(2, 3), notes = K.sample(NOTES, E.d > .6 ? 2 : 1), SEND = [50, 138, 80, 15];
   const rows = ['BEANS', 'MILK', 'OAT', 'PASTRY'].map(nm => { const use = K.irnd(1, 3), have = K.irnd(0, 3); let mod = 0; for (const nt of notes) mod += nt[1][nm] || 0; const need = Math.max(0, use * days + mod - have); let q = need; while (q === need) q = Math.max(0, need + K.irnd(-2, 2)); return { nm, use, have, need, q }; });
@@ -222,7 +222,7 @@ function gSheet(E) {
       E.cap(a === 1 ? 'Marlow reads it twice. Changes nothing.' : a >= .5 ? 'Marlow fixes one line in pencil.' : 'Marlow: "We would have run out of milk by ten."'); g.finish(g.mark(a, 24), 1.2); } };
   g.draw = c => {
     K.card(c, 3, 3, 104, 36); T(c, 'ORDER SHEET', 7, 7, INK); T(c, 'NEXT DELIVERY: ' + days + ' DAYS', 7, 15, BAD); T(c, 'ORDER = USE X DAYS', 7, 23, '#6b5a3a'); T(c, '+ NOTE - HAVE', 7, 30, '#6b5a3a');
-    box(c, 111, 3, 66, 36, '#ffe680'); T(c, 'NOTE:', 114, 6, '#8a5a2b'); let ny = 13; for (const nt of notes) { T(c, nt[0], 114, ny, INK); ny += 6; T(c, Object.keys(nt[1]).map(k2 => k2 + ' ' + (nt[1][k2] > 0 ? '+' : '') + nt[1][k2]).join(' '), 114, ny, BAD); ny += 7; }
+    box(c, 111, 3, 66, 36, '#ffe680'); T(c, 'NOTE:', 114, 6, '#8a5a2b'); let ny = 13; for (const nt of notes) { T(c, nt[0], 114, ny, INK); ny += 6; T(c, Object.keys(nt[1]).map(k2 => k2 + ' ' + (nt[1][k2] > 0 ? '+' : '') + nt[1][k2]).join(' '), 114, ny, BAD); ny += 6; }
     rows.forEach((r, i) => { const y = 44 + i * 23; R(c, 3, y - 2, 174, 21, i % 2 ? '#efe2c4' : '#f8eed6'); T(c, r.nm, 6, y + 1, INK); T(c, 'HAVE ' + r.have + '  USE ' + r.use + '/DAY', 6, y + 10, '#6b5a3a'); K.btn(c, minus(i), '-'); K.btn(c, plus(i), '+');
       T(c, r.q, 143, y + 3, sent ? (r.q === r.need ? GOOD : BAD) : INK, { align: 'c', s: 2 }); if (sent && r.q !== r.need) T(c, '(' + r.need + ')', 92, y + 5, GOOD); });
     K.btn(c, SEND, 'SEND ORDER', { col: LITE }); g.fx(c); };

@@ -177,10 +177,10 @@ function feed(E, ctx) {
     },
     draw(g, r, S) {
       R(g, 0, 8, 180, 22, '#3b4a7a'); crowd.forEach((c, k) => K.face(g, 6 + k * 25, 14 + (k % 2) * 3, c, r.good && r.nt > 0 ? 1 : 0)); R(g, 0, 30, 180, 3, '#8a8f99'); R(g, 0, 33, 180, 48, '#eef6fa'); R(g, 0, 78, 180, 32, '#5ab0d0'); R(g, 0, 78, 180, 2, '#a8dcf0');
-      r.P.slice().sort((a, b) => a.x - b.x).forEach(p => { const y = Y - (p.hop > 0 ? 4 : 0), big = p.nm === 'WADDLES'; K.sprite(g, PEN, PP, p.x - 7, y - (big ? 2 : 0), 2); if (big) { R(g, p.x - 7, y + 6, 14, 3, '#e05a3a'); R(g, p.x + 4, y + 8, 3, 6, '#e05a3a'); } if (p.nm === 'OLIVE') { R(g, p.x - 5, y - 2, 4, 3, '#4f7df0'); R(g, p.x + 1, y - 2, 4, 3, '#4f7df0'); } if (p.fed) tick(g, p.x - 4, y - 10, true); T(g, p.nm, p.x, y + 22, big ? '#b8452f' : p.nm === 'OLIVE' ? '#3a5ac0' : '#5b6a7a', { align: 'c' }); });
+      r.P.slice().sort((a, b) => a.x - b.x).forEach(p => { const y = Y - (p.hop > 0 ? 4 : 0), big = p.nm === 'WADDLES'; K.sprite(g, PEN, PP, p.x - 7, y - (big ? 2 : 0), 2); if (big) { R(g, p.x - 7, y + 6, 14, 3, '#e05a3a'); R(g, p.x + 4, y + 8, 3, 6, '#e05a3a'); } if (p.nm === 'OLIVE') { R(g, p.x - 5, y - 2, 4, 3, '#4f7df0'); R(g, p.x + 1, y - 2, 4, 3, '#4f7df0'); } if (p.fed) tick(g, p.x - 4, y - 10, true); if (big) T(g, p.nm, K.clamp(p.x, 16, 164), 34, '#b8452f', { align: 'c' }); else if (p.nm === 'OLIVE') T(g, p.nm, K.clamp(p.x, 12, 168), 41, '#3a5ac0', { align: 'c' }); });
       if (r.fly) { const f = r.fly.t / .5, x = K.lerp(150, r.fly.x1, f), y = K.lerp(98, Y, f) - Math.sin(f * 3.14) * 26; box(g, x - 5, y - 2, 10, 5, '#a8b8c8'); R(g, x + 5, y - 3, 2, 7, INK); }
       box(g, 138, 90, 26, 17, '#8a8f99'); R(g, 136, 90, 30, 2, INK); for (let k = 0; k < r.fish; k++) R(g, 141 + (k % 4) * 6, 93 + Math.floor(k / 4) * 6, 5, 3, '#a8b8c8'); T(g, r.fish + ' FISH', 132, 97, '#fff', { align: 'r' });
-      if (r.nt > 0) T(g, r.note, 90, 88, r.good ? '#1a5a24' : BAD, { align: 'c', bg: PAPER });
+      if (r.nt > 0) T(g, r.note, 66, 98, r.good ? '#1a5a24' : BAD, { align: 'c', bg: PAPER });
     },
     down(r, x, y) { if (r.fly || r.fish <= 0 || y < 34 || y > 86) return; let b = null, bd = 16; for (const p of r.P) { const d = Math.abs(p.x - x); if (d < bd) { bd = d; b = p; } } if (!b) return; r.fish--; r.fly = { x1: b.x, t: 0 }; },
     want(r) {

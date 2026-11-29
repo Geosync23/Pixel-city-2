@@ -14,7 +14,7 @@ import { rounds, R, box, INK, PAPER, GOOD, BAD, GOLD, T } from './_librarian_bas
 
 /* ---------- content ---------- */
 const LAY = [[[40, 34], [64, 62], [88, 34], [112, 62], [136, 34]], [[38, 60], [62, 34], [90, 58], [116, 32], [140, 58]], [[40, 30], [66, 46], [90, 68], [114, 46], [138, 30]]];
-const FILMS = ['HARBOR LIGHTS', 'MOBY DUCK', 'THE LONG TIDE', 'TWO FOR THE FERRY', 'GULL POINT', 'THE LAMP CAT', 'FOG ON DOCK STREET', 'A GLOVE ON THE QUAY', 'THE NIGHT TRAM', 'MAPLE AND SALT'];
+const FILMS = ['HARBOR LIGHTS', 'MOBY DUCK', 'THE LONG TIDE', 'TWO FOR A FERRY', 'GULL POINT', 'THE LAMP CAT', 'FOG ON DOCK ST.', 'THE GLOVE', 'THE NIGHT TRAM', 'MAPLE AND SALT'];
 const SCENE = [['#7ab8e8', '#2a7ab0', '#f2c230'], ['#f2a070', '#7a4a6a', '#fff4dc'], ['#3b4a7a', '#14142c', '#e8e4d8'], ['#a8dcf0', '#3fae5a', '#e05a3a']];
 const SLOTS = [['FRI NIGHT', 'THE NEW ONE EVERYBODY WANTS'], ['SAT MATINEE', 'FOR CHILDREN: RATED G'], ['SUN CLASSIC', 'THE OLDEST PRINT WE HAVE'], ['TUE 2-FOR-1', 'MUST BE IN THE BUILDING NOW']];
 function picture(g, x, y, w, h, sc, t) { R(g, x, y, w, h, sc[0]); R(g, x, y + h * .6, w, h * .4, sc[1]); K.disc(g, x + w * .75, y + h * .28, Math.max(2, h / 8), sc[2]); const bx = x + ((t * 9) % (w - 14)); R(g, bx, y + h * .58, 14, 3, INK); R(g, bx + 5, y + h * .58 - 5, 4, 5, '#fff'); }
@@ -76,7 +76,7 @@ function house(E, ctx) {
       const c = Math.max(0, Math.ceil(8 - S.age / step)), id = ideal(S.age), li = r.v[0], cu = r.v[1]; R(g, 0, 8, 180, 102, '#1a1420'); R(g, 6, 14, 132, 66, '#e8e4d8'); K.ring(g, 72, 47, 22, INK, 2); R(g, 72, 16, 1, 62, '#8a8f99'); R(g, 8, 47, 128, 1, '#8a8f99'); T(g, c, 66, 39, INK, { s: 3 });
       const w = Math.round(66 * (1 - cu)); R(g, 6, 14, w, 66, '#8a2a3a'); R(g, 138 - w, 14, w, 66, '#8a2a3a'); for (let x = 8; x < w; x += 6) { R(g, x, 14, 1, 66, '#6a1a2a'); R(g, 138 - x, 14, 1, 66, '#6a1a2a'); } R(g, 4, 80, 136, 6, '#5a3a22');
       g.globalAlpha = (1 - li) * .6; R(g, 0, 8, 142, 102, '#000'); g.globalAlpha = 1; for (let k = 0; k < 5; k++) { K.disc(g, 16 + k * 26, 98, 5, '#2a2030'); if (li > .3) R(g, 14 + k * 26, 90, 4, 3, '#f2c230'); }
-      [[LX, 'LIGHTS', 0], [CX, 'CURTAIN', 1]].forEach(s => { R(g, s[0] - 2, Y0, 4, Y1 - Y0, '#5b5566'); const iy = K.lerp(Y1, Y0, id[s[2]]), vy = K.lerp(Y1, Y0, r.v[s[2]]); R(g, s[0] - 8, iy - 1, 16, 2, GOLD); box(g, s[0] - 7, vy - 5, 14, 10, Math.abs(r.v[s[2]] - id[s[2]]) < .12 ? '#bfe8b0' : '#fff'); T(g, s[1].slice(0, 4), s[0], 100, '#cfd6ff', { align: 'c' }); });
+      [[LX, 'LIGHTS', 0], [CX, 'CURTAIN', 1]].forEach(s => { R(g, s[0] - 2, Y0, 4, Y1 - Y0, '#5b5566'); const iy = K.lerp(Y1, Y0, id[s[2]]), vy = K.lerp(Y1, Y0, r.v[s[2]]); R(g, s[0] - 8, iy - 1, 16, 2, GOLD); box(g, s[0] - 7, vy - 5, 14, 10, Math.abs(r.v[s[2]] - id[s[2]]) < .12 ? '#bfe8b0' : '#fff'); T(g, s[1], s[0] + 9, s[2] ? 100 : 12, '#cfd6ff', { align: 'r' }); });
     },
     set(r, x, y) { if (r.d < 0) return; r.v[r.d] = K.clamp((Y1 - y) / (Y1 - Y0)); },
     down(r, x, y) { r.d = x > 159 ? 1 : x > 140 ? 0 : -1; this.set(r, x, y); },

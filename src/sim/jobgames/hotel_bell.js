@@ -106,7 +106,7 @@ function gWhere(E) {
 /* ---------- 6. lost (tier 2): "it is not in the book". It is. Under another name ---------- */
 const ALIAS = ['HARBOR FREIGHT CO.', 'GAZETTE, TRAVEL DESK', 'SYMPHONY HALL, GUEST', 'WEDDING PARTY, B.', 'CITY HALL, VISITOR', 'DR. L., CONFERENCE', 'MUSEUM, LENDER', 'AQUARIUM, VET'];
 function gLost(E) {
-  const g = base(E, 40), who = K.pick(GUESTS), day = K.irnd(10, 24), nights = K.irnd(1, 4), beds = K.irnd(1, 2), al = K.sample(ALIAS, 3), rr = i => [3, 40 + i * 13, 174, 12];
+  const g = base(E, 40), who = K.pick(GUESTS), day = K.irnd(10, 24), nights = K.irnd(1, 4), beds = K.irnd(1, 2), al = K.sample(ALIAS, 3), rr = i => [3, 38 + i * 11, 174, 11];
   const mk = (nm, d, n, b) => ({ nm, d, n, b }), rows = K.shuffle([mk(al[0], day, nights, beds)].concat([mk(al[1], day, nights, 3 - beds), mk(al[2], day + 1, nights, beds), mk(K.pick(GUESTS.filter(q => q !== who)), day, nights % 4 + 1, beds), mk(K.pick(GUESTS.filter(q => q !== who)), day - 1, nights, beds), mk(who.split(' ')[0] + ' ' + who.split(' ').slice(1).join(' ').slice(0, 3) + '...', day - 7, nights, beds)].slice(0, E.d > .4 ? 5 : 4)));
   const right = rows.findIndex(q => q.nm === al[0]); let res = '', tries = 0;
   g.timeup = () => g.finish(0);
@@ -114,7 +114,7 @@ function gLost(E) {
   g.down = (x, y) => { if (g.busy()) return; const i = rows.findIndex((q, k) => K.hit(rr(k), x, y)); if (i < 0) return; if (i === right) { g.good(x, y); res = 'THERE YOU ARE.'; E.cap(tries ? 'Found. Odile: "Let me see what can be done." You saw. Eventually.' : 'Odile: "Never say it is not in the book. Say: under which name, I wonder."'); g.finish(g.mark(K.clamp(1 - tries * .3, .2, 1), 14), 1.1); }
     else { tries++; g.bad(x, y); const q = rows[i]; res = q.d !== day ? 'WRONG DATE' : q.n !== nights ? 'WRONG NIGHTS' : 'WRONG BEDS'; rows[i].x = 1; } };
   g.draw = c => { K.card(c, 3, 2, 174, 26); T(c, who + ': "I HAVE A BOOKING."', 6, 5, INK); T(c, 'ARRIVING THE ' + day + 'TH. ' + nights + ' NIGHT' + (nights > 1 ? 'S' : '') + '. ' + beds + ' BED' + (beds > 1 ? 'S' : '') + '.', 6, 12, BAD); T(c, res || '"MY OFFICE MADE IT. NOT ME."', 6, 19, res ? (res[0] === 'T' ? GOOD : BAD) : DIM);
-    T(c, 'BOOKED AS', 5, 32, DIM); T(c, 'DAY', 108, 32, DIM); T(c, 'NTS', 130, 32, DIM); T(c, 'BEDS', 152, 32, DIM); rows.forEach((q, i) => { const r = rr(i); R(c, r[0], r[1], r[2], r[3] - 1, q.x ? '#f3b0a8' : g.busy() && i === right ? LITE : i % 2 ? '#efe2c4' : '#fff4dc'); T(c, q.nm, 5, r[1] + 3, INK); T(c, q.d, 112, r[1] + 3, INK); T(c, q.n, 134, r[1] + 3, INK); T(c, q.b, 158, r[1] + 3, INK); });
+    T(c, 'BOOKED AS', 5, 31, DIM); T(c, 'DAY', 108, 31, DIM); T(c, 'NTS', 130, 31, DIM); T(c, 'BEDS', 152, 31, DIM); rows.forEach((q, i) => { const r = rr(i); R(c, r[0], r[1], r[2], r[3] - 1, q.x ? '#f3b0a8' : g.busy() && i === right ? LITE : i % 2 ? '#efe2c4' : '#fff4dc'); T(c, q.nm, 5, r[1] + 2, INK); T(c, q.d, 112, r[1] + 2, INK); T(c, q.n, 134, r[1] + 2, INK); T(c, q.b, 158, r[1] + 2, INK); });
     g.fx(c); };
   g.want = () => (g.busy() ? NO : mid(rr(right)));
   return g;

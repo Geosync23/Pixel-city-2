@@ -57,7 +57,7 @@ function register(E, ctx) {
 function lesson(E, ctx) {
   const lv = ctx.level, L = (ctx.data && LESSONS.find(l => l[0] === ctx.data.topic)) || K.pick(LESSONS), NQ = lv >= 2 ? 6 : 5, sd = seeds(8), TALK = [50, 93, 80, 15], WIN = [150, 12, 26, 24], DOOR = [4, 12, 22, 28], jun = K.irnd(0, 7), fuse = K.lerp(4.4, 3, E.d);
   E.cap('Hold Explain. Then call on somebody with a hand up who has not answered yet. Tap a daydreamer to bring them back.');
-  const pos = k => [26 + (k % 4) * 36, 44 + Math.floor(k / 4) * 24];
+  const pos = k => [26 + (k % 4) * 36, 47 + Math.floor(k / 4) * 23];
   return rounds(E, { n: 1, time: 56, steady: true, by: 30, pause: 1.4,
     make() { return { q: 0, stage: 'talk', bar: 0, hold: false, att: 1, attSum: 0, attN: 0, ans: {}, hands: [], know: -1, dream: -1, dreamAt: K.rnd(.5, 1.6), askT: 0, qs: [], note: '', nt: 0, good: true, evt: null, evtDone: lv < 2, evtQ: lv >= 2 ? K.irnd(2, 3) : 99, wx: 90, wy: 30 }; },
     update(r, dt, S) {
@@ -82,7 +82,7 @@ function lesson(E, ctx) {
       if (r.evt) { if (r.evt.kind === 'wasp') { const x = r.evt.out > 0 ? K.lerp(WIN[0] + 12, r.wx, r.evt.out) : r.wx, y = r.evt.out > 0 ? K.lerp(WIN[1] + 10, r.wy, r.evt.out) : r.wy; R(g, x - 2, y - 1, 5, 3, '#f2c230'); R(g, x, y - 1, 1, 3, INK); R(g, x - 1, y - 3, 3, 2, '#fff'); if (Math.floor(S.age * 4) % 2) K.ring(g, WIN[0] + 13, WIN[1] + 12, 18, GOLD, 2); }
         else { if (Math.floor(S.age * 5) % 2) R(g, 0, 8, 180, 3, BAD); T(g, 'DRILL!', 90, 40, BAD, { align: 'c', bg: PAPER }); } T(g, r.evt.kind === 'wasp' ? 'OPEN THE WINDOW >' : '< LINE UP AT THE DOOR', 90, 97, BAD, { align: 'c', bg: PAPER }); }
       else K.btn(g, TALK, r.stage === 'ask' ? 'WHO CAN SHOW ME?' : r.hold ? 'EXPLAINING...' : 'HOLD: EXPLAIN', { on: r.hold, col: r.stage === 'ask' ? '#fff' : '#ffd84a', dim: r.stage === 'ask' });
-      K.bar(g, 132, 96, 44, r.att); T(g, 'ATTENTION', 176, 102, INK, { align: 'r' }); if (r.nt > 0) T(g, r.note, 90, 86, r.good ? '#1a5a24' : BAD, { align: 'c', bg: PAPER });
+      K.bar(g, 132, 96, 44, r.att); T(g, 'ATTENTION', 176, 102, INK, { align: 'r' }); if (r.nt > 0) T(g, r.note, 88, 40, r.good ? '#1a5a24' : BAD, { align: 'c', bg: PAPER });
     },
     down(r, x, y, S) {
       if (r.evt) { if (r.evt.out > 0) return; const b = r.evt.kind === 'wasp' ? WIN : DOOR; if (K.hit(b, x, y, 6)) { r.evt.out = 1; r.note = r.evt.kind === 'wasp' ? '"HE WAS ONLY VISITING."' : 'TWENTY TWO PAIRS OF SHOES'; r.good = true; r.nt = 1.2; r.att += .12; S.spark(x, y, true); E.cap('Back to the lesson. Hold Explain.'); } return; }
@@ -245,7 +245,7 @@ function parents(E, ctx) {
     draw(g, r, S) {
       R(g, 0, 8, 180, 152, '#3b4a7a'); K.card(g, 4, 10, 84, 32, PAPER); T(g, 'RECORD: ' + r.kid, 8, 13, '#b8452f'); r.rec.forEach((q, k) => { T(g, q[0], 8, 21 + k * 7, INK); T(g, q[1], 85, 21 + k * 7, q[1] === 'STRONG' ? '#3a7a34' : q[1] === 'WOBBLY' ? '#b8452f' : '#7a6a55', { align: 'r' }); });
       const ok = S.fb > 0 && S.ok; K.face(g, 94, 12, r.face, S.fb > 0 ? (ok ? 1 : -1) : 0); K.face(g, 108, 13, r.face + 913, S.fb > 0 ? (ok ? 1 : -1) : 0); K.bubble(g, 92, 27, 86, K.wrap(r.ask, 20).slice(0, 2), { tail: false });
-      ['FIRST', 'THEN', 'LAST'].forEach((l, k) => { const b = SX(k), c = r.slots[k]; box(g, b[0], b[1], b[2], b[3], c >= 0 ? '#ffe9a8' : '#5a6aa0', S.fb > 0 ? (c >= 0 && r.cards[c].k === k ? GOOD : BAD) : INK); T(g, c >= 0 ? r.cards[c].t.slice(0, 8) : l, b[0] + 18, b[1] + 6, c >= 0 ? INK : '#cfd6ff', { align: 'c' }); });
+      ['FIRST', 'THEN', 'LAST'].forEach((l, k) => { const b = SX(k), c = r.slots[k]; box(g, b[0], b[1], b[2], b[3], c >= 0 ? '#ffe9a8' : '#5a6aa0', S.fb > 0 ? (c >= 0 && r.cards[c].k === k ? GOOD : BAD) : INK); T(g, l, b[0] + 18, b[1] + 6, c >= 0 ? INK : '#cfd6ff', { align: 'c' }); if (c >= 0) tick(g, b[0] + 27, b[1] + 1, true); });
       K.btn(g, SAY, 'SAY IT', { col: r.slots.every(v => v >= 0) ? '#ffd84a' : '#fff', dim: r.slots.some(v => v < 0) });
       r.cards.forEach((c, k) => { const y = CY(k), at = r.slots.indexOf(k); box(g, 4, y, 172, 14, at >= 0 ? '#ffe9a8' : PAPER, S.fb > 0 && c.k >= 0 ? GOOD : INK); T(g, c.t, 22, y + 5, INK); if (at >= 0) { K.disc(g, 12, y + 7, 5, '#b8452f'); T(g, at + 1, 11, y + 5, '#fff'); } });
     },

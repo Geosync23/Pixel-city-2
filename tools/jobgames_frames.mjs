@@ -1,12 +1,12 @@
 // jobgames_frames.mjs — the LATE-STATE picture audit for the job station games (docs/JOBS_OVERHAUL.md). Phone size 390 x 844, source tree, ?jobwip=1.
-//   node tools/jobgames_frames.mjs <jobId> [--game id] [--level n]
+//   node tools/jobgames_frames.mjs <jobId> [--game id] [--level n] [--result]   (--result: also save the frames of the result veil as _r1, _r2 ... and print how long it stayed)
 // For every game of the job (at its tier's level): the bot plays it at human speed while a frame of the game sheet is kept every ~300 ms. Saved:
 //   out/shots/jgf_<job>_<game>_1.png  about 35 % through      _2.png  about 70 %      _3.png  the last state before the result      _4.png  after a deliberately WRONG input
 // and contact sheets out/shots/jgf_<job>_sheet<k>.png (4 games per sheet; columns 35 % / 70 % / last / wrong). Needs python3 with PIL for the sheets.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { execFileSync } from 'node:child_process';
 import { ROOT } from './artfiles.mjs'; import { genModules } from './modules.mjs';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
-const a = process.argv.slice(2), job = a.find(x => !x.startsWith('--')), val = f => { const i = a.indexOf('--' + f); return i >= 0 ? a[i + 1] : null; };
+const a = process.argv.slice(2), job = a.find(x => !x.startsWith('--')), val = f => { const i = a.indexOf('--' + f); return i >= 0 ? a[i + 1] : null; }, has = f => a.includes('--' + f);
 if (!job) { console.log('usage: node tools/jobgames_frames.mjs <jobId> [--game id] [--level n]'); process.exit(2); }
 genModules();
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.json': 'application/json' };
@@ -38,9 +38,9 @@ async function act(s, wrong) {
 }
 /** play one game at human speed; -> frames [{ png, done }] */
 async function play(id, lvl) {
-  await open(id, lvl); const fr = []; let holding = false, last = 0; const t0 = Date.now();
-  while (Date.now() - t0 < 100000) { let png = null; if (Date.now() - last > 300) { png = await frame(); last = Date.now(); } const s = await snap(); if (!s) break; if (png && !s.counting) fr.push({ png, done: s.done });
-    if (s.done || s.counting) { await sleep(60); continue; } const w = s.w;
+  await open(id, lvl); const fr = []; let holding = false, last = 0, tDone = 0; const t0 = Date.now(); fr.hold = 0;
+  while (Date.now() - t0 < 100000) { let png = null; if (Date.now() - last > 300) { png = await frame(); last = Date.now(); } const s = await snap(); if (!s) { if (tDone) fr.hold = Date.now() - tDone; break; } if (s.done && !tDone) { tDone = Date.now(); last = 0; } if (s.done && Date.now() - last > 140) { png = await frame(); last = Date.now(); } if (png && !s.counting) fr.push({ png, done: s.done, at: tDone ? Date.now() - tDone : 0 });
+    if (s.done || s.counting) { await sleep(30); continue; } const w = s.w;
     if (holding && (w.type !== 'hold' || w.release || !w.ready)) { await M.up(); holding = false; await sleep(60); continue; } if (!w.ready) { await sleep(50); continue; }
     if (w.type === 'hold' && s.a) { if (!holding) { await M.move(s.a.x, s.a.y); await M.down(); holding = true; } else await sleep(20); continue; } if (await act(s, false)) await sleep(330); else await sleep(50); }
   if (holding) await M.up(); if (await pg.evaluate(() => !!G.minigame.MG.cur)) await close(); else await sleep(250); return fr;
@@ -56,7 +56,8 @@ const only = val('game'), files = [];
 for (const g of info) { if (only && g.id !== only) continue; const lvl = val('level') ? +val('level') : g.tier, fr = await play(g.id, lvl), live = fr.filter(f => !f.done), pick = q => (live.length ? live[Math.min(live.length - 1, Math.floor(live.length * q))].png : null);
   const set = [pick(.35), pick(.7), live.length ? live[live.length - 1].png : null, await wrong(g.id, lvl)], row = [];
   set.forEach((png, i) => { const f = path.join(OUT, `jgf_${job}_${g.id}_${i + 1}.png`); if (png) { fs.writeFileSync(f, png); row.push(f); } else row.push(''); }); files.push(g.id + '|' + row.join('|'));
-  console.log(`  ${g.id.padEnd(12)} L${lvl}  ${fr.length} frames (${live.length} in play)`); }
+  const res = fr.filter(f => f.done); if (has('result')) res.forEach((f, i) => fs.writeFileSync(path.join(OUT, `jgf_${job}_${g.id}_r${i + 1}.png`), f.png));
+  console.log(`  ${g.id.padEnd(12)} L${lvl}  ${fr.length} frames (${live.length} in play, ${res.length} of the result at ${res.map(f => f.at).join('/')} ms; result shown about ${fr.hold} ms)`); }
 if (errs.length) console.log('  page errors: ' + [...new Set(errs)].slice(0, 4).join(' | '));
 await br.close(); srv.close();
 const py = `

@@ -64,16 +64,16 @@ function postGame(E, ctx) {
     draw(g, S) {
       const r = S.r, px = X0 + Math.min(S.e, 9.6) * PX; K.R(g, 0, 0, 180, 110, '#3a3644'); airBar(g, ctx); K.R(g, X0, 30, 164, 26, '#24212c');
       for (let x = 0; x < 164; x += 3) { const t = x / PX, h = t > r.tv ? 8 + Math.abs(Math.sin(x * .7)) * 10 : 3 + Math.abs(Math.sin(x * .4)) * 5 + (r.stab && t >= r.stab[0] && t <= r.stab[1] ? 9 : 0); K.R(g, X0 + x, 43 - h / 2, 2, h, t > r.tv ? '#e0527a' : r.stab && t >= r.stab[0] && t <= r.stab[1] ? '#f28a30' : '#5fb84f'); }
-      const vx = X0 + r.tv * PX; K.R(g, vx, 24, 1, 34, AMBER); K.text(g, 'VOCAL', vx + 2, 22, AMBER); if (r.stab) K.text(g, 'HORNS', X0 + r.stab[0] * PX, 59, '#f28a30');
+      const vx = X0 + r.tv * PX; K.R(g, vx, 28, 1, 30, AMBER); K.text(g, 'VOCAL', Math.min(vx + 2, 150), 31, AMBER, { bg: '#24212c' }); if (r.stab) K.text(g, 'HORNS', X0 + r.stab[0] * PX, 59, '#f28a30');
       K.R(g, px, 28, 1, 30, '#ffffff'); [0, 1].forEach(k => { if (k && !two) return; const y = 66 + k * 7, on = r.k === k, x0 = on ? X0 + r.t0 * PX : px; K.R(g, x0, y, r.L[k] * PX, 5, on ? '#8fb4f0' : r.t0 >= 0 ? '#4a4856' : k ? '#6a8ab8' : '#8fb4f0'); if (on) K.R(g, x0, y, Math.min(r.L[k], S.e - r.t0) * PX, 5, '#ffffff'); });
-      K.text(g, r.text.slice(0, 43), 90, 17, '#dfe9f2', { align: 'c' }); K.btn(g, two ? BT[0] : [40, 84, 100, 22], two ? 'SHORT LINE' : 'TALK', { dim: r.t0 >= 0, col: '#bfe8a8' }); if (two) K.btn(g, BT[1], 'LONG LINE', { dim: r.t0 >= 0, col: '#8fb4f0' });
+      K.wrap(r.text, 34).slice(0, 2).forEach((l, i) => K.text(g, l, 90, 16 + i * 7, '#dfe9f2', { align: 'c' })); K.btn(g, two ? BT[0] : [40, 84, 100, 22], two ? 'SHORT LINE' : 'TALK', { dim: r.t0 >= 0, col: '#bfe8a8' }); if (two) K.btn(g, BT[1], 'LONG LINE', { dim: r.t0 >= 0, col: '#8fb4f0' });
     },
     down(x, y, S) { const r = S.r; if (r.t0 >= 0) return; const k = two ? BT.findIndex(q => K.hit(q, x, y, 1)) : K.hit([40, 84, 100, 22], x, y, 2) ? 0 : -1; if (k < 0) return; r.k = k; r.t0 = S.e; },
     want(S) { const r = S.r; if (r.t0 >= 0) return { ready: false }; const k = two && r.stab && r.tv - r.stab[1] >= r.L[1] + .3 ? 1 : 0, lead = r.tv - r.L[k] - S.e; if (lead > .42 || lead < .12) return { ready: false }; return { type: 'tap', x: two ? BT[k][0] + 39 : 90, y: 95, ready: true }; } });
 }
 
 /* ---------------------------------------------------------------- 3. pull the next hour ---------------------------------------------------------------- */
-const ART = ['THE GULLS', 'MISS OPAL', 'DOCKSIDE 5', 'L. MARROW', 'THE KETTLES'], ARTC = ['#d8342e', '#3b82d6', '#3fae5a', '#a66bea', '#f28a30'];
+const ART = ['GULLS', 'OPAL', 'DOCK 5', 'MARROW', 'KETTLES'], ARTC = ['#d8342e', '#3b82d6', '#3fae5a', '#a66bea', '#f28a30'];
 function pullGame(E, ctx) {
   const N = ctx.tier >= 3 ? 5 : 4, rect = j => [4 + (j % 4) * 43, 56 + Math.floor(j / 4) * 27, 41, 25], srect = k => [4 + k * (172 / N), 26, 172 / N - 2, 24];
   E.cap('Fill the hour card left to right: each slot wants that many dots of energy, and no artist plays twice. Tap a filled slot to take it back.');
@@ -85,7 +85,7 @@ function pullGame(E, ctx) {
     draw(g, S) {
       const r = S.r; K.R(g, 0, 0, 180, 110, '#6a4028'); airBar(g, ctx); K.text(g, 'THE HOUR CARD', 4, 18, '#f4e9cf');
       r.need.forEach((e, k) => { const q = srect(k), rec = r.recs.find(x => x.at === k); K.box(g, q[0], q[1], q[2], q[3], rec ? ARTC[rec.a] : k === r.k ? '#fff0b8' : '#f4e9cf'); for (let i = 0; i < e; i++) K.R(g, q[0] + 3 + i * 5, q[1] + 3, 3, 3, K.INK); if (rec) K.text(g, ART[rec.a].slice(0, Math.floor(q[2] / 4) - 1), q[0] + 3, q[1] + 14, '#ffffff'); else K.text(g, e + ' DOTS', q[0] + 3, q[1] + 14, '#8a8272'); });
-      r.recs.forEach((rec, j) => { if (rec.at >= 0) return; const q = rect(j); K.box(g, q[0], q[1], q[2], q[3], rec.bad > 0 ? '#f8b0a8' : '#fff4dc'); K.R(g, q[0] + 1, q[1] + 1, 4, q[3] - 2, ARTC[rec.a]); for (let i = 0; i < rec.e; i++) K.R(g, q[0] + 8 + i * 5, q[1] + 3, 3, 3, K.INK); K.text(g, ART[rec.a].slice(0, 8), q[0] + 8, q[1] + 10, ARTC[rec.a]); K.text(g, rec.t.slice(0, 8), q[0] + 8, q[1] + 17, '#8a8272'); });
+      r.recs.forEach((rec, j) => { if (rec.at >= 0) return; const q = rect(j); K.box(g, q[0], q[1], q[2], q[3], rec.bad > 0 ? '#f8b0a8' : '#fff4dc'); K.R(g, q[0] + 1, q[1] + 1, 4, q[3] - 2, ARTC[rec.a]); for (let i = 0; i < rec.e; i++) K.R(g, q[0] + 8 + i * 5, q[1] + 3, 3, 3, K.INK); K.text(g, ART[rec.a], q[0] + 8, q[1] + 12, ARTC[rec.a]); });
     },
     tick(dt, S) { for (const q of S.r.recs) if (q.bad > 0) q.bad -= dt; },
     down(x, y, S) { const r = S.r, k = r.need.findIndex((_, i) => K.hit(srect(i), x, y)); if (k >= 0) { const rec = r.recs.find(q => q.at === k); if (rec && k === r.k - 1) { rec.at = -1; r.k--; } return; }

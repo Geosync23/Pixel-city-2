@@ -54,14 +54,14 @@ function liftGame(E, ctx) {
 
 /* ---------------------------------------------------------------- 2. the curtain: the belt will not wait ---------------------------------------------------------------- */
 function beltGame(E, ctx) {
-  const tier = ctx.tier, nf = tier >= 3 ? 4 : 3, fl = K.sample(FLIGHTS, nf), rush = tier >= 2, nb = nf + (rush ? 1 : 0), bw = Math.floor(176 / nb), N = Math.round(7 + 4 * E.d), gap = 1.7 - .6 * E.d, speed = 32 + 26 * E.d, CC = ['#e05a3a', '#4f7df0', '#3fae5a', '#a66bea', '#ff9a3a'];
+  const tier = ctx.tier, nf = tier >= 3 ? 4 : 3, fl = K.sample(FLIGHTS, nf), rush = tier >= 2, nb = nf + (rush ? 1 : 0), bw = Math.floor(176 / nb), N = Math.round(7 + 4 * E.d), gap = 1.45 - .45 * E.d, speed = 32 + 26 * E.d, CC = ['#e05a3a', '#4f7df0', '#3fae5a', '#a66bea', '#ff9a3a'];
   const brect = k => [2 + k * bw, 84, bw - 2, 24];
   E.cap(rush ? 'Read the tag, not the bag. An orange RUSH tag goes to the RUSH cart, whatever else it says.' : 'Read the tag, not the bag. Tap the cart for the bag in the gold frame.');
   const live = S => S.r.bags.filter(b => b.st === 0 && S.e >= b.t0 && b.px > 0).sort((a, b) => b.px - a.px)[0] || null;
   return shell(E, { n: 1, secs: 50, pause: 1,
-    start() { const bags = []; for (let i = 0; i < N; i++) { const f = K.irnd(0, nf - 1), x = rush && Math.random() < .24; bags.push({ f, x, to: x ? nf : f, t0: .3 + i * gap, kind: K.pick(KINDS), hue: K.pick(HUEK), st: 0, ok: 0, px: -30, fy: 0, tx: 0 }); } return { bags, good: 0, done: 0 }; },
+    start() { const bags = []; for (let i = 0; i < N; i++) { const f = K.irnd(0, nf - 1), x = rush && Math.random() < .24; bags.push({ f, x, to: x ? nf : f, t0: .3 + i * gap, kind: K.pick(KINDS), hue: K.pick(HUEK), st: 0, ok: 0, px: -14, fy: 0, tx: 0 }); } return { bags, good: 0, done: 0 }; },
     tick(dt, S) { const r = S.r;
-      for (const b of r.bags) { if (b.st === 0 && S.e >= b.t0) { b.px = -30 + (S.e - b.t0) * speed; if (b.px > 176) { b.st = 2; r.done++; S.buzz(); E.cap('One went round again. Lena heard it.'); } } else if (b.st === 1) { b.fy += dt * 170; b.px += (b.tx - 14 - b.px) * Math.min(1, dt * 8); if (b.fy > 44) b.st = 2; } }
+      for (const b of r.bags) { if (b.st === 0 && S.e >= b.t0) { b.px = -14 + (S.e - b.t0) * speed; if (b.px > 176) { b.st = 2; r.done++; S.buzz(); E.cap('One went round again. Lena heard it.'); } } else if (b.st === 1) { b.fy += dt * 170; b.px += (b.tx - 14 - b.px) * Math.min(1, dt * 8); if (b.fy > 44) b.st = 2; } }
       if (r.done >= N && r.bags.every(b => b.st === 2)) { S.t = S.secs; S.end(r.good / N - .001, 90, 60); } },
     draw(g, S) {
       const r = S.r, a = S.wait > 0 ? null : live(S); K.R(g, 0, 0, 180, 110, '#c8ccc8'); K.R(g, 0, 40, 180, 16, '#3a3f4c'); for (let x = -((S.e * speed) % 12); x < 180; x += 12) K.R(g, x, 41, 2, 14, '#565c6c');
@@ -176,7 +176,7 @@ function rampGame(E, ctx) {
 const TR_SAY = ['MY BAG IS NOT ON THE BELT. IT IS NOT ANYWHERE.', 'I WATCHED EVERY BAG COME OFF. NOT MINE.', 'IT HAS MY SUIT IN IT. THE WEDDING IS AT FOUR.', 'THE SCREEN SAYS DELIVERED. DELIVERED WHERE?', 'I FLEW HERE. MY BAG, IT SEEMS, DID NOT.', 'YOU PEOPLE LOST IT IN NINETEEN NINETY TOO.', 'IT IS A SMALL BAG. HOW FAR CAN IT GET?', 'PLEASE. IT HAS THE DOG\'S MEDICINE IN IT.'];
 function traceGame(E, ctx) {
   const rrect = k => [4, 68 + k * 17, 172, 15]; let lastE = -1;
-  E.cap('Lena: "Read the tag, not the bag. Then read the log. Tap the first line that is wrong."');
+  E.cap('Lena: "Read the tag, then read the log." Tap the FIRST line that is wrong: everything after it only follows the mistake.');
   return shell(E, { n: 3, secs: 15 - 3.5 * E.d,
     start() { const [a, b] = K.sample(FLIGHTS, 2), sa = K.irnd(1, 4), sb = K.irnd(5, 9); let e = K.irnd(0, 3); if (e === lastE) e = (e + 1) % 4; lastE = e; const tagNo = K.irnd(1000, 9999);
       const rows = ['CHECK-IN: TAG ' + a[0] + ' ' + (e === 0 ? b[1] : a[1]), 'CURTAIN: TO CART ' + (e === 1 || e === 0 ? b[0] : a[0]), 'TUG: CART ' + (e <= 1 ? b[0] : a[0]) + ' TO STAND ' + (e <= 2 ? sb : sa), 'LOADED: HOLD OF ' + (e <= 3 ? b[0] : a[0])];
@@ -186,7 +186,7 @@ function traceGame(E, ctx) {
       K.card(g, 4, 28, 84, 36); K.R(g, 5, 29, 82, 8, '#f2c230'); K.text(g, 'THEIR STUB', 8, 31, K.INK); K.text(g, 'FLIGHT ' + r.a[0], 8, 42, K.INK); K.text(g, 'TO ' + r.a[1] + '  NO ' + r.tagNo, 8, 51, K.INK);
       K.card(g, 92, 28, 84, 36, '#eaf6fb'); K.R(g, 93, 29, 82, 8, '#3b82d6'); K.text(g, 'STANDS TODAY', 96, 31, '#ffffff'); K.text(g, r.a[0] + ' ' + r.a[1] + ': ' + r.sa, 96, 42, K.INK); K.text(g, r.b[0] + ' ' + r.b[1] + ': ' + r.sb, 96, 51, K.INK);
       r.rows.forEach((t, k) => { const q = rrect(k); K.R(g, q[0], q[1], q[2], q[3], '#24212c'); K.text(g, (k + 1) + ' ' + t, q[0] + 4, q[1] + 5, '#8fe08a'); if (S.wait > 0 && k === r.ans) frame(g, q, K.GOOD); else if (S.wait > 0 && k === r.pick) frame(g, q, K.BAD); });
-      K.text(g, 'TAP THE FIRST LINE THAT IS WRONG', 90, 142, K.INK, { align: 'c' }); K.text(g, 'EVERYTHING AFTER IT FOLLOWS THE MISTAKE', 90, 150, '#8a8272', { align: 'c' });
+      K.text(g, 'TAP THE FIRST LINE THAT IS WRONG', 90, 144, K.INK, { align: 'c' });
     },
     down(x, y, S) { const k = S.r.rows.findIndex((_, i) => K.hit(rrect(i), x, y)); if (k < 0) return; S.r.pick = k; S.end(k === S.r.ans ? 1 : 0, x, y); },
     want(S) { const q = rrect(S.r.ans); return { type: 'tap', x: q[0] + 86, y: q[1] + 7, ready: true }; } });

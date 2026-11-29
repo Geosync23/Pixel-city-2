@@ -127,3 +127,39 @@ read at that moment (the title, the question bubble, the header of the card). Su
 - grocery_clerk (the lead's): looked at, nothing found.
 - After the fixes: all games of the ten edited jobs rerun with jobgames_check (150 bot runs, ALL PASS), and the fixed games re-framed and looked at once more. The fishmonger auction result now goes to the caption line.
 - Not rerun after these layout edits: the bot shifts.
+
+## Uniforms: done (2026-11-29)
+The ten `UNI` rows and `JOB_WEAR` entries above are now in `src/sim/_jobstory_wear.js`, unchanged. Each was looked at on the player at phone size, front and back, on shift with `?jobwip=1`:
+fishmonger (white apron, navy beanie, yellow boots), gardener (green apron, brown trousers), usher (dark blazer, gold lanyard), postal clerk (pale blue shirt, navy tie), lifeguard (red tee and shorts, white visor, whistle),
+stagehand (all black, headphones), lighthouse keeper (yellow jacket, navy beanie), city clerk (gray cardigan, lanyard), software developer (hoodie, headphones, own trousers), projectionist (maroon blazer, bow tie). No piece needed changing.
+`G.wardrobe.restore()` (called by the shift end in sim/jobs.js line 161) puts the player's own look back: only the spec version counter differs. The unused `uniform:` strings in the data rows are harmless
+(jobs.js sets `uniform: null` for these rows). `node tools/jobs_check.mjs` and `node src/data/validate.mjs` pass.
+Not checked: a full played shift ending by the clock (only restore() itself), and the looks on other body types / genders than the test player's.
+
+## Level 4 frames: worker A's 11 jobs + grocery_clerk
+All 24 sheets looked at (`node tools/jobgames_frames.mjs <job> --level 4`; the jgf_ files of these 12 jobs are now the level 4 ones). Fixed:
+- barista `sheet`: with two notes the fourth line sat on the note's border and "SUKI HAS A DEADLINE" was cut; tighter lines, shorter note.
+- bartender `slide`: "PULL BACK TO" ran into the timer bar; now a short "< PULL" beside the notches.
+- gull_cook `board`: the order badge covered the word TABLE; the label itself now reads "FIRE 1", "FIRE 2".
+- florist `van` (6 pots): TALL / LILY printed over the plants; one-letter tags plus a legend. `cooler` (6 buckets): "5 DAYS" touched the bucket edges; "5 D" plus a legend.
+- hotel_bell `lost` (6 bookings): the sixth row was under the timer bar; closer rows.
+- conservatory_gardener `clock`: the result word sat on the timer bar; moved above the button, the right hours go to the caption.
+- arena_usher `post`: the posted usher's name was green on green; now ink on white.
+- grocery_clerk `order` (the lead's, a content bug, not layout): the same item could appear twice in the list ("BREAD" and "BREAD" with different numbers) because the sample pool listed bread twice; pool de-duplicated.
+Nothing found at level 4 in line_cook, hair_stylist, retail_associate, fishmonger.
+After the fixes: all games of the eight edited jobs rerun with jobgames_check (122 bot runs, ALL PASS); the fixed games re-framed at level 4 and looked at. Bot shifts not rerun.
+Seen and left: gull_cook `check` at level 4 can put its four faults close together so the rings overlap; bartender `pour` shows "HOLD HERE" across the empty glass.
+
+## The result veil (the kit's: src/ui/minigame.js end(), not edited)
+Framed with `--result` on ten games (barista pull, line_cook plate, bartender glasses, gull_cook season, florist arrange, hair_stylist consult, retail window, hotel board, grocery change, dock_worker crane): frames at about 80 / 320 / 550 / 790 ms after the game ends.
+What it is: a dark veil over the stage with three stars (28 px, popping one after another over about 0.5 s) and one verdict word ("Perfect!" and so on), held for 800 ms in job games, then the whole sheet closes.
+- Nothing is cut: stars and verdict fit at 390 px in every frame, for the 110 and the 160 high stage.
+- Too fast: the hold measured 744 to 854 ms. The third star finishes popping at about 540 ms, so the complete result is on screen for about a quarter of a second. One game of the ten (grocery_clerk `change`) was gone after 386 ms and I got
+  only two frames of it; I did not find out why (worth a look: possibly the game sets `done` a few hundred ms before the kit notices).
+- The pay-off LINE is lost: every job game writes its cast line to the caption under the stage at the same moment ("Marlow: Nice pour. Do not let it go to your wrist."). Those are 40 to 110 characters and get the same 0.8 s. Nobody can read them.
+- The veil hides the answer: stars and verdict sit in the middle of the stage, exactly over the final state (the built plate, the dial, the board with what was right marked in green). Games that show the correct answer at the end show it under the veil.
+What I would change in minigame.js:
+1. Hold longer and let a tap dismiss: `def.resultMs || 950` -> about 1500 ms, plus 25 ms per caption character up to about 3 s, and close at once on any tap of the sheet. A fast player loses nothing; a reader gets the line.
+2. Do not dim the stage for job games: put the stars and the verdict in a strip at the top of the stage (or in the header row next to the title) with only a light band behind them, so the final picture stays readable.
+3. Move the caption line into the result: show `cap.textContent` under the verdict in the veil (or keep the caption fully lit and above the veil), since it is the pay-off.
+4. Keep the star pop but start the hold timer when the last star has landed (about 540 ms in), not when the first one starts.

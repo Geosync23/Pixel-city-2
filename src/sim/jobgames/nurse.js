@@ -118,9 +118,9 @@ function item(g, id, x, y) {
 function dress(E, ctx) {
   const first = ctx.data && CARE.find(c => c[0] === ctx.data.ail), lv = ctx.level, sp = 34 + 34 * E.d; let last = null;
   E.cap(lv >= 2 ? 'Follow the care plan in order. Then set the dressing on the sore spot.' : 'Tap the things on the plan, in order. Then place the dressing.');
-  const cell = k => [4 + k * 19.2, 66];
+  const cell = k => [5 + k * 34.4, 66];
   return rounds(E, { n: 2, time: 20, by: 96,
-    make(i) { const c = i === 0 && first ? first : K.pick(CARE.filter(q => q !== last && q !== first)); last = c; return { c, tray: K.shuffle(ITEMS), step: 0, err: 0, bz: -1, bt: 0, place: false, px: 90, dir: 1, wx: K.irnd(104, 156), seed: K.irnd(1, 4000) }; },
+    make(i) { const c = i === 0 && first ? first : K.pick(CARE.filter(q => q !== last && q !== first)); last = c; return { c, tray: K.shuffle([...new Set(c[1]), ...K.sample(ITEMS.filter(q => !c[1].includes(q)), 5 - new Set(c[1]).size)]), step: 0, err: 0, bz: -1, bt: 0, place: false, px: 90, dir: 1, wx: K.irnd(104, 156), seed: K.irnd(1, 4000) }; },
     update(r, dt) { r.bt = Math.max(0, r.bt - dt); if (r.place) { r.px += r.dir * sp * dt; if (r.px > 166) { r.px = 166; r.dir = -1; } if (r.px < 92) { r.px = 92; r.dir = 1; } } },
     draw(g, r, S) {
       R(g, 0, 8, 180, 102, '#cfe3e6'); K.card(g, 4, 10, 78, 52, PAPER); T(g, 'CARE PLAN:', 7, 13, '#b8452f'); T(g, r.c[0], 7, 20, INK);
@@ -128,14 +128,14 @@ function dress(E, ctx) {
       box(g, 86, 10, 90, 52, '#fff'); K.face(g, 160, 13, r.seed, S.fb > 0 ? (S.ok ? 1 : -1) : r.place ? 0 : 0); R(g, 90, 40, 82, 14, INK); R(g, 90, 41, 82, 12, '#e9b98f'); R(g, 90, 41, 82, 3, '#f6d3b3');
       R(g, r.wx - 3, 44, 7, 5, '#e88a7a'); R(g, r.wx - 1, 45, 3, 3, '#d8604e');
       if (r.place || r.done !== undefined) { const x = r.done !== undefined ? r.done : r.px, id = r.c[2]; if (id === 'WRAP') { box(g, x - 7, 39, 15, 16, '#f1e4c8'); R(g, x - 3, 40, 1, 14, '#c8b890'); R(g, x + 2, 40, 1, 14, '#c8b890'); } else item(g, id, x - 8, r.done !== undefined ? 39 : 24); if (r.done === undefined) { R(g, x, 37, 1, 3, INK); T(g, 'TAP TO PLACE', 131, 14, '#b8452f', { align: 'c' }); } }
-      R(g, 0, 64, 180, 34, '#9ab0b8'); R(g, 0, 64, 180, 1, INK); r.tray.forEach((id, k) => { const [x, y] = cell(k), bz = r.bz === k && r.bt > 0; box(g, x, y, 18, 30, bz ? '#ffb0a0' : '#eef4f6'); item(g, id, x + 1, y + 3); T(g, id.slice(0, 4), x + 9, y + 23, '#3a6a7a', { align: 'c' }); });
+      R(g, 0, 64, 180, 34, '#9ab0b8'); R(g, 0, 64, 180, 1, INK); r.tray.forEach((id, k) => { const [x, y] = cell(k), bz = r.bz === k && r.bt > 0; box(g, x, y, 33, 30, bz ? '#ffb0a0' : '#eef4f6'); item(g, id, x + 8, y + 3); T(g, id, x + 16, y + 22, '#3a6a7a', { align: 'c' }); });
     },
     down(r, x, y, S) {
       if (r.place) { const d = Math.abs(r.px - r.wx); r.done = r.px; r.place = false; const q2 = K.clamp(1.25 - d / 9), q1 = Math.max(0, 1 - .3 * r.err); S.spark(r.px, 46, q2 > .6); S.end(.55 * q1 + .45 * q2, q2 >= .85 && !r.err ? K.pick(['ALL BETTER', 'NEAT WORK', 'BRAVE PATIENT']) : q2 < .6 ? 'DRESSING IS OFF THE SPOT' : 'DONE, A LITTLE UNTIDY'); return; }
-      const k = r.tray.findIndex((id, i) => { const [cx, cy] = cell(i); return x >= cx - .5 && x < cx + 19 && y >= cy - 2 && y <= cy + 32; }); if (k < 0) return;
+      const k = r.tray.findIndex((id, i) => { const [cx, cy] = cell(i); return x >= cx - .5 && x < cx + 34 && y >= cy - 2 && y <= cy + 32; }); if (k < 0) return;
       if (r.tray[k] === r.c[1][r.step]) { r.step++; S.spark(x, y, true); if (r.step >= r.c[1].length) r.place = true; } else { r.err++; r.bz = k; r.bt = .4; S.spark(x, y, false); }
     },
-    want(r) { if (r.place) return { type: 'tap', x: 131, y: 46, ready: Math.abs(r.px - r.wx) < 2.5 }; const k = r.tray.indexOf(r.c[1][r.step]), [x, y] = cell(k); return { type: 'tap', x: x + 9, y: y + 15, ready: r.bt <= 0 }; },
+    want(r) { if (r.place) return { type: 'tap', x: 131, y: 46, ready: Math.abs(r.px - r.wx) < 2.5 }; const k = r.tray.indexOf(r.c[1][r.step]), [x, y] = cell(k); return { type: 'tap', x: x + 16, y: y + 15, ready: r.bt <= 0 }; },
   });
 }
 

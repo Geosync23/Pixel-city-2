@@ -35,8 +35,8 @@ function windGame(E, ctx) {
       K.btn(g, BT, r.held ? 'WINDING' : n ? 'LET GO = DONE' : 'HOLD TO WIND', { on: r.held, col: '#f2d470' });
     },
     down(x, y, S) { if (K.hit(BT, x, y, 4)) S.r.held = true; }, up(x, y, S) { const r = S.r; if (!r.held) return; r.held = false; if (r.n < 4) { r.n = 0; return; } fin(S); },
-    want(S) { const r = S.r; return { type: 'hold', x: 90, y: 95, ready: true, release: r.n >= 39.8 }; } });
-  function fin(S) { const n = Math.floor(S.r.n), off = Math.abs(n - 40); E.cap(off === 0 ? 'Forty. Silas nods, once.' : n > 40 ? n + '. The spring groans. Silas: "Not one more, I said."' : n + '. Silas: "People skip thirty-one."'); S.t = Math.max(S.t, S.secs * .31); S.end([1, .85, .65, .45][off] || .2, 49, 43); }
+    want(S) { const r = S.r; return { type: 'hold', x: 90, y: 95, ready: true, release: r.n >= 40 }; } });
+  function fin(S) { const n = Math.floor(S.r.n), off = Math.abs(n - 40); E.cap(off === 0 ? 'Forty. Silas nods, once.' : n > 40 ? n + '. The spring groans. Silas: "Not one more, I said."' : n + '. Silas: "People skip thirty-one."'); S.t = Math.max(S.t, S.secs * .31); S.end([1, .9, .65, .45][off] || .2, 49, 43); }   /* one turn either way still runs the night (3 stars); the goal 'exactly forty' wants the full mark */
 }
 
 /* ---------------------------------------------------------------- 2. trim and light the lamp ---------------------------------------------------------------- */

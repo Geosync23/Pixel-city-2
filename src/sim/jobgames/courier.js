@@ -21,7 +21,7 @@ import { shell, say, frame } from './_station_agent_kit.js';
 const NAMES = ['OKAFOR', 'LIM', 'BEAUMONT', 'REYES', 'TRAN', 'PINTO', 'DIAZ', 'WARSAME', 'HOLLAND', 'GREER', 'LINDQVIST', 'NWOSU', 'SANTOS', 'GALE', 'KAMINSKI', 'DOYLE'];
 const FAKE = ['HARBOR BAKERY', 'PIER 7 OFFICE', 'MERIDIAN TOWER', 'OLD TOWN BOOKS', 'LANTERN ROW 12', 'HILLCREST FLATS', 'BAY TRUST', 'FISH HALL', 'ORPHEUM STAGE DOOR', 'MAPLE DAIRY'];
 const BOXC = ['#c99a62', '#b9895a', '#d8b27a', '#a8784a', '#c2a878', '#b08a5a', '#d2a26a'];
-const up = s => String(s || '').toUpperCase().replace(/[^A-Z0-9 &'.,:-]/g, '').replace(/\s+/g, ' ').trim(), cut = (s, n) => (s.length > n ? s.slice(0, n).trim() : s);
+const up = s => String(s || '').toUpperCase().replace(/[^A-Z0-9 &'.,:-]/g, '').replace(/\s+/g, ' ').trim(), cut = (s, n) => { if (s.length <= n) return s; let out = ''; for (const w of s.split(' ')) { if ((out ? out + ' ' + w : w).length > n) break; out = out ? out + ' ' + w : w; } return out || s.slice(0, n).trim(); };   /* shorten at a word, never in the middle of one */
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function nearest(dep, stops) { const left = stops.map((_, i) => i), out = []; let at = dep; while (left.length) { left.sort((a, b) => dist(stops[a], at) - dist(stops[b], at)); const k = left.shift(); out.push(k); at = stops[k]; } return out; }
 /** a run: n real doors near the depot (far = across town). fake = a made-up run when there is no city (a game opened without a ticket) */
@@ -79,7 +79,7 @@ function sortGame(E, ctx) {
     start() { return { ps: K.shuffle([...drops.map((d, i) => ({ who: d.who, i })), ...strays]).map((p, j) => Object.assign(p, { c: BOXC[j % BOXC.length], h: 16 + (j * 7) % 9 })), next: n - 1, err: 0, bad: -1, stack: [] }; },
     timeout(S) { const r = S.r; S.end(.3 * r.stack.length / n - .01); },
     draw(g, S) {
-      const r = S.r; K.text(g, 'DROPS', 3, 6, K.INK); drops.forEach((d, i) => { const done = r.stack.some(p => p.i === i); K.text(g, (i + 1) + ' ' + cut(d.who, 9), 3, 16 + i * 17, done ? '#2f7a2a' : K.INK); K.text(g, cut(d.name, 13), 3, 23 + i * 17, '#8a8272'); });
+      const r = S.r; K.text(g, 'DROPS', 3, 6, K.INK); drops.forEach((d, i) => { const done = r.stack.some(p => p.i === i); K.text(g, (i + 1) + ' ' + cut(d.who, 9), 3, 16 + i * 17, done ? '#2f7a2a' : K.INK); K.text(g, cut(d.name, 12), 3, 23 + i * 17, '#8a8272'); });
       K.R(g, 56, 13, 95, 94, '#d8ccae'); r.ps.forEach((p, j) => { if (p.in) return; const q = rect(j); PARCEL(g, q[0] + 1, q[1] + q[3] - p.h - 1, q[2] - 2, p.h, r.bad === j && S.flash > 0 ? '#e8776c' : p.c); K.R(g, q[0] + 3, q[1] + q[3] - p.h + 2, q[2] - 6, 8, '#ffffff'); K.text(g, cut(p.who, 6), q[0] + 4, q[1] + q[3] - p.h + 4, K.INK); });
       K.box(g, 153, 13, 25, 94, '#3b6fd0'); K.R(g, 155, 15, 21, 90, '#234f8a'); K.text(g, 'BAG', 165, 6, K.INK, { align: 'c' }); r.stack.forEach((p, k) => { PARCEL(g, 156, 92 - k * 15, 19, 13, p.c); K.text(g, String(p.i + 1), 158, 96 - k * 15, K.INK, { bg: '#ffffff' }); });
     },

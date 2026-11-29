@@ -101,10 +101,9 @@ function headline(E, ctx) {
     update(r, dt) { r.bz = Math.max(0, r.bz - dt); },
     text: r => r.sel.map(t => t.w).join(' '),
     draw(g, r, S) {
-      R(g, 0, 8, 180, 102, '#cfd8dc'); const s = this.text(r), over = s.length > W; T(g, 'COLUMN: ' + W + ' LETTERS', 6, 12, '#3a6a7a'); K.btn(g, SET, 'SET IT', { col: '#ffd84a' });
+      R(g, 0, 8, 180, 102, '#cfd8dc'); const s = this.text(r), over = s.length > W; T(g, 'COLUMN: ' + s.length + ' OF ' + W + ' LETTERS', 6, 12, over ? BAD : '#3a6a7a'); K.btn(g, SET, 'SET IT', { col: '#ffd84a' });
       const cw = Math.min(5, Math.floor(168 / Math.max(W, s.length))); box(g, 5, 26, W * cw + 4, 22, '#fff'); for (let k = 0; k <= W; k++) R(g, 7 + k * cw, 44, 1, k % 5 ? 2 : 4, '#9ab0b8'); if (over) R(g, 7 + W * cw, 24, 1, 26, BAD);
       for (let k = 0; k < s.length; k++) { g.fillStyle = k >= W ? BAD : INK; K.text(g, s[k], 7 + k * cw + (cw > 4 ? 1 : 0), 32, k >= W ? BAD : INK); }
-      T(g, s.length + '/' + W, 174, 30, over ? BAD : '#3a7a34', { align: 'r' });
       tiles.forEach(t => { const on = r.sel.includes(t); K.btn(g, t.r, t.w, { on, col: '#fff' }); }); if (r.bz > 0) T(g, r.why, 90, 50, BAD, { align: 'c', bg: PAPER });
     },
     down(r, x, y, S) {

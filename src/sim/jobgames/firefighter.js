@@ -173,7 +173,7 @@ function kitGame(E, ctx) {
     start(i) { const need = K.sample(TOOLS, 3); return { need, lines: need.map(t => K.pick(CLUE[t])), place: i === 0 && d.call ? d.call[1] : K.pick(PLACES), got: [], err: 0, bad: -1 }; },
     draw(g, S) {
       const r = S.r; K.card(g, 4, 5, 172, 62); K.R(g, 5, 6, 170, 9, RED); K.text(g, 'DISPATCH: ' + r.place, 8, 8, '#ffffff'); r.lines.forEach((l, i) => K.text(g, (i + 1) + '. ' + l, 9, 21 + i * 9, K.INK)); K.text(g, 'TAKE: ' + (r.got.join(', ') || '...'), 9, 52, '#3b4a7a');
-      TOOLS.forEach((t, k) => { const q = rect(k), has = r.got.includes(t); K.box(g, q[0], q[1], q[2], q[3], has ? '#bfe8a8' : r.bad === k && S.flash > 0 ? '#f8b0a8' : '#e6d6b4'); tool(g, t, q[0] + 8, q[1] + 3); K.text(g, t.length > 10 ? 'EXTINGUISH' : t, q[0] + 20, q[1] + 31, K.INK, { align: 'c' }); if (S.wait > 0 && r.need.includes(t)) frame(g, q, K.GOOD); });
+      TOOLS.forEach((t, k) => { const q = rect(k), has = r.got.includes(t); K.box(g, q[0], q[1], q[2], q[3], has ? '#bfe8a8' : r.bad === k && S.flash > 0 ? '#f8b0a8' : '#e6d6b4'); tool(g, t, q[0] + 8, q[1] + 3); K.text(g, t === 'EXTINGUISHER' ? 'FIRE EXT.' : t === 'FLASHLIGHT' ? 'TORCH' : t, q[0] + 20, q[1] + 31, K.INK, { align: 'c' }); if (S.wait > 0 && r.need.includes(t)) frame(g, q, K.GOOD); });
     },
     down(x, y, S) { const r = S.r, k = TOOLS.findIndex((_, i) => K.hit(rect(i), x, y)); if (k < 0 || r.got.includes(TOOLS[k])) return; if (r.need.includes(TOOLS[k])) { r.got.push(TOOLS[k]); K.spark(S.parts, x, y, K.GOLD, 3); if (r.got.length >= 3) S.end(Math.max(.2, 1 - .34 * r.err), 90, 40); } else { r.err++; r.bad = k; S.buzz(); if (r.err >= 3) S.end(0); } },
     want(S) { const r = S.r, t = r.need.find(q => !r.got.includes(q)); if (!t) return { ready: false }; const q = rect(TOOLS.indexOf(t)); return { type: 'tap', x: q[0] + 20, y: q[1] + 18, ready: true }; } });
@@ -181,14 +181,14 @@ function kitGame(E, ctx) {
 
 /* ---------------------------------------------------------------- 8. the log: in the order it happened ---------------------------------------------------------------- */
 function logGame(E, ctx) {
-  const d = ctx.data || {}, call = d.call || K.pick(CALLS), ev = ['THE BELL: ' + call[0].toUpperCase().slice(0, 26), 'TURNED OUT, ENGINE 2 ROLLING', 'ON SCENE AT ' + call[1], ...call[4], 'BACK IN QUARTERS. TEA COLD.'], n = ev.length, rect = j => [6, 22 + j * 19, 168, 17];
+  const d = ctx.data || {}, call = d.call || K.pick(CALLS), ev = ['THE BELL: A ' + call[3], 'TURNED OUT, ENGINE 2 ROLLING', 'ON SCENE AT ' + call[1], ...call[4], 'BACK IN QUARTERS. TEA COLD.'], n = ev.length, rect = j => [6, 22 + j * 19, 168, 17];
   E.cap('Jo: "I want to know what happened, and in what order." Tap the lines from first to last.');
   return shell(E, { n: 1, secs: 38, pause: 1.2,
     start() { return { cards: K.shuffle(ev.map((t, i) => ({ t, i }))), k: 0, err: 0 }; },
     tick(dt, S) { for (const c of S.r.cards) if (c.bad > 0) c.bad -= dt; },
     timeout(S) { const r = S.r; S.end(.3 * r.k / n - .01); },
     draw(g, S) {
-      const r = S.r; K.R(g, 0, 0, 180, 160, '#f4f0e8'); K.R(g, 0, 0, 180, 17, '#3b4a7a'); K.text(g, 'STATION 2 LOG', 6, 6, '#ffffff'); K.text(g, 'ENTRY ' + (r.k + 1) + ' OF ' + n, 174, 6, '#ffd84a', { align: 'r' });
+      const r = S.r; K.R(g, 0, 0, 180, 160, '#f4f0e8'); K.R(g, 0, 0, 180, 17, '#3b4a7a'); K.text(g, 'STATION 2 LOG', 6, 6, '#ffffff'); K.text(g, 'ENTRY ' + Math.min(n, r.k + 1) + ' OF ' + n, 174, 6, '#ffd84a', { align: 'r' });
       r.cards.forEach((c, j) => { const q = rect(j); K.btn(g, q, null, { dim: !!c.n, col: c.bad > 0 ? '#f8b0a8' : c.n ? '#d8f0c8' : '#fff4dc' }); K.text(g, (c.n ? c.n + '. ' : '') + c.t, q[0] + 5, q[1] + 5, c.n ? '#5b5566' : K.INK); });
     },
     down(x, y, S) { const r = S.r, j = r.cards.findIndex((c, i) => !c.n && K.hit(rect(i), x, y)); if (j < 0) return; const c = r.cards[j]; if (c.i === r.k) { c.n = ++r.k; K.spark(S.parts, x, y, K.GOLD, 3); if (r.k >= n) { E.cap('Jo: "Clear. That is rarer than courage."'); S.end(Math.max(.2, 1 - .2 * r.err), 90, 80); } } else { r.err++; c.bad = .35; S.buzz(); E.cap('That came later. What happened before it?'); } },
