@@ -21,6 +21,7 @@ await pg.goto(`http://localhost:${port}/?scene=city&t=10&jobwip=1`);
 try { await pg.waitForFunction(() => !document.getElementById('load') && window.G && window.G.scene && window.G.jobGames, null, { timeout: 45000 }); } catch (e) { console.log('THE GAME DID NOT LOAD: ' + errs.slice(0, 3).join(' | ')); await br.close(); srv.close(); process.exit(1); }
 await pg.evaluate(() => { try { G.firstTime.setEnabled(false); } catch (e) { } try { G.state.tips.off = 1; } catch (e) { } try { G.dev.set(true); G.dev.freeze && G.dev.freeze(true); } catch (e) { } try { G.firstEvening && G.firstEvening.skip && G.firstEvening.skip(); } catch (e) { } });
 await sleep(300);
+if (has('result')) await pg.evaluate(() => { window.__mgRealResult = true; });   /* the real, long result of a job game (ui/minigame.js jobResult) instead of the short test path */
 const info = await pg.evaluate(j => { const s = G.jobGames.spec(j); return s ? Object.keys(s.games).map(k => ({ id: k, tier: s.games[k].tier || 1 })) : null; }, job);
 if (!info) { console.log('no SPEC for ' + job); await br.close(); srv.close(); process.exit(1); }
 const snap = () => pg.evaluate(() => { const c = G.minigame.MG.cur; if (!c) return null; const s = c.state(), w = s.want || {}, P = (x, y) => c.toClient(x, y), n = c.bins ? c.bins.children.length : 0; let bin = null, bin2 = null; const bc = i => { const r = c.bins.children[i].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };

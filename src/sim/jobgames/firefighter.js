@@ -172,7 +172,7 @@ function kitGame(E, ctx) {
   return shell(E, { n: 2, secs: 15 - 3 * E.d, pause: .9,
     start(i) { const need = K.sample(TOOLS, 3); return { need, lines: need.map(t => K.pick(CLUE[t])), place: i === 0 && d.call ? d.call[1] : K.pick(PLACES), got: [], err: 0, bad: -1 }; },
     draw(g, S) {
-      const r = S.r; K.card(g, 4, 5, 172, 62); K.R(g, 5, 6, 170, 9, RED); K.text(g, 'DISPATCH: ' + r.place, 8, 8, '#ffffff'); r.lines.forEach((l, i) => K.text(g, (i + 1) + '. ' + l, 9, 21 + i * 9, K.INK)); K.text(g, 'TAKE: ' + (r.got.join(', ') || '...'), 9, 52, '#3b4a7a');
+      const r = S.r; K.card(g, 4, 5, 172, 62); K.R(g, 5, 6, 170, 9, RED); K.text(g, 'DISPATCH: ' + r.place, 8, 8, '#ffffff'); r.lines.forEach((l, i) => K.text(g, (i + 1) + '. ' + l, 9, 21 + i * 9, K.INK)); K.text(g, 'TAKE: ' + (r.got.map(t => t === 'EXTINGUISHER' ? 'FIRE EXT.' : t === 'FLASHLIGHT' ? 'TORCH' : t).join(', ') || '...'), 9, 52, '#3b4a7a');
       TOOLS.forEach((t, k) => { const q = rect(k), has = r.got.includes(t); K.box(g, q[0], q[1], q[2], q[3], has ? '#bfe8a8' : r.bad === k && S.flash > 0 ? '#f8b0a8' : '#e6d6b4'); tool(g, t, q[0] + 8, q[1] + 3); K.text(g, t === 'EXTINGUISHER' ? 'FIRE EXT.' : t === 'FLASHLIGHT' ? 'TORCH' : t, q[0] + 20, q[1] + 31, K.INK, { align: 'c' }); if (S.wait > 0 && r.need.includes(t)) frame(g, q, K.GOOD); });
     },
     down(x, y, S) { const r = S.r, k = TOOLS.findIndex((_, i) => K.hit(rect(i), x, y)); if (k < 0 || r.got.includes(TOOLS[k])) return; if (r.need.includes(TOOLS[k])) { r.got.push(TOOLS[k]); K.spark(S.parts, x, y, K.GOLD, 3); if (r.got.length >= 3) S.end(Math.max(.2, 1 - .34 * r.err), 90, 40); } else { r.err++; r.bad = k; S.buzz(); if (r.err >= 3) S.end(0); } },

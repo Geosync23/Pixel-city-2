@@ -29,7 +29,7 @@ function gPour(E, ctx) {
   g.draw = c => { T(c, 'NOW: ' + taps[need[i]][0], 4, 3, BAD); if (i + 1 < n) T(c, 'THEN: ' + need.slice(i + 1).map(k => taps[k][0]).join(', '), 60, 3, DIM); R(c, 0, 11, E.W, 4, STEEL); R(c, 0, 96, E.W, 8, WOOD);
     taps.forEach((b, k) => { const x = tx(k), on = sel === k; R(c, x - 2, 15, 4, 6, INK); box(c, x - 8, on && held ? 24 : 20, 16, 18, b[1]); R(c, x - 6, (on && held ? 24 : 20) + 2, 12, 2, '#ffffff66'); T(c, b[0], x, 42, on ? INK : DIM, { align: 'c', bg: on ? GOLD : null }); });
     if (sel >= 0) { const x = tx(sel), col = taps[sel][1], h = Math.round(Math.min(1, lvl) * 40); if (held) R(c, x - 1, 48, 2, 46 - h, col); box(c, x - 10, 52, 20, 44, '#e9f4f8'); R(c, x - 9, 95 - h, 18, h, col); const head = Math.min(h, 3 + Math.round(h * .14)); if (h > 2) R(c, x - 9, 95 - h, 18, head, '#fffdf2');
-      R(c, x - 14, 95 - hi * 40, 4, 1, INK); R(c, x - 14, 95 - lo * 40, 4, 1, INK); R(c, x - 13, 95 - hi * 40, 2, (hi - lo) * 40, GOLD); T(c, held ? '' : lvl < .05 ? 'HOLD HERE' : '', x, 70, DIM, { align: 'c' }); } else T(c, 'TAP A HANDLE', 90, 70, DIM, { align: 'c' });
+      R(c, x - 14, 95 - hi * 40, 4, 1, INK); R(c, x - 14, 95 - lo * 40, 4, 1, INK); R(c, x - 13, 95 - hi * 40, 2, (hi - lo) * 40, GOLD); if (!held && lvl < .05) T(c, 'HOLD TO POUR', 90, 100, '#fff4dc', { align: 'c' }); } else T(c, 'TAP A HANDLE', 90, 70, DIM, { align: 'c' });
     T(c, verdict, 90, 88, verdict[0] === 'P' ? GOOD : BAD, { align: 'c', bg: '#f3e8cf' }); g.fx(c); };
   g.want = () => { if (g.busy() || wait > 0) return NO; if (sel !== need[i] && lvl < .05) return tap(tx(need[i]), 28); return { type: 'hold', x: tx(sel), y: 74, ready: true, release: lvl >= lo + .04 }; };
   E.prog(0, n); return g;

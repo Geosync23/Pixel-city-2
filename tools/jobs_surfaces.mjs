@@ -27,7 +27,7 @@ async function boot(t = 10, fresh = true) {
   if (fresh) { await pg.goto(`http://localhost:${port}/?scene=city&t=${t}&jobwip=1`); await ev(() => { try { localStorage.clear(); } catch (e) { } }); }
   await pg.goto(`http://localhost:${port}/?scene=city&t=${t}&jobwip=1`);
   await pg.waitForFunction(() => !document.getElementById('load') && window.G && window.G.scene && window.G.jobGames, null, { timeout: 60000 });
-  await ev(() => { try { G.firstTime.setEnabled(false); } catch (e) { } try { G.state.tips.off = 1; } catch (e) { } try { G.dev.set(true); } catch (e) { } try { G.firstEvening && G.firstEvening.skip && G.firstEvening.skip(); } catch (e) { } });
+  await ev(() => { try { G.firstTime.setEnabled(false); } catch (e) { } try { G.state.tips.off = 1; } catch (e) { } try { G.dev.set(true); G.dev.freeze && G.dev.freeze(true); } catch (e) { } try { G.firstEvening && G.firstEvening.skip && G.firstEvening.skip(); } catch (e) { } });
   await sleep(300);
 }
 const skillsUp = () => ev(() => { for (const k of ['logic', 'charisma', 'fitness', 'writing', 'swimming', 'creativity', 'cooking', 'gardening', 'music', 'style', 'handiness']) try { G.skills.addXp(k, 1e6, true); } catch (e) { } });
@@ -53,9 +53,10 @@ async function workShift(maxSteps = 80, onStep) {
   while (Date.now() - t0 < 500000 && steps < maxSteps) {
     if (!(await ev(() => !!G.jobs.onShift()))) break;
     await ev(() => { window.__r = undefined; G.jobs.debugPlay().then(r => { window.__r = r || null; }, e => { window.__r = { err: String(e) }; }); });
-    let r; for (let i = 0; i < 4000; i++) { r = await ev(() => window.__r); if (r !== undefined) break; if (await ev(() => !!G.minigame.MG.cur)) await driveGame(); else await sleep(30); }
+    let r; for (let i = 0; i < 1500; i++) { r = await ev(() => window.__r); if (r !== undefined) break; if (await ev(() => !!G.minigame.MG.cur)) await driveGame(); else await sleep(30); }
+    if (r === undefined) { const d = await ev(() => ({ on: !!G.jobs.onShift(), modal: G.modal, busy: G.busy && (G.busy.label || true), chd: !!document.querySelector('.chd-wrap'), scene: G.scene.id })); console.log('   (a step did not finish: ' + JSON.stringify(d) + ')'); if (d.chd) await talk(null); }
     if (r && r.game) (games[r.game] = games[r.game] || []).push(r.q); if (r) steps++; if (onStep) await onStep(steps, r);
-    await ev(r0 => { if (G.busy) G.endActivity(true); if (G.jobs.onShift()) G.advance(Math.max(3, (r0 && r0.minutes) || 7)); }, r); await sleep(40);
+    await ev(m => { if (G.busy) G.endActivity(true); if (G.jobs.onShift()) G.advance(m); for (const nd of ['hunger', 'energy', 'hygiene', 'bladder', 'social', 'fun']) try { G.needs.set(nd, 90); } catch (e) { } }, r && r.mins ? r.mins + 4 : 5); await sleep(40);
   }
   return { steps, games };
 }

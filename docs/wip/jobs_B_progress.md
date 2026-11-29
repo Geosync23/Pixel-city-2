@@ -109,3 +109,21 @@ stays the filler of the small hours), radio_dj, fitness_trainer. courier unchang
 - stagehand: set, spot, strike (T1); fly, change (T2); call, plot (T3). Set piece `concert` ('concert').
 - lighthouse_keeper: wind, lamp, ships, guide (T1); fog, flags (T2); storm, oil (T3). Set pieces `lightUp` ('lighting': goes up into the lantern room and back) and `bringIn` ('pilot').
 - Checked: jobs_check OK (29 jobs), validate OK, listing + hire + clock-in + pay by eval for all four, every game by the bot, shifts per level (see the report).
+
+# REAL-PLAY QA + polish (2026-11-28/29)
+- Tool: `node tools/jobplay_real.mjs <jobId> [--level n] [--max seconds] [--quiet]`: 390x844, hires through `debugStart(.., { story: true })`, then only player inputs (HUD ticket taps,
+  station taps, walking at normal speed, games through want() at about 380 ms per input, no debugPlay / G.advance / fast). Report out/realplay/<job>_L<n>.json, shots out/shots/rp_<job>_*.
+  Records real seconds, games, walking / playing / idle seconds, misses, toasts, stalls > 8 s, steps it could not reach (stuck > 25 s, then debugStep), sheet covering the player, page errors.
+- Engine fixes (lead files, allowed for this task):
+  - `_jobs_work.js` pause(): must tickets cleared by a pause can spawn again (the clock-in card paused the stream right after the opening checklist spawned: checklist lost, HUD empty ~53 s).
+  - `_jobs_work.js` stepUse: a `run` set piece holds W.paused while it runs (no nav guide / station arrows pointing back at the work room while the player is in another room).
+  - `_jobs_work.js` start(): deskRoom jobs clocked in in the hall get a nav pin to the work room.
+  - `_jobs_work.js` sync(): a step that became current while the player was out of the room gets its fixture resolved on return (courier scan-in / plan route could not be tapped).
+  - `_jobs_work.js` spawn(): must tickets go to the top of the HUD.
+  - `src/ui/minigame.js` play(): in portrait, when nothing else owns the camera, the camera is lifted so the player stands above the sheet; released in finish().
+- My jobs: every `patience` x2.4 (customers gave up under the +14 pacing); dock forklift d-pad draws arrows; postal clerk starts the shift on the sorting floor with a staff gate
+  (the floor is behind a rail); lifeguard lane ropes -> nat_flags; stagehand chairs / piano -> perf.stage; postal dead letters -> postoffice.sacks.
+- Frame-audit fixes (docs/wip/frames_audit.md): courier sort / assign names cut at a word; baggage trace second line into the caption, belt gaps shorter; station replat 3-letter codes;
+  firefighter kit labels FIRE EXT. / TORCH (take line too), log first entry shortened and counter clamped; stagehand call window -.7..+.6 s; lighthouse wind tolerance wider;
+  radio pull sleeves show the artist only (short names), post line wraps to two lines. Re-run: all games of the seven jobs ALL PASS; frames looked at.
+- Measured: see the report to the lead (shifts take 4-6.5 real minutes at bot pace).

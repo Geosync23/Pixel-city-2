@@ -710,14 +710,31 @@ export function play(def) {
       if (count > 0) { g2.globalAlpha = .55; g2.fillStyle = INK; g2.fillRect(0, 0, CW, CH); g2.globalAlpha = 1; drawIcon(g2, def.icon || 'ui.star', CW / 2 - 24, CH / 2 - 24 - Math.sin(count * 9) * 2, 3); }
       if (game.done) end();
     }
+    let resSkip = null;
     function end() {
       const sc = clamp(game.score || 0), st = stars(sc); done = true; cancelAnimationFrame(raf);
-      veil.textContent = ''; veil.append(el('div.mg-stars', null, [0, 1, 2].map(k => el('i' + (k < st ? '.on' : '')))), el('b', { text: (def.verdicts || ['Keep practising', 'Not bad', 'Nicely done', 'Perfect!'])[st] })); veil.classList.add('on', 'res');
-      setTimeout(() => finish({ score: sc, stars: st, stats: game.stats ? game.stats() : {} }, true), def.resultMs || 950);
+      const verdict = (def.verdicts || ['Keep practising', 'Not bad', 'Nicely done', 'Perfect!'])[st], out = () => finish({ score: sc, stars: st, stats: game.stats ? game.stats() : {} }, true);
+      if (def.jobGame) return jobResult(st, verdict, out);
+      veil.textContent = ''; veil.append(el('div.mg-stars', null, [0, 1, 2].map(k => el('i' + (k < st ? '.on' : '')))), el('b', { text: verdict })); veil.classList.add('on', 'res');
+      setTimeout(out, def.resultMs || 950);
+    }
+    /* THE RESULT OF A JOB STATION GAME (def.jobGame; docs/wip/frames_audit.md "The result veil"): no veil. The stars and the verdict take the place of the hint line above the stage, so the
+       final state of the stage (the built plate, the answer marked in green) and the game's pay-off caption under it stay fully lit and readable. It holds until the last star has landed
+       plus 1.5 s plus 25 ms per caption character (3 s at most), never less than def.resultMs; any tap or Space / Enter / Esc after the first 250 ms closes it at once.
+       Tests keep the short old path (def.resultMs || 950 ms): MG.cur.fast, or an automated browser (navigator.webdriver) unless window.__mgRealResult is set (tools/jobgames_frames.mjs --result). */
+    function jobResult(st, verdict, out) {
+      const test = (MG.cur && MG.cur.fast) || (typeof navigator !== 'undefined' && navigator.webdriver && !window.__mgRealResult);
+      const land = st > 0 ? 300 + (st - 1) * 120 : 0, read = Math.min(3000, 1500 + 25 * (cap.textContent || '').length), ms = test ? (def.resultMs || 950) : Math.max(def.resultMs || 0, land + read);
+      const h = hint.offsetHeight; if (h) hint.style.minHeight = h + 'px'; hint.textContent = ''; Object.assign(hint.style, { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', background: INK, color: PAPER });
+      const row = el('div.mg-stars', null, [0, 1, 2].map(k => { const i = el('i' + (k < st ? '.on' : '')); i.style.width = i.style.height = '22px'; return i; })), word = el('b', { text: verdict }); row.style.gap = '4px'; word.style.fontSize = '17px'; hint.append(row, word);
+      const t0 = performance.now(), tm = setTimeout(out, ms);
+      resSkip = e => { if (performance.now() - t0 < 250 || (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter' && e.key !== 'Escape')) return; if (e.type === 'keydown') { e.preventDefault(); e.stopPropagation(); } clearTimeout(tm); out(); };
+      sheet.addEventListener('pointerdown', resSkip); addEventListener('keydown', resSkip, true);
     }
     function finish(res, fromEnd) {
       if (open !== me) return; if (!fromEnd && done && !res.aborted) return; done = true; cancelAnimationFrame(raf); if (paused) { paused = false; G.modal--; }
       if (camMine && G.camTarget === camMine) G.camTarget = null;
+      if (resSkip) { removeEventListener('keydown', resSkip, true); resSkip = null; }
       removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKeyUp, true); open = null; MG.cur = null; sheet.classList.add('out'); setTimeout(() => sheet.remove(), 160);
       resolve(Object.assign({ score: 0, stars: 0, auto: false, quit: false, stats: {} }, res));
     }

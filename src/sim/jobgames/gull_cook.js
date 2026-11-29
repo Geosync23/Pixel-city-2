@@ -143,10 +143,12 @@ function gSeason(E) {
 /* ---------- 7. check (tier 3): the commis's plate against the sketch. Find what is wrong ---------- */
 function gCheck(E) {
   const nd = 3 + (E.d > .7 ? 1 : 0), g = base(E, 30), dish = K.pick(DISHES), kinds = [0, 1, 2, 3, 4, 5], sp = spots(6), LX = 46, RX = 134, CY = 52, PR = 34, els = kinds.map((k, i) => ({ k, x: sp[i][0] * PR, y: sp[i][1] * PR, col: dish[2] }));
-  const mine = els.map(e => Object.assign({}, e)), diffs = [], idx = K.shuffle([0, 1, 2, 3, 4, 5]); let wrong = 0, found = 0;
+  let mine, diffs, wrong = 0, found = 0;
+  for (let tries = 0; tries < 40; tries++) { mine = els.map(e => Object.assign({}, e)); diffs = []; const idx = K.shuffle([0, 1, 2, 3, 4, 5]);
   for (let j = 0; j < nd; j++) { const e = mine[idx[j]], kind = j === nd - 1 ? 'smudge' : K.pick(['missing', 'moved', 'swap']);
     if (kind === 'smudge') { const a = K.rnd(0, 6.28); diffs.push({ x: Math.cos(a) * 30, y: Math.sin(a) * 30, smudge: 1, why: 'RIM' }); } else if (kind === 'missing') { e.gone = 1; diffs.push({ x: e.x, y: e.y, why: 'MISSING' }); }
     else if (kind === 'moved') { const a = Math.atan2(-e.y, -e.x) + K.rnd(-.6, .6); e.x += Math.cos(a) * 11; e.y += Math.sin(a) * 11; diffs.push({ x: e.x, y: e.y, why: 'MOVED' }); } else { e.k = e.k === 3 ? 5 : e.k === 5 ? 3 : e.k === 1 ? 2 : e.k === 2 ? 1 : e.k === 0 ? 0 : 3; if (e.k === 0) e.col = '#5a321c'; diffs.push({ x: e.x, y: e.y, why: 'WRONG' }); } }
+    if (diffs.every((d, i) => diffs.every((o, k) => k <= i || Math.hypot(d.x - o.x, d.y - o.y) >= 19))) break; }   /* faults far enough apart that their rings and taps never overlap */
   g.timeup = () => g.finish(found / nd * .5);
   g.update = dt => { g.tick(dt); };
   g.down = (x, y) => { if (g.busy() || Math.hypot(x - RX, y - CY) > PR + 6) return; const d = diffs.find(q => !q.hit && Math.hypot(x - RX - q.x, y - CY - q.y) <= 10); if (d) { d.hit = 1; found++; g.good(x, y); E.prog(found, nd); E.cap('Fault ' + found + ' of ' + nd + ': ' + ({ RIM: 'a smudge on the rim', MISSING: 'something is missing', MOVED: 'that has moved', WRONG: 'that is the wrong thing' })[d.why] + '.'); } else { wrong++; g.bad(x, y); }

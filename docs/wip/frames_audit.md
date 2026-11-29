@@ -163,3 +163,14 @@ What I would change in minigame.js:
 2. Do not dim the stage for job games: put the stars and the verdict in a strip at the top of the stage (or in the header row next to the title) with only a light band behind them, so the final picture stays readable.
 3. Move the caption line into the result: show `cap.textContent` under the verdict in the veil (or keep the caption fully lit and above the veil), since it is the pay-off.
 4. Keep the star pop but start the hold timer when the last star has landed (about 540 ms in), not when the first one starts.
+
+## The result moment for job games: BUILT (src/ui/minigame.js, `jobResult`, only when `def.jobGame` is set)
+- No veil. The stars (22 px) and the verdict replace the hint line above the stage (the hint keeps its height, so nothing jumps); the stage and the caption under it stay fully lit.
+- Hold = last star landed (0 to 540 ms) + 1500 ms + 25 ms per caption character, the reading part capped at 3000 ms; never less than `def.resultMs`. Measured on ten games: 1.6 s with no caption, 2.8 to 3.6 s with one.
+- Any tap on the sheet, or Space / Enter / Esc, closes it at once after the first 250 ms.
+- Tests keep the old short path (`def.resultMs || 950`): when `MG.cur.fast` is set, and in any automated browser (`navigator.webdriver`) unless `window.__mgRealResult` is true. `tools/jobgames_frames.mjs --result` sets that flag
+  to see the real thing. So jobgames_check and jobplay_real time exactly as before. Say if the webdriver rule is unwanted: without it every bot-played game costs 1 to 2.5 s more.
+- Other mini-games: the old veil code path, unchanged (the two lines only got a shared `verdict` / `out`).
+- The grocery_clerk `change` "386 ms" was my tool's measuring error, not the game: that game ends on the very frame of the last tap, and the tool was asleep for 330 ms after its own tap. Nothing to fix in grocery_clerk.
+- Seen in the frames, for the lanes: some games leave an INSTRUCTION in the caption at the end (teacher `parents`, nurse `chart`), which now stays up for 3 s as if it were the pay-off. A closing line there would use the new moment.
+- The two leftovers: gull_cook `check` faults are now at least 19 px apart; bartender `pour` says "HOLD TO POUR" on the bar front instead of across the glass.
