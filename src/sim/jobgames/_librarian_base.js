@@ -1,7 +1,7 @@
 // _librarian_base.js — a small ROUNDS frame shared by worker C's job station games (librarian, nurse, office_analyst). Not a module (underscore).
 // rounds(E, o) -> a ui/minigame.js game object that plays o.n timed rounds and scores them with a tally:
 //   o = { n, time: seconds | i => seconds, make(i, S) -> round state r, draw(g, r, S), down?(r, x, y, S), move?, up?, update?(r, dt, S), want(r, S) -> want object,
-//         timeout?(r, S) (called when the clock runs out on a round the player touched: may call S.end with a part score), by?: y of the result banner, steady?: true = no speed factor (rounds of a fixed length), pause?: seconds of feedback }
+//         timeout?(r, S) (called when the clock runs out on a round the player touched: may call S.end with a part score), by?: (ignored since the frames audit: the result banner always sits in the timer strip at the top), steady?: true = no speed factor (rounds of a fixed length), pause?: seconds of feedback }
 //   S = the game object: S.i (round), S.r, S.t (seconds left), S.T, S.age (seconds into the round), S.fb (> 0 while the result of the round shows), S.ok, S.touched,
 //       S.end(q 0..1, msg?) ends the round (speed: full marks inside 60% of the clock, down to x .72 at the bell), S.spark(x, y, ok)
 // Rules it keeps for every game: a visible timer bar, always ends by itself (untouched rounds count 0), feedback banner after every round, want() silent during feedback.
@@ -23,7 +23,7 @@ export function rounds(E, o) {
   };
   S.draw = g => {
     o.draw(g, S.r, S); K.bar(g, 4, 3, E.W - 8, S.t / S.T); K.drawParts(g, parts);
-    if (S.fb > 0 && S.msg) { const w = K.textW(S.msg) + 10, y = o.by === undefined ? E.H - 15 : o.by; box(g, Math.round((E.W - w) / 2), y, w, 11, S.ok ? GOOD : BAD); T(g, S.msg, E.W / 2, y + 3, '#ffffff', { align: 'c' }); }
+    if (S.fb > 0 && S.msg) { R(g, 0, 0, E.W, 9, INK); R(g, 0, 0, E.W, 8, S.ok ? '#2f8a3a' : BAD); T(g, S.msg, E.W / 2, 2, '#ffffff', { align: 'c' }); }   /* the result sits in the timer strip (y 0..8), which every game keeps free: it never covers the picture (lane A frames audit) */
   };
   S.down = (x, y) => { if (S.fb > 0 || S.done) return; S.touched = true; if (o.down) o.down(S.r, x, y, S); };
   S.move = (x, y) => { if (S.fb > 0 || S.done) return; if (o.move) o.move(S.r, x, y, S); };

@@ -145,8 +145,8 @@ const spec = id => ev(j => { const s = G.jobGames.spec(j); return s ? { tiers: s
 
 /* ------------------------------------------------------------------ 3 + 4. promotion, level by level; the pay card each time */
 S.promo = async () => {
-  const id = A1, SP = await spec(id); if (!SP) return BAD('no SPEC for ' + id); const NEED = [0, 450, 1100, 2000];
-  await boot(10); await skillsUp(); await sleep(1500); await ev(() => { document.querySelectorAll('#toasts > *').forEach(e => e.remove()); });
+  const id = A1, NEED = [0, 450, 1100, 2000];
+  await boot(10); const SP = await spec(id); if (!SP) return BAD('no SPEC for ' + id); await skillsUp(); await sleep(1500); await ev(() => { document.querySelectorAll('#toasts > *').forEach(e => e.remove()); });
   for (let lvl = 1; lvl <= 4; lvl++) {
     await toastsOn(); const tag = `promo_${id}_L${lvl}`;
     await ev(([j, l]) => { G.jobs.debugStart(j, l, { story: true }); }, [id, lvl]);
