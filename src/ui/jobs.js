@@ -83,14 +83,21 @@ function tick() {
 
 /* ---------- results card ---------- */
 export function showResults(s) {
+  /* SURFACES QA H10: when the shift ends on a station game, the card waits until that game's sheet is gone (3 s at most) */
+  const busy = () => { try { return G.minigame.isOpen() || !!document.querySelector('.mg'); } catch (e) { return false; } };
+  if (!busy()) return showNow(s); let n = 0; const iv = setInterval(() => { if (!busy() || ++n > 30) { clearInterval(iv); showNow(s); } }, 100); return null;
+}
+function showNow(s) {
+  const goalSum = s.card ? s.card.goals.reduce((a, q) => a + (q.ok ? q.bonus : 0), 0) : 0, taskB = Math.max(0, Math.round((s.bonus - goalSum) * 100) / 100), exact = Math.abs(s.hours * s.hourly * s.payMult - s.base) < .005;
   css(); const m = modal({ title: s.promoted ? 'Promoted!' : s.early ? 'Shift ended early' : 'Shift complete', cls: 'jobwin jobres' }), row = (a, b, cls) => el('div.jr-row' + (cls ? '.' + cls : ''), null, el('span', { text: a }), el('b', { text: b }));
   m.body.append(
     el('div.jr-head', null, el('b', { text: `${s.title} · ${s.venueName}` }), el('div.jr-stars', null, [0, 1, 2, 3, 4].map(i => el('span' + (i < s.stars ? '.on' : ''), { text: '★' }))), el('small', { text: `${s.band} (${s.score}/100)${s.late ? ' · clocked in late' : ''}${s.auto > .05 ? ` · ${Math.round(s.auto * 100)}% auto-worked` : ''}` })),
     row('Tasks done', `${s.tasks}${s.perfect ? ` (${s.perfect} perfect)` : ''}${s.missed ? ` · ${s.missed} missed` : ''}`),
-    row(`Wages: ${s.hours} h × ${$(s.hourly)}${s.payMult !== 1 ? ' × ' + s.payMult : ''}`, $(s.base)),
+    row(`Wages: ${s.hours} h × ${$(s.hourly)}${s.payMult !== 1 ? ' × ' + s.payMult : ''}${exact ? '' : ', to the quarter'}`, $(s.base)),
     ...(s.card && s.card.games.length ? [el('div.jr-games', null, s.card.games.map(q => el('span', null, q.title + (q.n > 1 ? ' x' + q.n : '') + ' ', el('i', { text: '★'.repeat(q.avg >= .85 ? 3 : q.avg >= .55 ? 2 : q.avg > .2 ? 1 : 0) || '·' }))))] : []),
-    ...(s.card ? s.card.goals.map(q => row((q.ok ? '✓ ' : '✗ ') + q.text, q.ok ? '+' + $(q.bonus) : 'not today', q.ok ? 'goal' : 'goal.no')) : []),
-    row('Task bonuses' + (s.card && s.card.goals.some(q => q.ok) ? ' + goals' : ''), $(s.bonus)), ...(s.tips ? [row('Tips', $(s.tips))] : []), row('Paid to your account', $(s.pay), 'total'));
+    row('Task bonuses', $(s.card ? taskB : s.bonus)),   /* the goals are their own rows below: every row of the card adds up to the total */
+    ...(s.card ? s.card.goals.map(q => row((q.ok ? '✓ ' : '✗ ') + 'Goal: ' + q.text, q.ok ? '+' + $(q.bonus) : 'not today', q.ok ? 'goal' : 'goal.no')) : []),
+    ...(s.tips ? [row('Tips', $(s.tips))] : []), row('Paid to your account', $(s.pay), 'total'));
   if (s.promoted) m.body.append(el('div.jr-promo', null, el('b', { text: `You are now ${s.promoted.title}!` }), el('small', { text: `${$(s.promoted.hourly)}/h from today · bonus ${$(s.promoted.bonus)}${s.promoted.unlocks.length && !s.card ? ' · new: ' + s.promoted.unlocks.join(', ') : ''}` }), s.promoted.tier ? el('small.jr-tier', { text: `New responsibilities (${s.promoted.tier.name}): ${s.promoted.tier.does}.` }) : s.card && s.promoted.level >= 4 ? el('small.jr-tier', { text: 'Senior level: the work you know, on harder days, at the best pay.' }) : null));
   if (s.nextTitle) m.body.append(el('div.jr-prog', null, el('small', { text: `Promotion to ${s.nextTitle}: ${s.points} / ${s.need}${s.nextNeeds.length ? ' · also needs ' + s.nextNeeds.join(', ') : ''}` }), el('div.jh-bar', null, el('i', { style: { width: Math.round(s.progress * 100) + '%' } }))));
   else if (!s.promoted) m.body.append(el('small', { text: 'Top of the ladder. Nothing left to prove.' }));

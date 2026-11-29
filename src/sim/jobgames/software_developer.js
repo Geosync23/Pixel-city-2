@@ -10,7 +10,7 @@
 // know a blip from a fire: there is a rollback button and a right moment to press it) and the root cause (three reports, one diagram: which part explains
 // exactly what broke).
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const UPD = ['[SO, BASICALLY,] [I KIND OF] FIXED THE FERRY TIMES [AS IT WERE]', 'TODAY: [YOU KNOW,] THE TIDE TABLE [AND STUFF] [PROBABLY]', '[TO BE HONEST] BLOCKED BY [LIKE,] THE SERVER KEY [OR WHATEVER]', '[UM,] THE CHECK IS GREEN [AT THE END OF THE DAY]',
@@ -215,7 +215,8 @@ const SPEC = {
         must: [t >= 3 ? { id: 'launch', par: true, make: () => ({ title: 'The launch', steps: [s('launch', { game: 'launch' })] }) } : { id: 'last', par: true, make: () => bugT('One bug stands between us and the release') }],
         stream: [{ id: 'bug', every: [24, 32], first: 12, make: () => bugT('A bug from the support box') }, { id: 'chk', every: [34, 44], first: 20, make: () => chk('The release check is red') }, srv] },
       { id: 'close', name: 'Green before home', share: .15, say: 'Ravi: "If you make it red, you make it green again before you go home."',
-        must: [{ id: 'green', make: () => chk('Make it green before home') }, { id: 'line', make: () => up('One line for tomorrow') }] },
+        must: [{ id: 'green', make: () => chk('Make it green before home') }, { id: 'line', make: () => up('One line for tomorrow') }],
+        stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'The server hums', steps: [s('server', { name: 'Listen to the Server' })] }) }] },
     ];
   },
   goals: [
@@ -231,4 +232,14 @@ const SPEC = {
   pace: 2.5,
 };
 export const order = 140;
-export function init(G) { G.jobGames.register(SPEC); }
+/* the closing line of every game (good / poor), kept up under the stage in the result moment */
+const BYE = {
+  bug: ["Ingrid: \"That is the lying box. Good hunting.\"", "Ingrid: \"Not that one. Send another number through.\""],
+  pipe: ["Ravi: \"Green. The check passes.\"", "Ravi: \"Still red. Swap one thing at a time.\""],
+  standup: ["Ravi: \"Short and all news. Best stand-up this week.\"", "Ravi: \"You kept the waffle and struck the news.\""],
+  review: ["Ingrid: \"You saw what was not meant to change. Approved.\"", "Ingrid: \"Something slipped past you. Read the diff again.\""],
+  bisect: ["Toby: \"That is the first broken one. Found in four tests!\"", "Toby: \"Not that version. Halve it again.\""],
+  launch: ["Ravi: \"Out to everybody, and no errors. Go home.\"", "Ravi: \"Errors climbed. Roll back sooner next time.\""],
+  rootcause: ["Ingrid: \"That part explains every red one. Write it up.\"", "Ingrid: \"That explains two of them. Find the one behind all.\""],
+};
+export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }

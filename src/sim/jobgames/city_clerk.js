@@ -9,7 +9,7 @@
 // come down: record the vote that stood at the gavel). Tier 3 (Records officer) is responsibility: the permit clash (two applications, one street, one
 // Saturday: who was first, and where does the other go) and the public notice board (everything the law requires, pinned up with no overlap).
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const FORMS = [['D-1', 'DOG LICENCE', 12, 'MY DOG NEEDS TO BE LEGAL.', 'THE PUPPY IS SIX MONTHS OLD NOW.'], ['M-4', 'MARKET STALL', 25, 'I MAKE JAM. I WANT TO SELL IT.', 'A TABLE AT THE SATURDAY MARKET?'], ['S-2', 'STREET PARTY', 8, 'WE WANT TO CLOSE OUR ROAD FOR CAKE.', 'A PARTY. OUTDOORS. ON OUR ROAD.'],
@@ -249,15 +249,16 @@ const SPEC = {
         must: [{ id: 'tray', make: () => chk('The overnight tray') }, { id: 'file', make: () => fil('Yesterday\'s permits') }] },
       { id: 'queue', name: 'The morning queue', share: .26, say: 'Tilly: "Number forty-one! Forty-one? Going once."',
         must: [{ id: 'deed', tier: 2, par: true, make: () => ({ title: 'A deed, from half an address', steps: [s('find_record', { any: 1, game: 'records' })] }) }],
-        stream: [{ id: 'win', every: [16, 22], first: 2, max: 2, patience: 50, make: win }, { id: 'chk', every: [34, 44], first: 18, make: () => chk('A form left on the table') }, num] },
+        stream: [{ id: 'win', every: [16, 22], first: 2, max: 2, patience: 110, make: win }, { id: 'chk', every: [34, 44], first: 18, make: () => chk('A form left on the table') }, num] },
       { id: 'lull', name: 'The filing hour', share: .2, say: 'Desmond: "Somebody filed 1987 under 1978. I found it in four minutes. I timed myself."',
         must: [{ id: 'file', par: true, make: () => fil('The morning\'s folders') }, { id: 'vote', tier: 2, par: true, make: () => ({ title: 'Tuesday\'s council votes', steps: [s('take_minutes', { game: 'minutes' })] }) }, { id: 'board', tier: 3, par: true, make: () => ({ title: 'The notice board is full', steps: [s('post_notice', { game: 'notice' })] }) }],
-        stream: [{ id: 'win', every: [34, 44], first: 20, max: 1, patience: 60, make: win }, t < 3 && { id: 'pin', filler: 1, make: () => ({ title: 'A notice to pin up', steps: [s('post_notice', { name: 'Pin Up a Notice' })] }) }, num].filter(Boolean) },
+        stream: [{ id: 'win', every: [34, 44], first: 20, max: 1, patience: 130, make: win }, t < 3 && { id: 'pin', filler: 1, make: () => ({ title: 'A notice to pin up', steps: [s('post_notice', { name: 'Pin Up a Notice' })] }) }, num].filter(Boolean) },
       { id: 'after', name: 'The afternoon', share: .22, say: 'Ms. Oyelaran: "Read the box they left empty first. That is where the story is."',
         must: [{ id: 'clash', tier: 3, par: true, make: () => ({ title: 'Two permits, one street', steps: [s('permit_clash', { any: 1, game: 'clash' })] }) }],
-        stream: [{ id: 'win', every: [14, 19], first: 2, max: 2, patience: 45, make: win }, { id: 'chk', every: [30, 40], first: 12, make: () => chk('Check it before they queue again') }, num] },
+        stream: [{ id: 'win', every: [14, 19], first: 2, max: 2, patience: 100, make: win }, { id: 'chk', every: [30, 40], first: 12, make: () => chk('Check it before they queue again') }, num] },
       { id: 'rush', name: 'Five to five', share: .2, say: 'Ms. Oyelaran: "We shut at five. Not five past. Five past is how it starts."',
-        must: [{ id: 'five', make: () => ({ title: 'Five to five: the queue is at the door', steps: [s('five_to_five', { any: 1, game: 'rush' })] }) }, { id: 'last', make: () => fil('The last folder of the day') }] },
+        must: [{ id: 'five', make: () => ({ title: 'Five to five: the queue is at the door', steps: [s('five_to_five', { any: 1, game: 'rush' })] }) }, { id: 'last', make: () => fil('The last folder of the day') }],
+        stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'Blinds down, stamps away', steps: [s('call_number', { name: 'Tidy the Counter' })] }) }] },
     ];
   },
   goals: [
@@ -273,4 +274,15 @@ const SPEC = {
   pace: 2.5,
 };
 export const order = 139;
-export function init(G) { G.jobGames.register(SPEC); }
+/* the closing line of every game (good / poor), kept up under the stage in the result moment */
+const BYE = {
+  counter: ["Ms. Oyelaran: \"Right form, right change. Next, please.\"", "Ms. Oyelaran: \"Wrong form. They will be back on Thursday.\""],
+  checkform: ["Ms. Oyelaran: \"Every box checked. That stamp means something.\"", "Ms. Oyelaran: \"You stamped an empty box. Look again.\""],
+  file: ["Desmond: \"In its number. I could find that in the dark.\"", "Desmond: \"Wrong drawer. A misfiled folder is gone for years.\""],
+  rush: ["Tilly: \"Everybody served and it is five sharp. Lock the door!\"", "Tilly: \"Some left with nothing. Five to five is cruel.\""],
+  records: ["Desmond: \"That is the deed. Every clue fits.\"", "Desmond: \"Not that one. Read the clues once more.\""],
+  minutes: ["Ms. Oyelaran: \"The count is right. It goes in the minutes.\"", "Ms. Oyelaran: \"Count the hands again. Minutes are forever.\""],
+  clash: ["Ms. Oyelaran: \"First come, first approved. The other one moved.\"", "Ms. Oyelaran: \"Two parades in one street. That will not do.\""],
+  notice: ["Tilly: \"They all fit! And you can read every one.\"", "Tilly: \"One is left over. The board is a puzzle, I know.\""],
+};
+export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }

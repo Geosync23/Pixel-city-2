@@ -9,7 +9,7 @@
 // Tier 3 (Teacher) is responsibility: the seating plan (who must not share a desk, who needs the front) and parents' evening (say the true good thing, then the
 // true hard thing, then what to do about it). The set piece people remember: the lesson, with Juniper's hand up for all of it.
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const CLASS = ['JUNIPER', 'AYO', 'COSMO', 'MABEL', 'OTTO', 'PRIYA', 'THEO', 'WREN', 'NELL', 'FINN', 'IDA', 'HUGO'];
@@ -312,7 +312,8 @@ const SPEC = {
           { id: 'seats', tier: 3, par: true, make: () => ({ title: 'Mr. Calloway wants a new seating plan', steps: [s('seating_plan', { any: 1, game: 'seating' })] }) }],
         stream: [{ id: 'read', tier: 2, every: [40, 50], first: 25, make: reader }, toothT, tidy] },
       { id: 'close', name: 'Home time', share: .2, say: 'Mr. Calloway: "If you\'re counting heads, count shoes instead. They hold still."',
-        must: [{ id: 'leaves', make: () => tw('Fresh leaves for Twiglet') }, { id: 'line', make: () => reg('The home-time line') }, { id: 'parents', tier: 3, make: () => ({ title: 'Parents\' evening: two families', steps: [s('parents_eve', { game: 'parents' })] }) }] },
+        must: [{ id: 'leaves', make: () => tw('Fresh leaves for Twiglet') }, { id: 'line', make: () => reg('The home-time line') }, { id: 'parents', tier: 3, make: () => ({ title: 'Parents\' evening: two families', steps: [s('parents_eve', { game: 'parents' })] }) }],
+        stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'A quiet minute', steps: [s('mark', { any: 1, name: 'Sharpen the Pencils' })] }) }] },
     ];
   },
   goals: [
@@ -329,4 +330,15 @@ const SPEC = {
   pace: 2.5,
 };
 export const order = 137;
-export function init(G) { G.jobGames.register(SPEC); }
+/* the closing line of every game (good / poor), kept up under the stage in the result moment */
+const BYE = {
+  register: ["Mr. Calloway: \"Every name right. They noticed.\"", "Mr. Calloway: \"Wrong child. They will forgive you by lunch.\""],
+  lesson: ["Mr. Calloway: \"Everybody got a turn. That is a lesson.\"", "Mr. Calloway: \"Same three hands again. Ask somebody new.\""],
+  mark: ["Jules: \"Marked fair. The stars are earned.\"", "Jules: \"You starred a wrong one. Juniper will frame it.\""],
+  twig: ["Jules: \"That is Twiglet. You found her.\"", "Jules: \"That was a twig. Twiglet is the one that breathes.\""],
+  reading: ["Mr. Calloway: \"Your finger never left the word. Well heard.\"", "Mr. Calloway: \"You ran ahead. Stay with the reader.\""],
+  carpet: ["Mr. Calloway: \"Everybody finished their thing. Even Juniper.\"", "Mr. Calloway: \"Wait for the full stop. Then thank them.\""],
+  seating: ["Principal Whitlow: \"Peace at every table. Diplomacy.\"", "Principal Whitlow: \"Those two together? Brave. Try again.\""],
+  parents: ["Principal Whitlow: \"Good, hard, and what to do. They left calm.\"", "Principal Whitlow: \"The good thing first. Always the good thing.\""],
+};
+export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }

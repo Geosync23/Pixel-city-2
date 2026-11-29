@@ -10,7 +10,7 @@
 // above the horizon, the faint ones only after moonset, and the one Mr. Achebe asked for) and the estimate in the log (the variable star against two
 // comparison stars, to a tenth, looking slightly to one side). The set piece people remember: the show. A dark dome, Stella's voice, and your hand on sunrise.
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const BRIGHT = ['VEGA', 'DENEB', 'ALTAIR', 'CAPELLA', 'ARCTURUS', 'SIRIUS', 'POLARIS', 'RIGEL'];
@@ -291,16 +291,17 @@ const SPEC = {
         must: [{ id: 'lamps', make: () => lead('The first group, by red light') }, { id: 'scope', make: () => ({ title: 'Set up the small telescope', steps: [s('focus_scope', { game: 'focus' })] }) }] },
       { id: 'dark', name: 'First dark', share: .22, say: clear ? 'Dr. Halvorsen: "It is clear. Do not talk to me for six minutes. Then you may talk to me."' : 'Dr. Halvorsen: "Cloud. I have written cloud. It is still an entry."',
         must: [{ id: 'plan', tier: 3, par: true, make: () => ({ title: 'Tonight\'s programme', steps: [s('night_plan', { game: 'plan' })] }) }],
-        stream: [{ id: 'vis', every: [15, 21], first: 2, max: 2, patience: 55, make: visitor }, { id: 'lamp', filler: 1, make: () => ({ title: 'A quiet terrace', steps: [s('eyes_arrive', { name: 'Check the Red Lamps' })] }) }] },
+        stream: [{ id: 'vis', every: [15, 21], first: 2, max: 2, patience: 120, make: visitor }, { id: 'lamp', filler: 1, make: () => ({ title: 'A quiet terrace', steps: [s('eyes_arrive', { name: 'Check the Red Lamps' })] }) }] },
       { id: 'rush', name: 'The eight o\'clock show', share: .25, say: 'Stella: "Doors in five minutes! Lie back, look up, and let go of your shoulders."',
         must: [t >= 2 ? { id: 'show', par: true, make: () => show('The planetarium show') } : { id: 'seat', par: true, make: () => lead('Seat the dome by red light') }],
-        stream: [{ id: 'vis', every: [12, 16], first: 3, max: 2, patience: 50, make: visitor }, { id: 'show2', tier: 2, every: [999, 999], first: 60, limit: 1, when: () => !clear, make: () => show('A second show for the rain') }, { id: 'lamp', filler: 1, make: () => ({ title: 'Between groups', steps: [s('eyes_arrive', { name: 'Check the Red Lamps' })] }) }] },
+        stream: [{ id: 'vis', every: [12, 16], first: 3, max: 2, patience: 110, make: visitor }, { id: 'show2', tier: 2, every: [999, 999], first: 60, limit: 1, when: () => !clear, make: () => show('A second show for the rain') }, { id: 'lamp', filler: 1, make: () => ({ title: 'Between groups', steps: [s('eyes_arrive', { name: 'Check the Red Lamps' })] }) }] },
       { id: 'lull', name: 'The Great Telescope', share: .2, say: 'Dr. Halvorsen: "The light you are looking at left before the lighthouse was built. It is in no hurry."',
         must: [t >= 2 ? { id: 'great', par: true, make: () => ({ title: 'Dr. Halvorsen wants the dome turned', steps: [s('great_scope', { game: 'slew' })] }) } : { id: 'sharp', par: true, make: () => ({ title: 'Ezra says the small scope is soft', steps: [s('focus_scope', { game: 'focus' })] }) },
           { id: 'est', tier: 3, par: true, make: () => ({ title: 'The entry in the log', steps: [s('star_estimate', { game: 'estimate' })] }) }],
-        stream: [{ id: 'vis', every: [30, 40], first: 15, max: 1, patience: 60, make: visitor }, { id: 'lamp', filler: 1, make: () => ({ title: 'A quiet gallery', steps: [s('eyes_arrive', { name: 'Check the Red Lamps' })] }) }] },
+        stream: [{ id: 'vis', every: [30, 40], first: 15, max: 1, patience: 130, make: visitor }, { id: 'lamp', filler: 1, make: () => ({ title: 'A quiet gallery', steps: [s('eyes_arrive', { name: 'Check the Red Lamps' })] }) }] },
       { id: 'close', name: 'Last light', share: .18, say: 'Mr. Achebe: "Ours is the bright one. It always has been."',
-        must: [{ id: 'ours', make: () => ({ title: 'Mr. Achebe\'s star, one more time', steps: [s('find_target', { game: 'hop', data: { target: K.pick(['SATURN', 'JUPITER', 'ALBIREO']) } })] }) }, { id: 'down', make: () => lead('Everybody down, by red light') }] },
+        must: [{ id: 'ours', make: () => ({ title: 'Mr. Achebe\'s star, one more time', steps: [s('find_target', { game: 'hop', data: { target: K.pick(['SATURN', 'JUPITER', 'ALBIREO']) } })] }) }, { id: 'down', make: () => lead('Everybody down, by red light') }],
+        stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'A quiet gallery', steps: [s('eyes_arrive', { name: 'Check the Red Lamps' })] }) }] },
     ];
   },
   goals: [
@@ -317,4 +318,14 @@ const SPEC = {
   pace: 2.5,
 };
 export const order = 136;
-export function init(G) { GG = G; G.jobGames.register(SPEC); }
+/* the closing line of every game (good / poor), kept up under the stage in the result moment */
+const BYE = {
+  torch: ["Stella: \"Nobody tripped. Red light and patience.\"", "Stella: \"Slower. Their eyes need longer than yours.\""],
+  hop: ["Ezra: \"There it is. You hopped straight to it.\"", "Ezra: \"Wrong star. Go back to the bright one and hop again.\""],
+  focus: ["Dr. Halvorsen: \"Sharp. Now they can see the rings.\"", "Dr. Halvorsen: \"Still soft. Small turns, and wait for the air.\""],
+  cues: ["Stella: \"Every cue on the word. They gasped where they should.\"", "Stella: \"A beat late. The sky waits for nobody.\""],
+  slew: ["Dr. Halvorsen: \"She is on the star. Smoothly done.\"", "Dr. Halvorsen: \"You lost it. Slow hands on the great telescope.\""],
+  plan: ["Dr. Halvorsen: \"Every hour has a target that is up. Good.\"", "Dr. Halvorsen: \"That one has set by then. Check the hours.\""],
+  estimate: ["Mr. Achebe: \"To the tenth. That goes in the book.\"", "Mr. Achebe: \"A little off. Compare with both stars again.\""],
+};
+export function init(G) { GG = G; G.jobGames.register(withBye(SPEC, BYE)); }

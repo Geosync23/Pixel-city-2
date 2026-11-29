@@ -9,7 +9,7 @@
 // responsibility: the school rota (every class in every room, no two in one room at once) and the door on a full day (send each group where there is room,
 // or hold them honestly). The set piece people remember: the tour. Walking backwards, talking, never turning your back on a school party.
 import { K } from '../_jobkit.js';
-import { rounds, R, box, INK, PAPER, GOOD, BAD, GOLD, T } from './_librarian_base.js';
+import { rounds, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const TROUBLE = ['ROPE DOWN', 'BAG LEFT', 'TOO CLOSE', 'CROOKED LABEL', 'SPILT JUICE', 'LIGHT OUT', 'LOST MITTEN', 'STICKY HANDS', 'FLASH PHOTO', 'RUNNING'];
@@ -285,15 +285,16 @@ const SPEC = {
         must: [{ id: 'first', make: () => round('The first round, past Marge') }, { id: 'brushes', make: () => pit('Set out the dig brushes') }] },
       { id: 'rush', name: 'The eleven o\'clock tour', share: .3, say: 'Ines: "Walk backwards. Keep talking. Never turn your back on a school party."',
         must: [t >= 2 ? { id: 'tour', par: true, make: () => walk('The tour is gathering') } : { id: 'heads', par: true, make: () => round('Follow the tour and mind the stragglers') }],
-        stream: [{ id: 'ask', every: [15, 21], first: 3, max: 2, patience: 45, make: ask }, { id: 'dig', every: [28, 38], first: 10, make: () => pit('The dig pit is full of children') }, { id: 'round', every: [34, 44], first: 20, make: () => round('Gallery round') }, { id: 'stand', filler: 1, make: () => ({ title: 'Stand where you can be asked', steps: [s('gallery_round', { any: 1, name: 'Stand Where You Can Be Asked' })] }) }] },
+        stream: [{ id: 'ask', every: [15, 21], first: 3, max: 2, patience: 100, make: ask }, { id: 'dig', every: [28, 38], first: 10, make: () => pit('The dig pit is full of children') }, { id: 'round', every: [34, 44], first: 20, make: () => round('Gallery round') }, { id: 'stand', filler: 1, make: () => ({ title: 'Stand where you can be asked', steps: [s('gallery_round', { any: 1, name: 'Stand Where You Can Be Asked' })] }) }] },
       { id: 'lull', name: 'Quiet galleries', share: .2, say: 'Dr. Okafor: "Notice what stops them. That is the exhibit working."',
         must: [t >= 2 ? { id: 'frames', par: true, make: () => frames('Flo says a frame is off') } : { id: 'bury', par: true, make: () => pit('Bury the fossils again') }, { id: 'rota', tier: 3, par: true, make: () => ({ title: 'Tomorrow\'s school rota', steps: [s('school_rota', { game: 'rota' })] }) }],
-        stream: [{ id: 'ask', every: [26, 36], first: 12, max: 1, patience: 55, make: ask }, { id: 'stand', filler: 1, make: () => ({ title: 'A quiet gallery', steps: [s('gallery_round', { any: 1, name: 'Say Good Afternoon to Marge' })] }) }] },
+        stream: [{ id: 'ask', every: [26, 36], first: 12, max: 1, patience: 120, make: ask }, { id: 'stand', filler: 1, make: () => ({ title: 'A quiet gallery', steps: [s('gallery_round', { any: 1, name: 'Say Good Afternoon to Marge' })] }) }] },
       { id: 'after', name: 'The afternoon', share: .23, say: 'Ines: "Six stops, forty minutes. If they want forty-five, they can buy a membership."',
         must: [{ id: 'door', tier: 3, par: true, make: () => ({ title: 'Free hour: the door is yours', steps: [s('door_duty', { game: 'crowd' })] }) }, { id: 'tour2', tier: 2, par: true, make: () => walk('The two o\'clock tour') }],
-        stream: [{ id: 'ask', every: [17, 23], first: 2, max: 2, patience: 45, make: ask }, { id: 'round', every: [30, 40], first: 8, make: () => round('The harbor model lights on the hour') }, { id: 'dig', every: [45, 60], first: 25, make: () => pit('One more family at the dig pit') }, { id: 'stand', filler: 1, make: () => ({ title: 'Stand where you can be asked', steps: [s('gallery_round', { any: 1, name: 'Stand Where You Can Be Asked' })] }) }] },
+        stream: [{ id: 'ask', every: [17, 23], first: 2, max: 2, patience: 100, make: ask }, { id: 'round', every: [30, 40], first: 8, make: () => round('The harbor model lights on the hour') }, { id: 'dig', every: [45, 60], first: 25, make: () => pit('One more family at the dig pit') }, { id: 'stand', filler: 1, make: () => ({ title: 'Stand where you can be asked', steps: [s('gallery_round', { any: 1, name: 'Stand Where You Can Be Asked' })] }) }] },
       { id: 'close', name: 'Closing', share: .15, say: 'Norm: "Half past, and her shadow is on the donation box. Time, everybody."',
-        must: [{ id: 'last', make: () => round('The last round: everybody out') }, { id: 'bury', make: () => pit('Bury the fossils for tomorrow') }, { id: 'frames', tier: 2, make: () => frames('Straighten up before the lights go') }] },
+        must: [{ id: 'last', make: () => round('The last round: everybody out') }, { id: 'bury', make: () => pit('Bury the fossils for tomorrow') }, { id: 'frames', tier: 2, make: () => frames('Straighten up before the lights go') }],
+        stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'Stand where you can be asked', steps: [s('gallery_round', { any: 1, name: 'Stand Where You Can Be Asked' })] }) }] },
     ];
   },
   goals: [
@@ -309,4 +310,14 @@ const SPEC = {
   pace: 3,
 };
 export const order = 134;
-export function init(G) { G.jobGames.register(SPEC); }
+/* the closing line of every game (good / poor), kept up under the stage in the result moment */
+const BYE = {
+  patrol: ["Norm: \"All quiet, all as it should be. Good round.\"", "Norm: \"You walked past one. Eyes up, feet slow.\""],
+  directions: ["Ines: \"They found it first time. A clear route.\"", "Ines: \"That door is shut today. They will be back to ask.\""],
+  dig: ["Dr. Okafor: \"Clean brushing, and the right name. Splendid.\"", "Dr. Okafor: \"Gently. And look at the shape before you name it.\""],
+  tour: ["Ines: \"You stopped on every plaque. They heard all of it.\"", "Ines: \"You walked past a plaque. Backwards is hard.\""],
+  level: ["Norm: \"Dead level. I would not touch it.\"", "Norm: \"A hair off. The bubble tells no lies.\""],
+  rota: ["Dr. Okafor: \"Every class has a room. No clashes. Thank you.\"", "Dr. Okafor: \"Two classes in one room. That will be loud.\""],
+  crowd: ["Norm: \"Nobody squeezed, nobody waiting. Nicely done.\"", "Norm: \"The dinosaur hall is packed. Spread them out next time.\""],
+};
+export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }

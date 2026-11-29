@@ -130,3 +130,9 @@ stays the filler of the small hours), radio_dj, fitness_trainer. courier unchang
 - Lead note (result strip): `closing(SPEC, BYE)` in _station_agent_kit.js wraps each game's make(): when the game ends its caption becomes a closing line (good / poor, under 80 chars, the cast's
   reaction); a `BYE` table in each of the 12 job files (88 games). The real-play driver sets window.__mgRealResult, reads the result 1.2 s and taps it away.
 - Re-measured with the real result (17 shifts): 3.5 to 6.2 real minutes at bot pace; 0 stuck, 0 covered, 0 errors. Table in the report to the lead.
+
+# REAL-PLAY round 2 (2026-11-29, GAME_MIN_STREAM 11)
+- All 35 jobs real-played at L2 (+ six at L3). Lane C list: docs/wip/realplay_findings.md.
+- Driver: `--hall` (hired beforehand, walks into the deskRoom, the game clocks in, follows the pin); on STUCK it records the player position and whether goTo finds a way.
+- Fixed: conservatory gate threw the gardener out of the garden at 19:00 (shift ends 20:00): src/scenes/rooms/conservatory.js lets the gardener on shift through. hair_stylist / florist patience raised.
+- `sets` titles on my nine jobs with set pieces. Hall clock-in works: pin "Platforms 1 & 2 -> your post", gate opens with the staff badge.

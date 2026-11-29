@@ -36,3 +36,13 @@ export function along(P, d) { for (let i = 1; i < P.length; i++) { const l = Mat
 export const pathLen = P => { let s = 0; for (let i = 1; i < P.length; i++) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return s; };
 /** a little 3 x 3 tick / cross */
 export function tick(g, x, y, ok) { if (ok) { R(g, x, y + 3, 2, 2, GOOD); R(g, x + 2, y + 4, 2, 2, GOOD); R(g, x + 4, y + 2, 2, 2, GOOD); R(g, x + 6, y, 2, 2, GOOD); } else { for (let k = 0; k < 4; k++) { R(g, x + k * 2, y + k * 2 - 1, 2, 2, BAD); R(g, x + 6 - k * 2, y + k * 2 - 1, 2, 2, BAD); } } }
+
+/** the closing line: every game of a SPEC ends on a short line from the cast (BYE[gameId] = [good, poor]) instead of on its instruction.
+ *  It is written to the caption the moment the game is done, so the result moment (ui/minigame.js jobResult) holds it up for reading. */
+export function withBye(SPEC, BYE) {
+  for (const k in SPEC.games) { const g = SPEC.games[k], b = BYE && BYE[k], mk = g.make; if (!b || !mk) continue;
+    g.make = (E, ctx) => { const game = mk(E, ctx); if (!game) return game; let said = false; const say = () => { if (!said && game.done) { said = true; try { E.cap((game.score || 0) >= .6 ? b[0] : b[1]); } catch (e) { /* no caption line */ } } };
+      for (const fn of ['update', 'down', 'move', 'up']) { const f0 = game[fn]; if (f0 || fn === 'update') game[fn] = function () { const r = f0 ? f0.apply(this, arguments) : undefined; say(); return r; }; }
+      return game; }; }
+  return SPEC;
+}

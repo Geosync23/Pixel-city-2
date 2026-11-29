@@ -114,7 +114,7 @@ export const NEW_JOBS = [
     uniform: 'station',
     workDrain: { energy: -1, fun: -1, social: 4, hygiene: -0.5 },
     tips: null,
-    perk: 'Free light rail, always (the existing freeTransit perk).',
+    perk: 'Free light rail, always.',
     workLoop: {
       summary: 'See the trains away, answer the hall, mind the lost property.',
       stations: ['platform_edge', 'station_info', 'ticket_gate', 'lost_property', 'announcer_booth'],

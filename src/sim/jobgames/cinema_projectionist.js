@@ -10,7 +10,7 @@
 // slot, and why the new one cannot play before it arrives) and the sound, set by eye from the back row; and the set piece: premiere night, the whole
 // start of a show in one go, threaded, dimmed and changed over without a seam.
 import { K } from '../_jobkit.js';
-import { rounds, R, box, INK, PAPER, GOOD, BAD, GOLD, T } from './_librarian_base.js';
+import { rounds, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const LAY = [[[40, 34], [64, 62], [88, 34], [112, 62], [136, 34]], [[38, 60], [62, 34], [90, 58], [116, 32], [140, 58]], [[40, 30], [66, 46], [90, 68], [114, 46], [138, 30]]];
@@ -223,7 +223,8 @@ const SPEC = {
         must: [t >= 3 ? { id: 'premiere', par: true, make: () => ({ title: 'Premiere night: you are alone in the booth', steps: [s('premiere', { run: prem, as: 'premiere' })] }) } : { id: 'start', par: true, make: () => hou('The evening show: lights and curtain') }],
         stream: [{ id: 'torch', every: [28, 36], first: 16, make: () => frm('The picture has slipped') }, { id: 'over', tier: 2, every: [22, 30], first: 8, max: 1, make: () => ({ title: 'Changeover: Mr. Penn is listening', steps: [s('changeover', { game: 'changeover' })] }) }, sweep] },
       { id: 'close', name: 'Cans away', share: .15, say: 'Mr. Penn: "In focus, in frame, and on time. I have brought the mint."',
-        must: [{ id: 'up', make: () => hou('The end: curtain in, lights up', true) }, { id: 'tomorrow', make: () => thr('Thread her for tomorrow') }] },
+        must: [{ id: 'up', make: () => hou('The end: curtain in, lights up', true) }, { id: 'tomorrow', make: () => thr('Thread her for tomorrow') }],
+        stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'Lights off in the booth', steps: [s('sound_check', { any: 1, name: 'Sweep the Booth' })] }) }] },
     ];
   },
   goals: [
@@ -239,4 +240,14 @@ const SPEC = {
   pace: 2.5,
 };
 export const order = 141;
-export function init(G) { G.jobGames.register(SPEC); }
+/* the closing line of every game (good / poor), kept up under the stage in the result moment */
+const BYE = {
+  thread: ["Moe: \"Gold side out, every roller. She will run.\"", "Moe: \"You missed a roller. She will chew the film.\""],
+  frame: ["Moe: \"In frame and to the edge. Nobody will notice. Good.\"", "Moe: \"The line shows. Somebody always shouts about it.\""],
+  house: ["Lottie: \"Lights down like a sunset. Lovely.\"", "Lottie: \"A bit sudden. Row F jumped.\""],
+  changeover: ["Moe: \"Nobody saw the join. That is a changeover.\"", "Moe: \"They saw white. Second dot, then over.\""],
+  splice: ["Moe: \"A clean splice. It will go through the gate.\"", "Moe: \"It will jump at that join. Cut on the line.\""],
+  sync: ["Mr. Penn: \"Clap and pop together. In sync.\"", "Mr. Penn: \"The lips are late. Nudge it again.\""],
+  week: ["Mr. Penn: \"Every night has its can. A good week.\"", "Mr. Penn: \"Wrong night for that one. Read the notes again.\""],
+};
+export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }

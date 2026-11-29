@@ -10,7 +10,7 @@
 // responsibility game: a fixed budget, a list of requests, serve the most readers and never go one cent over. The set piece people remember: story time,
 // a carpet of small faces that light up or wilt with your reading.
 import { K } from '../_jobkit.js';
-import { rounds, along, pathLen, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T } from './_librarian_base.js';
+import { rounds, along, pathLen, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const CLS = ['#8a8f99', '#a66bea', '#b0703a', '#2f9c95', '#e0527a', '#4f7df0', '#e0a020', '#e05a3a', '#3fae5a', '#8a5a2b'];
@@ -323,17 +323,18 @@ const SPEC = {
       { id: 'open', name: 'Opening', share: .14, say: 'Ms. Castillo: "Shelve by number. The alphabet is a rumor."',
         must: [{ id: 'drop', make: () => sort('The overnight drop box') }, { id: 'cart', make: () => cart('First cart of the day') }] },
       { id: 'morning', name: 'Morning', share: .22, say: 'Mr. Vasile has the newspaper table. The doors are open.',
-        stream: [{ id: 'desk', every: [22, 30], first: 2, max: 2, patience: 50, make: patron }, { id: 'cart', every: [34, 46], first: 8, make: () => cart('Returns cart') }, { id: 'noise', every: [40, 55], first: 18, make: () => noise('Noise in the reading room') }, { id: 'read', filler: 1, make: () => read('A quiet moment') }] },
+        stream: [{ id: 'desk', every: [22, 30], first: 2, max: 2, patience: 110, make: patron }, { id: 'cart', every: [34, 46], first: 8, make: () => cart('Returns cart') }, { id: 'noise', every: [40, 55], first: 18, make: () => noise('Noise in the reading room') }, { id: 'read', filler: 1, make: () => read('A quiet moment') }] },
       { id: 'rush', name: 'After-school rush', share: .3, say: 'Wendy: "They are coming up the steps. ALL of them. This IS me whispering."',
         must: [{ id: 'story', tier: 3, par: true, make: () => ({ title: 'Story time on the carpet', steps: [s('story_carpet', { game: 'story', data: { story: K.irnd(0, STORIES.length - 1) } })] }) }],
-        stream: [{ id: 'desk', every: [11, 16], first: 1, max: 2, patience: 42, make: patron }, { id: 'noise', every: [24, 32], first: 6, make: () => noise(K.pick(['Giggling at table four', 'A phone in the reading room', 'Somebody is humming'])) },
+        stream: [{ id: 'desk', every: [11, 16], first: 1, max: 2, patience: 90, make: patron }, { id: 'noise', every: [24, 32], first: 6, make: () => noise(K.pick(['Giggling at table four', 'A phone in the reading room', 'Somebody is humming'])) },
           { id: 'sort', every: [30, 40], first: 14, make: () => sort('The returns slot is full') }, { id: 'slot', filler: 1, make: () => sort('Between patrons: the slot') }] },
       { id: 'lull', name: 'Quiet hour', share: .2, say: 'Ms. Castillo: "A book left on a table is thinking about where it would like to go."',
         must: [{ id: 'read', make: () => read('Shelf reading: row by row') }, { id: 'mend', tier: 2, make: () => ({ title: 'The mending pile', steps: [s('mend_book', { game: 'mend' })] }) },
           { id: 'order', tier: 3, make: () => ({ title: 'The book order is due', steps: [s('book_order', { game: 'order' })] }) }],
-        stream: [{ id: 'desk', every: [30, 40], first: 10, max: 1, patience: 55, make: patron }, { id: 'cart', filler: 1, make: () => cart('Straggler returns') }] },
+        stream: [{ id: 'desk', every: [30, 40], first: 10, max: 1, patience: 120, make: patron }, { id: 'cart', filler: 1, make: () => cart('Straggler returns') }] },
       { id: 'close', name: 'Closing', share: .14, say: 'Ms. Castillo: "Ten minutes. The books stay. You do not."',
-        must: [{ id: 'last', make: () => sort('Last returns of the day') }, { id: 'cart', make: () => cart('The last cart') }, { id: 'hush', make: () => noise('Closing time: one last eyebrow') }] },
+        must: [{ id: 'last', make: () => sort('Last returns of the day') }, { id: 'cart', make: () => cart('The last cart') }, { id: 'hush', make: () => noise('Closing time: one last eyebrow') }],
+        stream: [{ id: 'endf', filler: 1, make: () => cart('Straggler returns') }] },
     ];
   },
   goals: [
@@ -349,4 +350,15 @@ const SPEC = {
   pace: 3,
 };
 export const order = 131;
-export function init(G) { G.jobGames.register(SPEC); }
+/* the closing line of every game (good / poor), kept up under the stage in the result moment */
+const BYE = {
+  shelve: ["Ms. Castillo: \"In its place. A book out of place is a lost book.\"", "Ms. Castillo: \"Close. Somebody will hunt for that one tomorrow.\""],
+  returns: ["Wendy: \"Every pile right. The cart thanks you.\"", "Wendy: \"A few in the wrong pile. I will fish them out.\""],
+  stamp: ["Ms. Castillo: \"The right date, a clean stamp. Good.\"", "Ms. Castillo: \"That date will earn somebody a fine. Count again.\""],
+  shush: ["Mr. Vasile: \"I did not hear a thing. That is the art.\"", "Mr. Vasile: \"A little loud for a shush, my friend.\""],
+  lookup: ["Ms. Castillo: \"Found by the number alone. You have it now.\"", "Ms. Castillo: \"Wrong stack. The catalogue never lies. Read it twice.\""],
+  mend: ["Wendy: \"You cannot see the tear. That book has ten more years.\"", "Wendy: \"The tape wandered. It will hold, though. Mostly.\""],
+  story: ["Ms. Castillo: \"The carpet did not move once. That is rhythm.\"", "Ms. Castillo: \"You lost them at the page turn. It happens.\""],
+  order: ["Ms. Castillo: \"Inside the budget, and the readers served. Send it.\"", "Ms. Castillo: \"The budget says no. We will trim it together.\""],
+};
+export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }

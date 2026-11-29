@@ -9,7 +9,7 @@
 // bed their need calls for) and the hand-over (flag what the night shift must know, and nothing else). All of it warm and non-graphic: scraped knees, fevers,
 // lollipops. The set piece people remember: the cuff. A falling needle, a heartbeat that starts, and the moment it stops.
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const NAMES = ['OKORO', 'DIAZ', 'SETHI', 'BELL', 'MARSH', 'TRAN', 'VOSS', 'LEOTA', 'HADDAD', 'BECK', 'FINCH', 'ROSSI'];
@@ -327,15 +327,16 @@ const SPEC = {
       { id: 'open', name: 'Morning set-up', share: .13, say: 'Samira: "Did you eat? Don\'t lie to a nurse. We can tell by the eyes."',
         must: [{ id: 'night', make: () => chk('The night charts') }, { id: 'room', make: () => tri('First look at the waiting room') }] },
       { id: 'clinic', name: 'Morning clinic', share: .22, say: 'Hal: "Number one, please! Take your time, the chair is not going anywhere."',
-        stream: [{ id: 'pt', every: [24, 32], first: 1, max: t >= 2 ? 2 : 1, patience: 120, make: patient }, { id: 'chart', every: [45, 60], first: 25, make: () => chk('Charts are piling up') }, { id: 'tidy', filler: 1, make: () => chk('Tidy the charts') }] },
+        stream: [{ id: 'pt', every: [24, 32], first: 1, max: t >= 2 ? 2 : 1, patience: 265, make: patient }, { id: 'chart', every: [45, 60], first: 25, make: () => chk('Charts are piling up') }, { id: 'tidy', filler: 1, make: () => chk('Tidy the charts') }] },
       { id: 'rush', name: 'The eleven o\'clock pile-up', share: .28, say: 'Hal: "Full house. I have put the kettle on for the waiting room. It is manners."',
         must: [{ id: 'full', par: true, make: () => tri('The waiting room is full') }],
-        stream: [{ id: 'pt', every: [16, 22], first: 2, max: 2, patience: 110, make: patient }, { id: 'walk', every: [26, 34], first: 10, max: 1, patience: 90, make: quick }, { id: 'tidy', filler: 1, make: () => chk('A minute for the charts') }] },
+        stream: [{ id: 'pt', every: [16, 22], first: 2, max: 2, patience: 240, make: patient }, { id: 'walk', every: [26, 34], first: 10, max: 1, patience: 200, make: quick }, { id: 'tidy', filler: 1, make: () => chk('A minute for the charts') }] },
       { id: 'lull', name: 'After lunch', share: .22, say: 'Samira: "Sit for a minute. Doctor says so. I\'m the doctor now."',
         must: [t < 3 && { id: 'catch', par: true, make: () => chk('Catch up the morning charts') }, { id: 'round', tier: 2, par: true, make: () => ({ title: 'The medication round', steps: [s('meds_round', { game: 'meds' })] }) }, { id: 'board', tier: 3, par: true, make: () => ({ title: 'The bed board for tonight', steps: [s('bed_board', { game: 'beds' })] }) }].filter(Boolean),
-        stream: [{ id: 'pt', every: [40, 50], first: 30, max: 1, patience: 120, make: quick }, { id: 'stock', filler: 1, make: () => ({ title: 'Restock the cabinet', steps: [s('fetch_supplies', { name: 'Restock the Cabinet' })] }) }] },
+        stream: [{ id: 'pt', every: [40, 50], first: 30, max: 1, patience: 265, make: quick }, { id: 'stock', filler: 1, make: () => ({ title: 'Restock the cabinet', steps: [s('fetch_supplies', { name: 'Restock the Cabinet' })] }) }] },
       { id: 'close', name: 'Hand-over', share: .15, say: 'Samira: "Chart it now. In an hour you will remember a different day."',
-        must: [{ id: 'last', make: () => tri('Last look at the waiting room') }, { id: 'charts', make: () => chk('The last charts') }, { id: 'nights', tier: 3, make: () => ({ title: 'Hand over to nights', steps: [s('hand_over', { game: 'handover' })] }) }] },
+        must: [{ id: 'last', make: () => tri('Last look at the waiting room') }, { id: 'charts', make: () => chk('The last charts') }, { id: 'nights', tier: 3, make: () => ({ title: 'Hand over to nights', steps: [s('hand_over', { game: 'handover' })] }) }],
+        stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'Restock the cabinet', steps: [s('fetch_supplies', { name: 'Restock the Cabinet' })] }) }] },
     ];
   },
   goals: [
@@ -351,4 +352,15 @@ const SPEC = {
   pace: 2.5,
 };
 export const order = 132;
-export function init(G) { G.jobGames.register(SPEC); }
+/* the closing line of every game (good / poor), kept up under the stage in the result moment */
+const BYE = {
+  triage: ["Samira: \"The right one first. That is the whole job.\"", "Samira: \"Look at the faces, not the queue. Again tomorrow.\""],
+  vitals: ["Samira: \"Your count matches the monitor. Write it down.\"", "Samira: \"Count again. A pulse is not a guess.\""],
+  dress: ["Hal: \"Neat. That will stay on through a football match.\"", "Hal: \"It will hold. Follow the plan next time, step by step.\""],
+  chart: ["Samira: \"You caught it. The chart and the patient agree now.\"", "Samira: \"That line was fine. The wrong one is still there.\""],
+  dose: ["Samira: \"To the line. Right dose, right patient.\"", "Samira: \"Stop. Work it out again before anything is given.\""],
+  meds: ["Samira: \"Every cup to the right bed, on time. Good round.\"", "Samira: \"Check the wristband every time. Every single time.\""],
+  beds: ["Hal: \"Everybody has the right bed. Nights will bless you.\"", "Hal: \"Two of those need swapping. I will ring the porter.\""],
+  handover: ["Samira: \"Nights know what matters. You can go home.\"", "Samira: \"You left something out. Nights will find it at 3 a.m.\""],
+};
+export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }

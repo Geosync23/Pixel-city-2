@@ -9,7 +9,7 @@
 // wall (approve, reject, send back) and the staffing plan (give every project somebody with enough free hours). The set piece people remember: the meeting.
 // One question, three slides, and Ms. Hartwell waiting.
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const REPORTS = [['OFFICE SUPPLIES', ['PENS', 'PAPER', 'TONER', 'CLIPS', 'MUGS']], ['FERRY TICKETS', ['ADULT', 'CHILD', 'BIKE', 'DOG', 'SEASON']], ['HARBOR FEES', ['TUGS', 'YACHTS', 'FERRY', 'CRANES', 'PILOTS']], ['CAFE SALES', ['LATTE', 'TEA', 'MOCHA', 'BUNS', 'PIE']],
@@ -292,7 +292,8 @@ const SPEC = {
           { id: 'coffee', filler: 1, when: () => !coffee, make: () => { coffee = true; return { title: 'Coffee for the team', steps: [s('coffee_run', { onDone: () => { try { G_needs(); } catch (e) { /* no needs */ } } })] }; } }, file] },
       { id: 'close', name: 'Close of business', share: .15, say: 'Ms. Hartwell: "Good. Not finished. But good."',
         must: [{ id: 'zero', make: () => mail('Inbox zero before home') }, { id: 'claims', tier: 3, make: () => ({ title: 'Sign off the expense claims', steps: [s('review_claims', { game: 'claims' })] }) },
-          { id: 'day', make: () => ({ title: 'Print the day sheet', steps: [s('print_report', { any: 1, game: 'collate', name: 'Collate the Day Sheet' })] }) }] },
+          { id: 'day', make: () => ({ title: 'Print the day sheet', steps: [s('print_report', { any: 1, game: 'collate', name: 'Collate the Day Sheet' })] }) }],
+        stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'Clear the desk', steps: [s('file_documents', { any: 1 })] }) }] },
     ];
   },
   goals: [
@@ -311,4 +312,15 @@ const SPEC = {
 let GG = null;
 function G_needs() { if (GG && GG.needs) { GG.needs.add('energy', 10); GG.needs.add('social', 5); } }
 export const order = 133;
-export function init(G) { GG = G; G.jobGames.register(SPEC); }
+/* the closing line of every game (good / poor), kept up under the stage in the result moment */
+const BYE = {
+  sheet: ["Ms. Hartwell: \"That was the wrong number. Well caught.\"", "Ms. Hartwell: \"The error is still in there. Add it up again.\""],
+  inbox: ["Tav: \"Inbox zero. I did not know that was allowed.\"", "Tav: \"A few went to the wrong tray. They always come back.\""],
+  chart: ["Lucia: \"Bars match the numbers. The client will believe it.\"", "Lucia: \"The bars lie a little. Read the numbers again.\""],
+  collate: ["Tav: \"In order, and stapled. You are my favorite today.\"", "Tav: \"Page six is after page eight. I will fix it.\""],
+  forecast: ["Gideon: \"That is where the line goes. Good eye.\"", "Gideon: \"The pattern goes somewhere else. Look at the last three.\""],
+  meeting: ["Ms. Hartwell: \"Right slide, right answer. They nodded.\"", "Ms. Hartwell: \"Wrong slide. Next time, breathe, then click.\""],
+  claims: ["Ms. Hartwell: \"By the policy, every one. Thank you.\"", "Ms. Hartwell: \"Read the policy line again. Lunch is not travel.\""],
+  staffing: ["Gideon: \"Everybody placed, nobody doubled. That is a plan.\"", "Gideon: \"Somebody is on two projects at once. Try again.\""],
+};
+export function init(G) { GG = G; G.jobGames.register(withBye(SPEC, BYE)); }

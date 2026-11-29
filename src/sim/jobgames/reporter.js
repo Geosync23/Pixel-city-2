@@ -9,7 +9,7 @@
 // detail, the old background last). Tier 3 (Senior reporter) is responsibility: cut the story to the hole without cutting the lede or the quote (start with the
 // sentence you love) and lay out the front page: decide what leads. The set piece people remember: going out on the story, notebook in hand.
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const V = (role, q, quote, name) => ({ role, q, quote, name });
@@ -262,7 +262,8 @@ const SPEC = {
           { id: 'cut', tier: 3, par: true, make: () => ({ title: 'Twelve lines over', steps: [s('cut_copy', { game: 'cut' })] }) }],
         stream: [{ id: 'phone', every: [32, 42], first: 20, make: () => (Math.random() < .5 ? pic('A picture for the late page') : brief('A late brief', true)) }, { id: 'tidy', filler: 1, make: () => ({ title: 'Waiting on the proof', steps: [s('write_it', { name: 'Read It Once More' })] }) }] },
       { id: 'close', name: 'The page goes', share: .15, say: 'Lev: "Front page, above the fold."',
-        must: [{ id: 'front', tier: 3, make: () => ({ title: 'Tomorrow\'s front page', steps: [s('front_page', { game: 'layout' })] }) }, { id: 'last', make: () => brief('One last brief before the page goes', true) }] },
+        must: [{ id: 'front', tier: 3, make: () => ({ title: 'Tomorrow\'s front page', steps: [s('front_page', { game: 'layout' })] }) }, { id: 'last', make: () => brief('One last brief before the page goes', true) }],
+        stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'Waiting on the proof', steps: [s('write_it', { name: 'Read It Once More' })] }) }] },
     ];
   },
   goals: [
@@ -278,4 +279,14 @@ const SPEC = {
   pace: 2,
 };
 export const order = 138;
-export function init(G) { G.jobGames.register(SPEC); }
+/* the closing line of every game (good / poor), kept up under the stage in the result moment */
+const BYE = {
+  interview: ["Max: \"A quote and a name spelled right. That is a story.\"", "Max: \"No name, no quote. Go back and ask again.\""],
+  crop: ["Lev: \"Face on the line, clutter gone. I will run it big.\"", "Lev: \"You cut off the person. The bin is not the story.\""],
+  headline: ["Max: \"A person, a verb, and it fits. Print it.\"", "Max: \"Too long, or nobody in it. Count the letters.\""],
+  facts: ["Mr. Quill: \"Checked against the source. Thank you.\"", "Mr. Quill: \"That is still wrong in print. Two sources, always.\""],
+  pyramid: ["Max: \"The news is on top. I can cut from the bottom.\"", "Max: \"You buried the lead. Top it with what happened.\""],
+  cut: ["Max: \"It fits and it still says it. Good cut.\"", "Max: \"You cut the news and kept the weather. Again.\""],
+  layout: ["Mr. Quill: \"The right story leads. That is a front page.\"", "Mr. Quill: \"The fair should not lead over the fire.\""],
+};
+export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }

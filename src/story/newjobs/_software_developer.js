@@ -5,7 +5,7 @@ import { L4, T } from './_kit.js';
 
 const ID = 'software_developer', [RA, IN, TO, BR] = who('ravi', 'ingrid', 'tobias', 'brask');
 export const JOB = {
-  row: { id: ID, name: 'Software Developer', venue: 'office', room: 'office', boss: 'ravi', listedOn: 'computer',
+  row: { id: ID, name: 'Software Developer', venueLabel: 'Slack Water Software', venue: 'office', room: 'office', boss: 'ravi', listedOn: 'computer',
     blurb: 'Slack Water Software makes Low Water, the app that tells the town when the ferry goes and the tide turns. Hiring a fourth.',
     hoursNote: 'Monday to Friday, ten till six. Nobody ships on a Friday.',
     requires: { logic: 3 }, shifts: { days: [0, 1, 2, 3, 4], start: 10, end: 18 },

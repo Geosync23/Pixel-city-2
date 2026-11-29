@@ -257,7 +257,7 @@ function stepUse(o, oi) {
   /* REAL-PLAY QA: a `run` set piece (it may take the player into another room: the commuter coach, the lantern room) switches the work loop's own guidance off while it runs:
      no "back to work" guide arrow pointing at the way out, no station arrows. W.paused does exactly that (nothing spawns or expires meanwhile: the clock is held anyway). */
   const setPiece = !!st.run && !W.paused; if (setPiece) { W.paused = true; safe(() => G.emit('jobs:hud')); }
-  W.lock = true; (typeof st.mini === 'function' ? Promise.resolve().then(st.mini).catch(e => { console.error(e); return .5; }) : mini(st.mini)).then(q => { if (!W) return; if (setPiece) W.paused = false; W.lock = false; if (q === null || q === undefined || W.orders.indexOf(o) < 0 || o.steps[o.i] !== st) return; go(q); });
+  W.lock = true; (typeof st.mini === 'function' ? storyIdle().then(st.mini).catch(e => { console.error(e); return .5; }) : mini(st.mini)).then(q => { if (!W) return; if (setPiece) W.paused = false; W.lock = false; if (q === null || q === undefined || W.orders.indexOf(o) < 0 || o.steps[o.i] !== st) return; go(q); });
 }
 /** a step is finished with quality q 0..1 (the UI path and debugStep both end here) */
 export function complete(o, q = 1) {
@@ -337,8 +337,10 @@ export function goStep(id) {
 /** test hook: finish the current step of the first ticket without walking or minis. Returns the task id. */
 export function debugStep() { if (!W) return null; if (!W.orders.length) { W.paused = false; update(0); } const o = W.orders.find(x => x.must) || W.orders[0]; if (!o) return null;   /* checklist first, as a sensible player would */ const id = o.steps[o.i].task.id; complete(o, 1); return id; }
 /** test hook (tools/jobgames_check.mjs): do the current step of the first ticket where you stand: its station game / set piece opens (a bot or a person plays it), then the step completes. -> { task, game, q } | null */
+/* SURFACES QA H9: a station game never opens over a story beat's dialogue (the sheet would cover it and wait at its countdown): the step waits until the beat is read (2 minutes at most) */
+const storyIdle = async () => { for (let i = 0; i < 1200 && safe(() => G.jobStory.active(), false); i++) await new Promise(r => setTimeout(r, 100)); };
 export async function debugPlay() {
-  if (!W) return null; if (!W.orders.length) { W.paused = false; update(0); } const o = W.orders.find(x => x.must) || W.orders[0]; if (!o) return null;   /* checklist first, as a sensible player would */ const st = o.steps[o.i], id = st.task.id; let q = 1;
+  await storyIdle(); if (!W) return null; if (!W.orders.length) { W.paused = false; update(0); } const o = W.orders.find(x => x.must) || W.orders[0]; if (!o) return null;   /* checklist first, as a sensible player would */ const st = o.steps[o.i], id = st.task.id; let q = 1;
   if (st.mini) { W.lock = true; try { q = await (typeof st.mini === 'function' ? st.mini() : .8); } catch (e) { console.error(e); q = .5; } finally { if (W) W.lock = false; } if (q === null || q === undefined) q = .5; }
   if (W && W.orders.indexOf(o) >= 0 && o.steps[o.i] === st) complete(o, q); return { task: id, game: st.game || (st.run ? 'run' : null), q, title: o.title, mins: st.task.minutes + (st.jg ? (o.must ? JG.GAME_MIN : JG.GAME_MIN_STREAM) : 0) };   /* mins: what the step costs on the shift clock when a player does it (the test bot advances by it) */
 }

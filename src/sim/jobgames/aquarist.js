@@ -10,7 +10,7 @@
 // scrub the algae, mind the hammerhead's nose, on one tank of air) and the responsibility game: read a week of readings, find the tank that is drifting
 // before it leaves the band, and choose what to do about it. The set piece people remember: the feed. One bucket, five penguins, and Waddles.
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const PEN = ['..kkk..', '.kkkkk.', '.kwkwk.', '.kkokk.', 'kkwwwkk', 'kkwwwkk', 'kkwwwkk', '.kwwwk.', '.kwwwk.', '.oo.oo.'], PP = { k: '#2a2733', w: '#fff', o: '#f2a030' };
@@ -308,16 +308,17 @@ const SPEC = {
         must: [{ id: 'count', make: () => cnt('The morning count', false) }, { id: 'diet', make: () => diets() }, { id: 'water', make: () => wat('Water tests before the doors') }] },
       { id: 'doors', name: 'Doors open', share: .2, say: 'Dr. Reyes: "The touch pool is two fingers, gently. I shall say it four hundred times today."',
         must: [{ id: 'jar', tier: 2, par: true, make: () => ({ title: 'Inky wants his puzzle', steps: [s('octopus_jar', { game: 'jar' })] }) }],
-        stream: [{ id: 'pool', every: [18, 26], first: 2, max: 1, patience: 55, make: hands }, { id: 'diet', every: [34, 44], first: 12, make: () => diets() }, { id: 'water', every: [40, 52], first: 22, make: () => wat('Water tests') }, { id: 'look', filler: 1, make: () => ({ title: 'Quiet water', steps: [s('touch_pool', { name: 'Check the Pool' })] }) }] },
+        stream: [{ id: 'pool', every: [18, 26], first: 2, max: 1, patience: 120, make: hands }, { id: 'diet', every: [34, 44], first: 12, make: () => diets() }, { id: 'water', every: [40, 52], first: 22, make: () => wat('Water tests') }, { id: 'look', filler: 1, make: () => ({ title: 'Quiet water', steps: [s('touch_pool', { name: 'Check the Pool' })] }) }] },
       { id: 'rush', name: 'The 11:30 feed', share: .25, say: 'Bart: "Herring day. I\'ll be popular with the penguins, and with nobody else on the bus."',
         must: [{ id: 'show', par: true, make: () => diets(t >= 2 ? 'The 11:30 feed, with an audience' : 'Diets for the 11:30 feed', true) }],
-        stream: [{ id: 'pool', every: [12, 17], first: 3, max: 2, patience: 50, make: hands }, { id: 'water', every: [38, 48], first: 18, make: () => wat('Tank nine again') }, { id: 'look', filler: 1, make: () => ({ title: 'Between school parties', steps: [s('touch_pool', { name: 'Check the Pool' })] }) }] },
+        stream: [{ id: 'pool', every: [12, 17], first: 3, max: 2, patience: 110, make: hands }, { id: 'water', every: [38, 48], first: 18, make: () => wat('Tank nine again') }, { id: 'look', filler: 1, make: () => ({ title: 'Between school parties', steps: [s('touch_pool', { name: 'Check the Pool' })] }) }] },
       { id: 'lull', name: 'After the show', share: .2, say: 'Tamsin: "Cleaning the tunnel is like painting a bridge. By the end the first panel is dirty."',
         must: [t < 3 && { id: 'nine', par: true, make: () => wat('Salinity is drifting in tank nine') }, { id: 'dive', tier: 3, par: true, make: () => ({ title: 'Tamsin needs a second diver', steps: [s('dive_clean', { game: 'dive' })] }) },
           { id: 'week', tier: 3, par: true, make: () => ({ title: 'The week\'s readings', steps: [s('tank_health', { game: 'health' })] }) }].filter(Boolean),
-        stream: [{ id: 'pool', every: [30, 40], first: 20, max: 1, patience: 55, make: hands }, { id: 'diet', filler: 1, make: () => diets() }] },
+        stream: [{ id: 'pool', every: [30, 40], first: 20, max: 1, patience: 120, make: hands }, { id: 'diet', filler: 1, make: () => diets() }] },
       { id: 'close', name: 'The closing count', share: .15, say: 'Dr. Reyes: "The record does not speculate. Count them."',
-        must: [{ id: 'count', make: () => cnt('The closing count', Math.random() < .6) }, { id: 'water', make: () => wat('The last readings of the day') }] },
+        must: [{ id: 'count', make: () => cnt('The closing count', Math.random() < .6) }, { id: 'water', make: () => wat('The last readings of the day') }],
+        stream: [{ id: 'endf', filler: 1, make: () => diets() }] },
     ];
   },
   goals: [
@@ -334,4 +335,15 @@ const SPEC = {
   pace: 2.5,
 };
 export const order = 135;
-export function init(G) { G.jobGames.register(SPEC); }
+/* the closing line of every game (good / poor), kept up under the stage in the result moment */
+const BYE = {
+  count: ["Dr. Reyes: \"The count is right. All present, all loud.\"", "Dr. Reyes: \"The count is off. Somebody was counted twice.\""],
+  diet: ["Tamsin: \"To the gram. The otters will not complain.\"", "Tamsin: \"A bit much, or a bit little. Watch the scale.\""],
+  water: ["Dr. Reyes: \"Read right and logged. Good water.\"", "Dr. Reyes: \"Hold the strip to the card again. Colors fool you.\""],
+  pool: ["Bart: \"Gentle hands only. The starfish thank you.\"", "Bart: \"A grabber got through. Two fingers, we say. Two fingers.\""],
+  feed: ["Tamsin: \"Everybody fed, even the shy one.\"", "Tamsin: \"Waddles got three and Olive got none. As usual.\""],
+  jar: ["Tamsin: \"All latches up. Inky will have it open by lunch.\"", "Tamsin: \"Still locked. Inky is better at this than both of us.\""],
+  dive: ["Bart: \"Glass like air. Nice, slow diving.\"", "Bart: \"You missed some green. It will be there on Thursday.\""],
+  health: ["Dr. Reyes: \"The right tank and the right remedy. Good call.\"", "Dr. Reyes: \"Not that tank. Read the week, not the day.\""],
+};
+export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }

@@ -135,7 +135,7 @@ async function payCard(tag) {
   if (!c) { const d = await ev(() => ({ on: !!G.jobs.onShift(), quiet: G.jobs.quiet, modal: G.modal, busy: !!G.busy, last: G.jobs.lastSummary() && { reason: G.jobs.lastSummary().reason, pay: G.jobs.lastSummary().pay, day: G.jobs.lastSummary().day }, wins: [...document.querySelectorAll('#ui > *')].map(e => e.className || e.id).join(','), scene: G.scene.id })); await shot(tag + '_nopay'); BAD(`${tag}: no pay card. ${JSON.stringify(d)}`); return null; }
   const get = re => { const r = c.rows.find(x => re.test(x[0])); return r ? money(r[1]) : 0; }, wages = get(/^Wages/), bonus = get(/^Task bonuses/), tips = get(/^Tips/), paid = get(/^Paid/), goals = c.rows.filter(x => /goal/.test(x[2]) && /^\+/.test(x[1])).reduce((a2, x) => a2 + money(x[1]), 0);
   OK(`${tag} pay card "${c.title}": ${c.head.replace(/\n+/g, ' | ')}`); OK(`   rows: ${c.rows.map(r => r[0] + ' = ' + r[1]).join(' ; ')}`); if (c.games.length) OK('   stations: ' + c.games.join(' , '));
-  if (Math.abs(wages + bonus + tips - paid) > .011) BAD(`${tag}: the pay card does not add up: wages ${wages} + bonuses ${bonus} + tips ${tips} != paid ${paid}`); else OK(`   sum ok: ${wages} + ${bonus} + ${tips} = ${paid}` + (goals ? ` (goal rows ${goals} are inside the bonuses row)` : ''));
+  if (Math.abs(wages + bonus + goals + tips - paid) > .011) BAD(`${tag}: the visible rows do not add up: wages ${wages} + task bonuses ${bonus} + goals ${goals} + tips ${tips} != paid ${paid}`); else OK(`   sum ok: ${wages} + ${bonus} + goals ${goals} + ${tips} = ${paid}`);
   if (goals > bonus + .011) BAD(`${tag}: goal bonuses (${goals}) are larger than the "Task bonuses + goals" row (${bonus})`);
   if (c.sum && Math.abs(c.sum.pay - paid) > .011) BAD(`${tag}: card says paid ${paid}, the summary has ${c.sum.pay}`);
   if (c.bottom > 846 || c.top < -2) BAD(`${tag}: the pay card is taller than the screen and its window does not fit (top ${c.top}, bottom ${c.bottom})`);
@@ -184,6 +184,22 @@ S.paycard = async () => {
   const id = A1, lvl = +(A2 || 1); await boot(10); await skillsUp(); await sleep(1200); await ev(([j, l]) => { G.jobs.debugStart(j, l, { story: true }); }, [id, lvl]); const { card } = await toCard(null); if (!card) return BAD('no clock-in card'); await pg.locator('.jsc-b[data-js="work"]').click(); await sleep(600);
   const r = await workShift(90); OK(`paycard ${id} L${lvl}: ${r.steps} steps`); const c = await payCard(`paycard_${id}_L${lvl}`); if (c) { await shot(`paycard_${id}_L${lvl}`); await closePay(); }
   const st = await ev(() => ({ modal: G.modal, hold: G.clockHold || 0, hud: !!document.getElementById('jobhud'), on: !!G.jobs.onShift() })); if (st.modal || st.hold || st.hud || st.on) BAD(`paycard ${id}: after Clock out something is left: ${JSON.stringify(st)}`);
+};
+/* ------------------------------------------------------------------ 4b. promotion pace: real bot shifts, skills only at each level's requirement, points untouched */
+S.pace = async () => {
+  const id = A1, n = +(A2 || 2); await boot(10);
+  for (let lvl = 1; lvl <= 3; lvl++) {
+    await ev(([j, l]) => { const job = G.jobs.job(j), req = job.levels[l - 1].requires, X = [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200]; for (const k in req) { const have = G.skills.xp(k), need = X[req[k] - 1]; if (have < need) G.skills.addXp(k, need - have, true); } }, [id, lvl]);
+    for (let k = 0; k < n; k++) {
+      const x0 = await ev(j => { const t = G.jobs.job(j).trains.xpPerHour, o = {}; for (const q in t) o[q] = G.skills.xp(q); o.charisma = G.skills.xp('charisma'); return o; }, id);
+      await ev(([j, l]) => { G.jobs.debugStart(j, l); }, [id, lvl]); await sleep(500); const r = await workShift(90);
+      for (let i = 0; i < 40 && await ev(() => !!G.jobs.onShift()); i++) await sleep(250);
+      const o = await ev(j => { const L = G.jobs.lastSummary(), t = G.jobs.job(j).trains.xpPerHour, x = {}; for (const q in t) x[q] = G.skills.xp(q); x.charisma = G.skills.xp('charisma'); return { score: L.score, hours: L.hours, tasks: L.tasks, missed: L.missed, pay: L.pay, mood: G.needs.mood ? (typeof G.needs.mood === 'function' ? G.needs.mood() : G.needs.mood) : null, x }; }, id);
+      const dx = {}; for (const q in o.x) dx[q] = Math.round(o.x[q] - x0[q]);
+      OK(`pace ${id} L${lvl} shift ${k + 1}: score ${o.score}, ${o.hours} h, ${o.tasks} tasks (${o.missed} missed), ${r.steps} steps, pay ${o.pay}, xp gained ${JSON.stringify(dx)}, mood ${JSON.stringify(o.mood)}`);
+      await closePay().catch(() => { }); await ev(() => { const fill = () => { for (const nd of ['hunger', 'energy', 'hygiene', 'bladder', 'social', 'fun']) try { G.needs.set(nd, 90); } catch (e) { } }; fill(); for (let q = 0; q < 9 && !G.jobs.onShift(); q++) { G.advance(120); fill(); } if (G.jobs.onShift()) { G.jobs.quiet = true; G.jobs.leaveEarly(); } }); await sleep(300);
+    }
+  }
 };
 /* ------------------------------------------------------------------ 5. the classic switch */
 S.classic = async () => {

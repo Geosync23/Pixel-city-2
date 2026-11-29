@@ -12,7 +12,7 @@
 .jb-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .jb-name{font-size:17px;margin-right:8px}
 .jb-venue{font-size:13px;opacity:.75;white-space:nowrap}
-.jb-pay{white-space:nowrap;color:#1f6f3a}
+.jb-pay{white-space:nowrap;color:#1f6f3a;flex:none}.jb-top>div{min-width:0;flex:1 1 auto}
 .jb-when,.jb-perk{display:block;font-size:12px;opacity:.8}
 .jb-reqs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}
 .jb-req{font-size:12px;font-weight:700;border:2px solid var(--edge);padding:1px 6px;background:#fff}
@@ -98,6 +98,7 @@ button.jm-big.alt{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
 }
 
 .modal:has(.win.jobwin),.modal:has(.win.jobmini){z-index:30}
+.modal:has(.win.jobres){z-index:65}   /* the pay card sits above the phone banners (z 60): a boss text that arrives with it no longer covers "Promoted!" */
 
 /* JOB GAMES (owner msg 287): the phase strip + goals in the shift HUD, station grades + goals on the pay card */
 .jh-plan{display:flex;gap:3px;margin:2px 0 4px;align-items:stretch}
