@@ -236,7 +236,8 @@ defineRoom({ id: 'conservatory', name: 'Maple Bay Botanical Conservatory', w: W,
       const n = G.now(), h = n.hf, am = ambient(G.state.t, 'clear'), v = am.dark >= .8 ? 'night' : am.dark > .02 || am.amb !== '#ffffff' ? 'dusk' : 'day', wx = /rain|storm|drizzle/.test(String(G.state.weather || '')) ? 'rain' : null, s = R.ENV.season || 0, isOpen = h >= CONS_HOURS[0] && h < CONS_HOURS[1];
       if (v !== view || s !== seas || wx !== sc._wx) { view = v; sc._wx = wx; for (const o of sky) setP(o, { time: v, season: s, wx, frame: 0 }); for (const o of shafts) o.hidden = v !== 'day' || !!wx; Wd.bg = v === 'night' ? '#0e1424' : v === 'dusk' ? '#3a2c3c' : s === 3 ? '#8a9aa8' : '#7fa8a0'; }
       if (s !== seas) { seas = s; for (const o of seasonal) setP(o, { season: s }); }
-      const tk = !!(CS() && CS().hasTicket()), go = isOpen && tk; if (go !== gateOpen) { gateOpen = go; for (const o of gates) setP(o, { open: go ? 1 : 0 }); }
+      const staff = (() => { try { const sh = G.jobs && G.jobs.shift && G.jobs.shift(); return !!sh && sh.jobId === 'conservatory_gardener'; } catch (e) { return false; } })();   /* real-play QA: the gardener's shift runs past closing; the gate must not throw the gardener out */
+      const tk = !!(CS() && CS().hasTicket()), go = staff || (isOpen && tk); if (go !== gateOpen) { gateOpen = go; for (const o of gates) setP(o, { open: go ? 1 : 0 }); }
       const hr = !!(CS() && CS().rareDone()); if (hr !== hadRare) { hadRare = hr; for (const o of rare) o.hidden = !hr; }
       const ns = CS() ? CS().sketches() : 0; if (ns !== sk && board) { sk = ns; setP(board, { n: Math.min(8, ns) }); }
       // crowd level: quiet at opening, busier in the afternoon and on weekends

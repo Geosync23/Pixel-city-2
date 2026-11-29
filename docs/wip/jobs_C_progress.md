@@ -67,3 +67,14 @@
 - software_developer SPEC written (src/sim/jobgames/software_developer.js, order 140, 28.6 KB): 7 games (bug, pipe, standup | review, bisect | launch, rootcause), all pass bot / idle / auto; shifts not yet run.
 - cinema_projectionist SPEC written (src/sim/jobgames/cinema_projectionist.js, order 141, 29.6 KB): 7 games (thread, frame, house | changeover, splice | sync, week) + the premiere run set piece at tier 3; all games pass bot / idle / auto. Final run of all games + all shift levels for the three new jobs started.
 - FINAL (after the last edit, official tool, each shift level in its own process): city_clerk 8/8 games, shifts L1-L4 pass (must 5/5, 7/7, 9/9, 9/9); software_developer 7/7 games, shifts pass (6/6, 7/7, 8/8, 8/8); cinema_projectionist 7/7 games, shifts pass (7/7, 7/7, 9/9, 9/9). All games bot 1.00. tools/jobs_check.mjs and src/data/validate.mjs pass. New jobs complete.
+
+## Frames-audit fixes (lead note, docs/wip/frames_audit.md)
+
+- `_librarian_base.js`: the result banner now sits in the timer strip (top 9 px), so it covers no game line in any of the 11 jobs (`o.by` is ignored).
+- Single fixes: nurse dress (5 wide tray tiles, whole names); office_analyst inbox (subject wraps, 3 lines) and sheet (short header); museum_guide tour (plaque name above the frame, notes at the bottom); aquarist feed (two penguins named only); teacher parents (FIRST/THEN/LAST chips) and lesson (desks moved down); reporter headline (one counter line); city_clerk rush (full tool labels, "n WAITING") and notice (counter top right); cinema house ("LIGHTS"/"CURTAIN" in full) and week (shorter film titles).
+- After: all 11 jobs `--noshift` ALL PASS; 15 games re-framed and looked at.
+
+## Progression + surfaces QA
+
+- Tool: `tools/jobs_surfaces.mjs` (scenarios board, apply, clockin, promo, paycard, classic, saveload, auto, beat). Findings and coverage: `docs/wip/surfaces_audit.md`.
+- Fixed by me outside the job files: pay card (`src/ui/jobs.js` showResults: senior line at level 4, no classic "new:" names on a job-games shift; `src/ui/jobs.css`: right-hand value of a row never wraps); `_cinema_projectionist.js` Lottie's surname (Marlowe, not Vance).

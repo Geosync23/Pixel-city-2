@@ -194,8 +194,8 @@ const SPEC = {
       : { title: 'A customer for Pops', custAt: CHAIR, steps: [s('shampoo', { game: 'shampoo' }), s('mirror', { name: 'Hold the Mirror for Pops', game: 'mirror' }), s('ring_up', { game: 'till', custLeave: 1 })] });
     const tk = (a, b, max) => ({ id: 'cust', every: [a, b], first: 2, max, patience: 150, make: cust });
     const floor = { id: 'floor', every: [34, 46], first: 16, max: 1, make: () => ({ title: 'Hair on the floor', steps: [s('sweep', { game: 'sweep' })] }) };
-    const wash = { id: 'wash', tier: 2, every: [30, 40], first: 10, max: 1, patience: 100, make: () => ({ title: 'Renee\'s customer needs a wash', custAt: CHAIR, steps: [s('shampoo', { game: 'shampoo' }), s('hot_towel', { custLeave: 1 })] }) };
-    const dye = { id: 'dye', tier: 3, every: [40, 55], first: 12, max: 1, patience: 110, make: () => ({ title: 'A color, by appointment', custAt: CHAIR, steps: [s('color', { game: 'color' }), s('ring_up', { game: 'till', custLeave: 1 })] }) };
+    const wash = { id: 'wash', tier: 2, every: [30, 40], first: 10, max: 1, patience: 140, make: () => ({ title: 'Renee\'s customer needs a wash', custAt: CHAIR, steps: [s('shampoo', { game: 'shampoo' }), s('hot_towel', { custLeave: 1 })] }) };
+    const dye = { id: 'dye', tier: 3, every: [40, 55], first: 12, max: 1, patience: 145, make: () => ({ title: 'A color, by appointment', custAt: CHAIR, steps: [s('color', { game: 'color' }), s('ring_up', { game: 'till', custLeave: 1 })] }) };
     const towels = { id: 'towels', filler: 1, make: () => ({ title: 'An empty chair', steps: [s('hot_towel', { any: 1, name: 'Fold the Towels' })] }) };
     return [
       { id: 'open', name: 'Opening the shop', share: .12, say: 'Pops: "The broom is behind the door. It has been waiting."', must: [
