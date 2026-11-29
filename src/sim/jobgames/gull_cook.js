@@ -9,7 +9,8 @@
 // chef) is the pass itself: CHECK a commis's plate against the sketch and find what is wrong, and call the BOARD: which ticket fires first, by Chef's rules and
 // Celeste's notes. The set piece people remember: the table with the small gold gull on the ticket in the middle of a full book.
 import { K } from '../_jobkit.js';
-import { base, NO, tap, mid, bigFace } from './_barista_base.js';
+import { base as base0, NO, tap, mid, bigFace } from './_barista_base.js';
+const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Chef, very quietly: "Too slow. Again tomorrow."' });   /* the closing line when a game runs out of time */
 
 const { R, box, disc, ring, line, INK, GOOD, BAD, GOLD } = K, T = K.text;
 const STEEL = '#b9c2cc', STEEL2 = '#7d8794', LITE = '#bfe8b0', DIM = '#6b5a3a', SLATE = '#3b4252', CHEF = 3301, MO = 1207;

@@ -102,7 +102,7 @@ function rush(E, ctx) {
     update(r, dt, S) { r.bz = Math.max(0, r.bz - dt); r.wait = Math.max(0, r.wait - dt); if (r.i >= N || S.age >= LEN) { const q = r.served / N; S.end(q, q >= 1 ? 'FIVE O\'CLOCK. EVERYBODY SERVED.' : (N - r.served) + ' WILL COME BACK ON MONDAY'); } },
     draw(g, r, S) {
       R(g, 0, 8, 180, 102, '#d8cdb8'); box(g, 60, 12, 60, 50, '#cfe3e6'); R(g, 60, 58, 60, 4, '#8a6242'); const m = Math.min(5, Math.floor(S.age / LEN * 5)), sec = Math.floor((S.age / LEN * 300) % 60); box(g, 132, 11, 44, 18, INK); T(g, '16:5' + (5 + m > 9 ? 9 : 5 + m), 154, 14, m >= 4 ? '#ff8a7a' : '#9df0b0', { align: 'c', s: 1 }); K.bar(g, 136, 23, 36, 1 - S.age / LEN);
-      for (let k = r.i + 1; k < Math.min(N, r.i + 4); k++) K.face(g, 8 + (k - r.i - 1) * 16, 44, seed + k * 37, 0); T(g, (N - r.i) + ' IN THE QUEUE', 8, 34, '#7a6a55');
+      for (let k = r.i + 1; k < Math.min(N, r.i + 4); k++) K.face(g, 8 + (k - r.i - 1) * 16, 44, seed + k * 37, 0); T(g, (N - r.i) + ' WAITING', 8, 34, '#7a6a55');
       if (r.i < N && r.wait <= 0) { K.face(g, 84, 30, seed + r.i * 37, r.bz > 0 ? -1 : 0); R(g, 80, 42, 20, 16, '#5b5566'); const l = K.wrap(NEED[deck[r.i]], 22); l.forEach((s, k) => T(g, s, 90, 14 + k * 7, r.bz > 0 ? BAD : INK, { align: 'c', bg: '#fff' })); }
       R(g, 0, 70, 180, 40, '#8a6242'); R(g, 0, 70, 180, 2, INK); TOOLS.forEach((t, k) => { if (r.drag && r.drag.k === k) return; box(g, TX(k) - 9, 76, 36, 28, '#b08050'); tool(g, t, TX(k) + 1, 79); T(g, t, TX(k) + 9, 97, '#fff4dc', { align: 'c' }); });
       if (r.drag) tool(g, TOOLS[r.drag.k], r.drag.x - 8, r.drag.y - 8);

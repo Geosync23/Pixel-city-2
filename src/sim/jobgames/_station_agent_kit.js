@@ -49,3 +49,12 @@ export const man = (g, x, y, k = 0, s = 2, shirt) => K.sprite(g, MAN, { h: ['#2a
 /** an arrow glyph (the 3 x 5 font has none): dir 0 up, 1 right, 2 down, 3 left; 7 x 7 px at scale 1, centred on (x, y) */
 const ARW = ['...a...', '..aaa..', '.aaaaa.', 'aaaaaaa', '..aaa..', '..aaa..', '..aaa..'];
 export function arrow(g, x, y, dir = 0, col = '#2a2733', s = 1) { const n = 7; g.fillStyle = col; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { if (ARW[r][c] !== 'a') continue; const [u, v] = dir === 0 ? [c, r] : dir === 2 ? [c, n - 1 - r] : dir === 1 ? [n - 1 - r, c] : [r, c]; g.fillRect(Math.round(x - 3.5 * s) + u * s, Math.round(y - 3.5 * s) + v * s, s, s); } }
+
+/* closing(SPEC, B): B = { gameId: [good, poor] }. When a game ends, its caption becomes a short closing line (the cast's reaction): the result now stays on screen for about 3 s. */
+export function closing(SPEC, B) {
+  Object.keys(B).forEach(id => { const gm = SPEC.games && SPEC.games[id]; if (!gm || !gm.make) return; const mk = gm.make;
+    gm.make = (E, ctx) => { const game = mk(E, ctx), u = game.update; let said = 0;
+      game.update = function (dt) { const r = u ? u.call(this, dt) : undefined; if (game.done && !said) { said = 1; try { E.cap(B[id][(game.score || 0) >= .6 ? 0 : 1]); } catch (e) { /* cosmetic */ } } return r; };
+      return game; }; });
+  return SPEC;
+}

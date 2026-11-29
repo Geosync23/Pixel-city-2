@@ -10,7 +10,8 @@
 // nothing is left on the bench (ORDERS), and build the wedding centerpieces to match the sample from memory (CENTERPIECE). The set piece people remember: the wedding
 // at City Hall, out of the white bucket that nobody touches.
 import { K } from '../_jobkit.js';
-import { base, NO, tap, mid } from './_barista_base.js';
+import { base as base0, NO, tap, mid } from './_barista_base.js';
+const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Pet: "The flowers will not wait. Nor will Hank."' });   /* the closing line when a game runs out of time */
 
 const { R, box, disc, ring, line, INK, GOOD, BAD, GOLD } = K, T = K.text;
 const LITE = '#bfe8b0', DIM = '#6b5a3a', LEAF = '#3f8f3a', LEAF2 = '#5fb84f', WATER = '#9fd0ea', COLD = '#dff1f7';

@@ -16,7 +16,7 @@
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast } from '../../ui/kit.js';
-import { shell, say, frame, walkToStation, man } from './_station_agent_kit.js';
+import { shell, say, frame, walkToStation, man, closing } from './_station_agent_kit.js';
 
 const JOB = 'fitness_trainer', MAT = '#7a55b0';
 /* ---------- stick figures: joints relative to the feet (y up = negative) ---------- */
@@ -226,4 +226,14 @@ const SPEC = {
   pace: 3,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); }
+/* the closing line of each game (good / poor): shown with the stars for about 3 s */
+const BYE = {
+  spot: ["Tasha: \"Counted every rep and caught the last one.\"", "Tasha: \"Eyes on the bar, always.\""],
+  rerack: ["Every weight on its own peg. Tasha notices.", "Tasha: \"The numbers are on the pegs for a reason.\""],
+  wipe: ["The floor shines. Nobody will slip on that.", "Tasha: \"Twice over each patch. Once only moves it about.\""],
+  calls: ["The class moved as one. Winnie whoops.", "Half the class went left. Winnie laughs anyway."],
+  form: ["Tasha: \"You saw it before it hurt. That is the job.\"", "Tasha: \"You missed a bad back. Watch the hips.\""],
+  plan: ["Tasha: \"A plan they can keep. Good.\"", "Tasha: \"Not with those knees. Read the card again.\""],
+  coach: ["They leave a little taller than they came in.", "Calder: \"That was about you. Make it about them.\""],
+};
+export function init(GG) { GG.jobGames.register(closing(SPEC, BYE)); }

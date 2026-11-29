@@ -8,7 +8,8 @@
 // the break ends. Tier 3 (Aisle captain) is the house: post tonight's ushers so that each door has the person it needs (POST), and at the final buzzer steer four
 // sections down three stairs so that none of them backs up (EXIT). The set piece people remember: the buzzer, the wall of noise, and the wall starting to walk.
 import { K } from '../_jobkit.js';
-import { base, NO, tap, mid, bigFace } from './_barista_base.js';
+import { base as base0, NO, tap, mid, bigFace } from './_barista_base.js';
+const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Mr. Vance: "The crowd moved before you did."' });   /* the closing line when a game runs out of time */
 
 const { R, box, disc, ring, line, INK, GOOD, BAD, GOLD } = K, T = K.text;
 const LITE = '#bfe8b0', DIM = '#6b5a3a', NAVY = '#1f2a44', TEAL = '#2f9c95', FLOOR = '#c9c2b2', COLS = ['#e05a3a', '#4f7df0', '#3fae5a', '#f2c230', '#a66bea'], COLN = ['RED', 'BLUE', 'GREEN', 'YELLOW', 'PURPLE'];
@@ -21,7 +22,7 @@ function gCount(E) {
   const xOf = (th, t) => -10 + (t - th.t + 1.6) * (GX + 10) / 1.6;
   const fin = () => { const d = Math.abs(clicks - N), q = d === 0 ? 1 : d === 1 ? .75 : d === 2 ? .5 : .2; if (q >= .75) g.good(GX, 60); else g.bad(GX, 60); E.cap(d === 0 ? 'Lupe: "' + N + '. Same as mine. Do not get used to it."' : 'Lupe had ' + N + '. You had ' + clicks + '. "A foam finger is not a person."'); g.finish(q, 1.3); };
   g.timeup = () => g.finish(0);
-  g.update = dt => { if (g.tick(dt)) return; for (const th of things) if (!th.done && xOf(th, g.t) >= GX) { th.done = 1; if (th.p) crossed++; } if (g.t >= endT) { if (clicks === 0) g.finish(0, .3); else fin(); } };
+  g.update = dt => { if (g.tick(dt)) return; for (const th of things) if (!th.done && xOf(th, g.t) >= GX) { th.done = 1; if (th.p) crossed++; } if (g.t >= endT) { if (clicks === 0) { E.cap('Lupe: "Not one click. I counted for both of us."'); g.finish(0, .3); } else fin(); } };
   g.down = () => { if (g.busy()) return; clicks++; E.beat(.6); };
   g.draw = c => { R(c, 0, 0, E.W, 46, NAVY); R(c, 0, 46, E.W, 60, FLOOR); for (const th of things) { const x = xOf(th, g.t); if (x < -8 || x > 190) continue; if (th.p) person(c, x, th.y, th.col, null, th.kid ? 1 : 1.5); else { disc(c, x, th.y, 5, th.col); R(c, x, th.y + 5, 1, 12, '#ffffff'); } }
     R(c, GX - 2, 40, 4, 50, INK); R(c, GX - 10, 62, 20, 3, STEELY); R(c, GX - 1, 54, 2, 18, STEELY); T(c, 'GATE 2', GX, 32, '#ffffff', { align: 'c' });
@@ -103,7 +104,7 @@ function gExit(E) {
   const g = base(E, 24), dur = 20, A = K.shuffle([3, 2, 2, 1]), B = K.shuffle([2, 3, 2, 1]), route = [0, 0, 0, 0].map(() => K.irnd(0, 0)), q = [0, 0, 0], cap = 3.15 - .1 * E.d, sx = i => 24 + i * 44, gx = k => 40 + k * 50; let over = 0, t = 0;
   const rate = i => (t < 1.6 ? 0 : t < dur * .45 ? A[i] : B[i]) * (t > dur - 3 ? .4 : 1), load = rt => [0, 1, 2].map(k => rt.reduce((a, r, i) => a + (r === k ? rate(i) : 0), 0));
   const bestRoute = () => { let best = null, bs = 99; for (let m = 0; m < 81; m++) { const rt = [m % 3, Math.floor(m / 3) % 3, Math.floor(m / 9) % 3, Math.floor(m / 27)], L = load(rt), sc = Math.max(...L.map((l, k) => q[k] + (l - cap) * .5)) + rt.filter((r, i) => r !== route[i]).length * .02; if (sc < bs) { bs = sc; best = rt; } } return best; };
-  const fin = () => { const a = K.clamp(1 - over / 5, 0, 1); E.cap(a > .85 ? 'Mrs. Abernathy: "You got them out like water down a sink. You may walk me to the door."' : a > .5 ? 'Out, slowly. Stair two stood still for a minute and everybody remembers it.' : 'Mr. Vance takes the stairs himself. "A liquid. Give it somewhere to go."'); g.finish(a, 1.3); };
+  const fin = () => { const a = K.clamp(1 - over / 5, 0, 1); E.cap(a > .85 ? 'Mrs. Abernathy: "Out like water down a sink. You may walk me to the door."' : a > .5 ? 'Out, slowly. Stair two stood still for a minute and everybody remembers it.' : 'Mr. Vance takes the stairs himself. "A liquid. Give it somewhere to go."'); g.finish(a, 1.3); };
   g.timeup = fin;
   g.update = dt => { if (g.tick(dt)) return; t += dt; const L = load(route); for (let k = 0; k < 3; k++) { q[k] = K.clamp(q[k] + (L[k] - cap) * dt * .12, 0, 1.15); if (q[k] > 1) over += dt; } if (t >= dur) fin(); };
   g.down = (x, y) => { if (g.busy() || y > 60) return; const i = K.clamp(Math.round((x - 24) / 44), 0, 3); route[i] = (route[i] + 1) % 3; E.beat(.5); };

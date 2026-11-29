@@ -725,10 +725,10 @@ export function play(def) {
     function jobResult(st, verdict, out) {
       const test = (MG.cur && MG.cur.fast) || (typeof navigator !== 'undefined' && navigator.webdriver && !window.__mgRealResult);
       const land = st > 0 ? 300 + (st - 1) * 120 : 0, read = Math.min(3000, 1500 + 25 * (cap.textContent || '').length), ms = test ? (def.resultMs || 950) : Math.max(def.resultMs || 0, land + read);
-      const h = hint.offsetHeight; if (h) hint.style.minHeight = h + 'px'; hint.textContent = ''; Object.assign(hint.style, { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', background: INK, color: PAPER });
+      const h = hint.offsetHeight; if (h) hint.style.minHeight = h + 'px'; hint.textContent = ''; Object.assign(hint.style, { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', background: INK, color: PAPER, overflow: 'hidden' });   /* overflow: the star pop (scale 2.2) stays inside the strip */
       const row = el('div.mg-stars', null, [0, 1, 2].map(k => { const i = el('i' + (k < st ? '.on' : '')); i.style.width = i.style.height = '22px'; return i; })), word = el('b', { text: verdict }); row.style.gap = '4px'; word.style.fontSize = '17px'; hint.append(row, word);
       const t0 = performance.now(), tm = setTimeout(out, ms);
-      resSkip = e => { if (performance.now() - t0 < 250 || (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter' && e.key !== 'Escape')) return; if (e.type === 'keydown') { e.preventDefault(); e.stopPropagation(); } clearTimeout(tm); out(); };
+      resSkip = e => { if (e.type === 'keydown') { if (e.key !== ' ' && e.key !== 'Enter' && e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); }   /* these keys never leak into the world behind the sheet */ if (performance.now() - t0 < 250) return; clearTimeout(tm); out(); };
       sheet.addEventListener('pointerdown', resSkip); addEventListener('keydown', resSkip, true);
     }
     function finish(res, fromEnd) {

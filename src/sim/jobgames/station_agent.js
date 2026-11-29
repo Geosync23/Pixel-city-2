@@ -18,7 +18,7 @@
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast, bubble } from '../../ui/kit.js';
-import { shell, say, rng, hhmm, frame } from './_station_agent_kit.js';
+import { shell, say, rng, hhmm, frame, closing } from './_station_agent_kit.js';
 
 const ROOM = 'commuter_car';
 /* the regional lines out of Central: terminus, the two calls before it, their fare zones */
@@ -365,4 +365,15 @@ const SPEC = {
   pace: 4,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); }
+/* the closing line of each game (good / poor): shown with the stars for about 3 s */
+const BYE = {
+  desk: ["Ada: \"Every one sent the right way. That is the whole job.\"", "Ada: \"A few went to the wrong platform. They will be back.\""],
+  dispatch: ["Tick: \"Doors shut, flag up, away on the second. Lovely.\"", "Tick: \"She left late. Watch the doors, then the clock.\""],
+  inspect: ["The coach is done. Nobody rode free and nobody paid twice.", "A few got past you. The next inspector will not be so kind."],
+  announce: ["Gladys crackles, and for once the whole hall understood her.", "Half the hall is now on the wrong platform. Gladys blames you."],
+  window: ["Ada: \"Right fare every time. The till will balance tonight.\"", "Ada: \"The till is out. Read the fare table once more.\""],
+  lost: ["Everything went home with the right owner.", "Somebody left with the wrong umbrella. It happens."],
+  replat: ["Tick: \"Nothing clashes. You could run this board.\"", "Tick: \"Two trains on one platform. We do not do that here.\""],
+  hold: ["Ada: \"Good calls. A held train is a promise kept.\"", "Ada: \"Not the calls I would have made. Think of who is waiting.\""],
+};
+export function init(GG) { GG.jobGames.register(closing(SPEC, BYE)); }

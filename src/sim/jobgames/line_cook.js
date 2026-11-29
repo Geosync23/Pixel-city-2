@@ -9,7 +9,8 @@
 // against the ticket (send it, fix it or refire it) and FIRE a whole table so that fish, burger and fries land together at the bell. The set piece people remember:
 // the yard crew's table of six in the dinner rush, fired by you, checked by you, walked by Lorraine.
 import { K } from '../_jobkit.js';
-import { base, NO, tap, mid, sweep, bigFace } from './_barista_base.js';
+import { base as base0, NO, tap, mid, sweep, bigFace } from './_barista_base.js';
+const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Dot: "That ticket died on the rail, hon. Move."' });   /* the closing line when a game runs out of time */
 
 const { R, box, disc, ring, line, INK, GOOD, BAD, GOLD } = K, T = K.text;
 const STEEL = '#b9c2cc', STEEL2 = '#7d8794', WOOD = '#c9a070', LITE = '#bfe8b0', DIM = '#6b5a3a', LORRAINE = 1733, TEE = 2214, DOT = 905;

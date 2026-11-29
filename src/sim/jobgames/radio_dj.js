@@ -17,7 +17,7 @@
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast } from '../../ui/kit.js';
-import { shell, say, frame, hhmm, walkToStation } from './_station_agent_kit.js';
+import { shell, say, frame, hhmm, walkToStation, closing } from './_station_agent_kit.js';
 
 const JOB = 'radio_dj', AMBER = '#ffd84a';
 const REC = ['HARBOR LIGHTS', 'CAB 22 SHUFFLE', 'LANTERN ROW WALTZ', 'GULL POINT BLUES', 'MAPLE MOON', 'THE LAST FERRY', 'BAKERS AT DAWN', 'FOG ON THE BAY', 'SYCAMORE SWING', 'PIER SEVEN STOMP', 'A CELLO, SOMEWHERE', 'NINE TO ONE', 'ORPHEUM NIGHTS', 'HILLCREST HOP'];
@@ -255,4 +255,15 @@ const SPEC = {
   pace: 3,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); }
+/* the closing line of each game (good / poor): shown with the stars for about 3 s */
+const BYE = {
+  cue: ["Hattie: \"Tight. No gap, no clash.\"", "Hattie: \"I heard the needle land. So did the town.\""],
+  post: ["Right on the post. Hattie points through the glass.", "Hattie: \"You talked over the singer. Never over the singer.\""],
+  pull: ["Hattie: \"A good hour. It builds and nobody plays twice.\"", "Hattie: \"That hour sags in the middle.\""],
+  weather: ["The weather, read straight off the light, and right.", "Sunny: \"It is not raining. I am looking out of the window.\""],
+  fader: ["Level all the way. Nobody at home touched a dial.", "Hattie: \"The needle was in the red. Ride it gently.\""],
+  caller: ["Hattie: \"Good ears. The right callers got the air.\"", "Hattie: \"That one should have stayed on hold.\""],
+  save: ["Saved. The town heard a pause, no more.", "Hattie: \"Dead air. They will be phoning in.\""],
+  wheel: ["Hattie: \"The hour lands on the news to the second.\"", "Hattie: \"The news is going to cut a song in half.\""],
+};
+export function init(GG) { GG.jobGames.register(closing(SPEC, BYE)); }

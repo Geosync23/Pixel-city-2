@@ -9,7 +9,8 @@
 // guard, flicking out, not in. Tier 3 (Stylist) adds COLOR (mix parts from three tubes until the bowl matches the swatch) and the BENCH: you decide who sits in whose
 // chair, Pops's, Renee's or your own. The set piece people remember: a full consult, cut and reveal in the mirror on your oldest friend, who said "don't go mad".
 import { K } from '../_jobkit.js';
-import { base, NO, tap, mid, sweep, bigFace } from './_barista_base.js';
+import { base as base0, NO, tap, mid, sweep, bigFace } from './_barista_base.js';
+const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Pops: "Take your time. But not all of his."' });   /* the closing line when a game runs out of time */
 
 const { R, box, disc, ring, line, INK, GOOD, BAD, GOLD } = K, T = K.text;
 const LITE = '#bfe8b0', PINK = '#f3b0a8', DIM = '#6b5a3a', STEEL = '#b9c2cc', TILE = '#e8dcc0', TILE2 = '#d8c9a8', HAIRS = ['#2a2733', '#5a3a22', '#8a5a2b', '#c9962f', '#b8452f', '#8a8f99'];

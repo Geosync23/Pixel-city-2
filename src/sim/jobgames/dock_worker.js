@@ -17,7 +17,7 @@
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast } from '../../ui/kit.js';
-import { shell, frame, walkToStation, man, arrow } from './_station_agent_kit.js';
+import { shell, frame, walkToStation, man, arrow, closing } from './_station_agent_kit.js';
 
 const JOB = 'dock_worker', COL = { RED: '#d8342e', BLUE: '#3b82d6', GREEN: '#3fae5a', YELLOW: '#f2c230' }, COLK = Object.keys(COL), WOOD = '#c99a62', WOODD = '#8a5a3a';
 function crate(g, x, y, w, h, stripe, o = {}) { K.box(g, x, y, w, h, o.heavy ? '#a8784a' : WOOD); K.R(g, x + 1, y + Math.floor(h / 2) - 1, w - 2, 3, stripe || WOODD); K.R(g, x + 3, y + 1, 1, h - 2, WOODD); K.R(g, x + w - 4, y + 1, 1, h - 2, WOODD); if (o.heavy) K.text(g, 'H', x + w / 2, y + h - 7, '#3a2a1a', { align: 'c' }); }
@@ -230,4 +230,14 @@ const SPEC = {
   pace: 3,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); }
+/* the closing line of each game (good / poor): shown with the stars for about 3 s */
+const BYE = {
+  unload: ["Gus: \"Clean off the truck. Driver is already gone.\"", "Gus: \"Slow. The driver is tapping his watch.\""],
+  stack: ["Gus: \"Square and tight. That will ride.\"", "Gus: \"It leans. Heavy at the bottom, kid.\""],
+  manifest: ["Annie: \"Every line ticked right.\"", "Annie: \"The paper and the pallet do not agree.\""],
+  crane: ["Bertha set it down like an egg. Kip gives a thumb.", "Kip: \"Watch my hands, not the box.\""],
+  crabs: ["The crabs arrive alive and furious, as ordered.", "Wren: \"Some of those went the wrong way up.\""],
+  forklift: ["Gus: \"Parked it clean. You may keep the keys.\"", "Gus: \"You clipped the rack. Slow at the corners.\""],
+  check: ["Kip: \"Count is right. Sign it.\"", "Kip: \"Count it again. Slowly.\""],
+};
+export function init(GG) { GG.jobGames.register(closing(SPEC, BYE)); }

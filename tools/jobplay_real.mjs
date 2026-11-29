@@ -16,6 +16,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const srv = http.createServer((req, res) => { let u = decodeURIComponent(req.url.split('?')[0]); if (u === '/') u = '/index.html'; const f = path.join(ROOT, u); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });
 await new Promise(r => srv.listen(0, r)); const port = srv.address().port;
 const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+await pg.addInitScript(() => { window.__mgRealResult = true; });   /* the result of a station game as a player gets it (stars in the hint strip, held about 3 s) */
 const errs = []; pg.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 240)); }); pg.on('pageerror', e => errs.push(String(e.stack || e.message).slice(0, 300)));
 const sleep = ms => pg.waitForTimeout(ms), log = s => { if (!quietLog) console.log(s); };
 const boot = async t => { await pg.goto(`http://localhost:${port}/?scene=city&t=${t}&jobwip=1`); await pg.waitForFunction(() => !document.getElementById('load') && window.G && window.G.scene && window.G.jobGames, null, { timeout: 60000 }); };
@@ -40,10 +41,13 @@ const look = () => pg.evaluate(() => {
 });
 const snap = () => pg.evaluate(() => { const c = G.minigame.MG.cur; if (!c) return null; const s = c.state(), w = s.want || {}, P = (x, y) => c.toClient(x, y); let bin = null; if (w.type === 'bin' && c.bins && c.bins.children[w.i]) { const r = c.bins.children[w.i].getBoundingClientRect(); bin = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   return { done: s.done, counting: s.counting, w, a: w.x !== undefined ? P(w.x, w.y) : null, b: w.tx !== undefined ? P(w.tx, w.ty) : null, via: (w.via || []).map(v => P(v[0], v[1])), bin }; });
-const M = pg.mouse; let holding = false, lastAct = 0;
+const M = pg.mouse; let holding = false, lastAct = 0, doneAt = 0, resShots = 0;
 /* one human-paced input into the open game (called every loop tick while a game is open) */
 async function gameTick() {
-  const s = await snap(); if (!s) { if (holding) { await M.up(); holding = false; } return; } if (s.done || s.counting) return; const w = s.w;
+  const s = await snap(); if (!s) { if (holding) { await M.up(); holding = false; } return; } if (s.done) {   /* the result is up: a player reads it for a moment (1.2 s), then taps it away */
+    if (!doneAt) doneAt = Date.now(); else if (doneAt > 0 && Date.now() - doneAt > 1200) { if (resShots++ < 2) await shot('result'); const q = await pg.evaluate(() => { const c = G.minigame.MG.cur; return c ? c.toClient(8, 8) : null; }); if (q) { await M.move(q.x, q.y); await M.down(); await M.up(); } doneAt = -1; }
+    return; }
+  doneAt = 0; if (s.counting) return; const w = s.w;
   if (holding && (w.type !== 'hold' || w.release || !w.ready)) { await M.up(); holding = false; lastAct = Date.now(); return; }
   if (!w.ready) return; const since = Date.now() - lastAct;
   if (w.type === 'hold' && s.a) { if (!holding && since > 250) { await M.move(s.a.x, s.a.y); await M.down(); holding = true; } return; }

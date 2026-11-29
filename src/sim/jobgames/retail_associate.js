@@ -9,7 +9,8 @@
 // (SUIT). Tier 3 (Floor stylist) is the shop's face: reprice the sale tags without a calculator (TAGS) and dress the WINDOW to Paolo's theme inside Imani's budget,
 // with a hat for Lord Byron. The set piece people remember: the sale afternoon, three tickets deep, and a window that makes somebody late for the bus.
 import { K } from '../_jobkit.js';
-import { base, NO, tap, mid, bigFace } from './_barista_base.js';
+import { base as base0, NO, tap, mid, bigFace } from './_barista_base.js';
+const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Gwen finishes it for you, tidying as she goes.' });   /* the closing line when a game runs out of time */
 
 const { R, box, disc, ring, line, INK, GOOD, BAD, GOLD } = K, T = K.text;
 const LITE = '#bfe8b0', PINK = '#f3b0a8', DIM = '#6b5a3a', WOOD = '#c9a070', CLOTH = ['#e05a3a', '#4f7df0', '#3fae5a', '#f2c230', '#a66bea', '#2f9c95', '#e0527a', '#8a8f99'], COLN = ['RED', 'BLUE', 'GREEN', 'YELLOW', 'PURPLE', 'TEAL', 'PINK', 'GRAY'];

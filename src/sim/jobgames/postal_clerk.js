@@ -15,7 +15,7 @@
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast } from '../../ui/kit.js';
-import { shell, say, frame, walkToStation } from './_station_agent_kit.js';
+import { shell, say, frame, walkToStation, closing } from './_station_agent_kit.js';
 
 const JOB = 'postal_clerk', STREETS = ['LANTERN ROW', 'BIRCH LANE', 'PIER ROAD', 'QUAY STREET', 'HILL TERRACE', 'SYCAMORE LANE', 'ORCHARD WAY', 'STATION ROAD', 'MAPLE AVENUE'];
 const NAMES = ['MR. BIRCH', 'MRS. LANTERN', 'DR. HILL', 'MISS QUAY', 'T. ORCHARD', 'A. PIKE', 'THE OCCUPIER', 'MRS. THACKERAY', 'CAPT. DAHL', 'R. MAPLE'], ENV = ['#fff4dc', '#f4e9cf', '#e6d6f4', '#dfe9f2', '#f8d8d0'];
@@ -219,4 +219,15 @@ const SPEC = {
   pace: 3,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); GG.on('job:shift:end', () => staffGate(false)); }
+/* the closing line of each game (good / poor): shown with the stars for about 3 s */
+const BYE = {
+  weigh: ["Petra: \"Right price every time.\"", "Petra: \"Band first, then zone. Try again tomorrow.\""],
+  sort: ["Petra: \"Streets, not names. You have it.\"", "Petra: \"Some of those will come back tomorrow.\""],
+  stamps: ["Exact postage, fewest stamps. Petra approves.", "Petra: \"Too many stamps. The drawer is not endless.\""],
+  cancel: ["Every stamp struck square.", "Petra: \"A few went through clean. Somebody will reuse them.\""],
+  redirect: ["Fairweather: \"Found, every one. Nothing is dead here.\"", "Fairweather: \"Not that street. Read it aloud, it helps.\""],
+  box: ["Snug fit, no waste.", "Benno: \"That box could hold three of them.\""],
+  walks: ["Petra: \"Even walks. Nobody will grumble.\"", "Petra: \"One of them will be out till dark.\""],
+  drawer: ["Petra: \"The drawer is right, and so are you.\"", "Petra: \"Count it once more, slowly.\""],
+};
+export function init(GG) { GG.jobGames.register(closing(SPEC, BYE)); GG.on('job:shift:end', () => staffGate(false)); }

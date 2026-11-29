@@ -15,7 +15,7 @@
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast } from '../../ui/kit.js';
-import { shell, frame, walkToStation, man } from './_station_agent_kit.js';
+import { shell, frame, walkToStation, man, closing } from './_station_agent_kit.js';
 
 const JOB = 'stagehand', WOODF = '#c99a62', DARK = '#1b1a24', VELVET = '#8a2a36';
 const chair = (g, x, y, c) => { K.R(g, x + 2, y, 8, 6, c || '#3a3f4c'); K.R(g, x + 1, y + 6, 10, 3, c || '#3a3f4c'); K.R(g, x + 2, y + 9, 1, 3, K.INK); K.R(g, x + 9, y + 9, 1, 3, K.INK); };
@@ -203,4 +203,14 @@ const SPEC = {
   pace: 3,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); }
+/* the closing line of each game (good / poor): shown with the stars for about 3 s */
+const BYE = {
+  set: ["Hester: \"On the marks. Good.\"", "Hester: \"The marks are there for a reason.\""],
+  spot: ["The light never left her. Hester nods in the dark.", "Hester: \"You lost her at the turn.\""],
+  strike: ["Stage clear, everything where it lives.", "Kasper: \"That goes in the other wing.\""],
+  fly: ["Hester: \"In on the count, and silent.\"", "Hester: \"Late on the rail. The house saw it.\""],
+  change: ["Out the other side dressed, with seconds to spare.", "Kasper: \"She went on with one glove.\""],
+  call: ["Hester: \"Every cue on the word. That was a show.\"", "Hester: \"Late cues. The word is GO.\""],
+  plot: ["Hester: \"A plot I can read. Pin it up.\"", "Hester: \"That is not where the piano goes.\""],
+};
+export function init(GG) { GG.jobGames.register(closing(SPEC, BYE)); }

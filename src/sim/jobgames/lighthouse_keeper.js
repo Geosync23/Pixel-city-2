@@ -16,7 +16,7 @@
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast } from '../../ui/kit.js';
-import { shell, frame, walkTo, walkToStation, arrow } from './_station_agent_kit.js';
+import { shell, frame, walkTo, walkToStation, arrow, closing } from './_station_agent_kit.js';
 
 const JOB = 'lighthouse_keeper', NIGHT = '#0f1830', SEA = '#16264a', BRASS = '#d8a848', LAMP = '#fff0a8';
 const stars = g => { for (let i = 0; i < 16; i++) K.R(g, (i * 47) % 178, (i * 31) % 40 + 2, 1, 1, '#ffffff'); };
@@ -227,4 +227,15 @@ const SPEC = {
   pace: 2,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); }
+/* the closing line of each game (good / poor): shown with the stars for about 3 s */
+const BYE = {
+  wind: ["Silas: \"Forty, and even. She will run till dawn.\"", "Silas: \"Uneven. The clock feels every turn.\""],
+  lamp: ["A square wick and a steady flame. Silas grunts, pleased.", "Silas: \"She smokes. Trim it square next time.\""],
+  ships: ["Silas: \"Logged true. The book is the memory.\"", "Silas: \"That is not what passed. Look twice, write once.\""],
+  guide: ["She is in and tied up. The radio says thank you.", "Dahl: \"We found the channel ourselves, in the end.\""],
+  fog: ["The signal went out even and on time.", "Silas: \"Ragged. Count it out loud.\""],
+  flags: ["Silas: \"Right answer, right hoist.\"", "Silas: \"You told them something rude.\""],
+  storm: ["Silas: \"You read the glass right. Shutters, then tea.\"", "Silas: \"The glass was falling. It always says so.\""],
+  oil: ["Silas: \"Enough to see the month out, no more.\"", "Silas: \"We will be short by the 20th.\""],
+};
+export function init(GG) { GG.jobGames.register(closing(SPEC, BYE)); }

@@ -16,7 +16,7 @@
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { cityWorld, doorsNear } from '../_jobs_work.js';
-import { shell, say, frame } from './_station_agent_kit.js';
+import { shell, say, frame, closing } from './_station_agent_kit.js';
 
 const NAMES = ['OKAFOR', 'LIM', 'BEAUMONT', 'REYES', 'TRAN', 'PINTO', 'DIAZ', 'WARSAME', 'HOLLAND', 'GREER', 'LINDQVIST', 'NWOSU', 'SANTOS', 'GALE', 'KAMINSKI', 'DOYLE'];
 const FAKE = ['HARBOR BAKERY', 'PIER 7 OFFICE', 'MERIDIAN TOWER', 'OLD TOWN BOOKS', 'LANTERN ROW 12', 'HILLCREST FLATS', 'BAY TRUST', 'FISH HALL', 'ORPHEUM STAGE DOOR', 'MAPLE DAIRY'];
@@ -274,4 +274,14 @@ const SPEC = {
   pace: 3,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); }
+/* the closing line of each game (good / poor): shown with the stars for about 3 s */
+const BYE = {
+  route: ["Rhonda: \"Shortest way round. Your legs will thank you.\"", "Rhonda: \"That is the scenic route. We are not paid for scenery.\""],
+  sort: ["First drop on top, the whole way down. Tidy bag.", "You will be digging in that bag at every door."],
+  door: ["Right bell, right hands, every time.", "A parcel or two went to the wrong door. Rhonda will hear."],
+  cake: ["Dez: \"The cake arrived as a cake. Rare.\"", "Dez: \"That is more of a trifle now.\""],
+  scanin: ["Every return scanned in. The cage is square.", "Rhonda: \"The count is off. Scan them again tomorrow.\""],
+  assign: ["Rhonda: \"Fair loads, right people. Tomorrow runs itself.\"", "Sal: \"You gave me the hill again.\""],
+  claim: ["Rhonda: \"Fair answer. They will order again.\"", "Rhonda: \"That one will write to head office.\""],
+};
+export function init(GG) { GG.jobGames.register(closing(SPEC, BYE)); }

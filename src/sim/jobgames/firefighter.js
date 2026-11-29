@@ -17,7 +17,7 @@
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast } from '../../ui/kit.js';
-import { shell, frame, walkToStation, man } from './_station_agent_kit.js';
+import { shell, frame, walkToStation, man, closing } from './_station_agent_kit.js';
 
 const JOB = 'firefighter', TAN = '#c9a25a', RED = '#d8342e';
 /* the call deck: [title, place, kind of game, the thing, what the log says was done] */
@@ -266,4 +266,15 @@ const SPEC = {
   pace: 2,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); }
+/* the closing line of each game (good / poor): shown with the stars for about 3 s */
+const BYE = {
+  gauges: ["Jo: \"Every bottle checked right. That is what keeps us breathing.\"", "Jo: \"Read the needle, not the label. Again tomorrow.\""],
+  hose: ["Dutch: \"Flat and tight. That will run out clean.\"", "Dutch: \"That roll will kink. Slower, flatter.\""],
+  turnout: ["Dutch: \"Dressed and on the truck. Good time.\"", "Dutch: \"The truck does not wait for boots.\""],
+  spray: ["Out, at the base, with water to spare.", "Jo: \"Aim at the base. You watered the smoke.\""],
+  cat: ["The cat came down on its own terms, into your arms.", "The cat has gone higher. Tully fetches the long ladder."],
+  chili: ["Tully: \"That is a pot the watch will remember.\"", "Tully: \"We will eat it. We have eaten worse.\""],
+  kit: ["Jo: \"Right kit, first time. Roll.\"", "Jo: \"Wrong kit costs minutes. Read the card.\""],
+  log: ["Dutch: \"In order, and legible. A rare log.\"", "Dutch: \"That is not how it happened. The log has to be true.\""],
+};
+export function init(GG) { GG.jobGames.register(closing(SPEC, BYE)); }

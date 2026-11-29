@@ -17,7 +17,7 @@
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast } from '../../ui/kit.js';
-import { shell, say, frame, walkToStation, man } from './_station_agent_kit.js';
+import { shell, say, frame, walkToStation, man, closing } from './_station_agent_kit.js';
 
 const JOB = 'gate_agent', DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 const NAMES = ['OKAFOR', 'LIM', 'REYES', 'TRAN', 'SARKIS', 'DEMIR', 'AGUILAR', 'WOZNIAK', 'WARSAME', 'GALE', 'PINTO', 'DIAZ', 'NWOSU', 'SANTOS', 'KAMINSKI', 'DOYLE', 'ABARA', 'DUARTE'];
@@ -244,4 +244,14 @@ const SPEC = {
   pace: 3,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); }
+/* the closing line of each game (good / poor): shown with the stars for about 3 s */
+const BYE = {
+  scan: ["Connie: \"Right flight, right day, every pass.\"", "Connie: \"A few slipped by. Read the date first.\""],
+  door: ["The door ran like a turnstile. Connie nods.", "Connie: \"Rows first, then the rest. Try to keep the line.\""],
+  info: ["Everyone walked off the right way.", "Somebody is now heading for the wrong pier."],
+  call: ["Connie: \"Clear as a bell. Even row 30 heard that.\"", "Connie: \"They boarded in a heap. Call the groups in order.\""],
+  seat: ["Connie: \"Everyone is happy, and nobody is on a lap.\"", "Connie: \"That seat was taken. Check the map first.\""],
+  count: ["The count matches the list. Close the door.", "Connie: \"Count again. The list and the cabin disagree.\""],
+  rebook: ["Connie: \"Tight connections first. That is the way.\"", "Rafi: \"A few will sleep at the gate tonight.\""],
+};
+export function init(GG) { GG.jobGames.register(closing(SPEC, BYE)); }

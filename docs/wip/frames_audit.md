@@ -174,3 +174,13 @@ What I would change in minigame.js:
 - The grocery_clerk `change` "386 ms" was my tool's measuring error, not the game: that game ends on the very frame of the last tap, and the tool was asleep for 330 ms after its own tap. Nothing to fix in grocery_clerk.
 - Seen in the frames, for the lanes: some games leave an INSTRUCTION in the caption at the end (teacher `parents`, nurse `chart`), which now stays up for 3 s as if it were the pay-off. A closing line there would use the new moment.
 - The two leftovers: gull_cook `check` faults are now at least 19 px apart; bartender `pour` says "HOLD TO POUR" on the bar front instead of across the glass.
+
+## Closing the result moment (last round)
+- Tested in the page with `window.__mgRealResult = true`: a NON-job custom game still gets the old veil (stars in the veil, hint untouched) and closes after 951 ms; a tap on it does nothing, as before.
+  A job game: no veil, stars + verdict in the strip, caption kept; a tap at 100 ms does not close it, a tap at 400 ms closes it at once (406 ms); Space the same (ignored at 100 ms, closes at 420 ms); untouched it held 3042 ms with a 40-character caption.
+- Space / Enter / Esc during the result are now swallowed (also inside the first 250 ms), so they cannot reach the world behind the sheet.
+- The strip clips the first star's pop (`overflow: hidden`).
+- Closing lines in worker A's 11 jobs: every game already closed on a cast line when it was finished; the gap was a game that RUNS OUT OF TIME (the last instruction or error stayed up). `_barista_base.js` now closes such a
+  game with the job's own line (`g.late`, one per job, in the boss's voice) unless the game set a line itself. Also added: gardener `prune` (two lines for a less than perfect prune) and usher `count` (no click at all).
+  Checked by running all 83 games untouched and reading the caption at the end: every one ends on a line, the longest 78 characters; four older lines over 80 were shortened.
+- Reruns after all of this: jobgames_check --noshift on all 11 jobs (ALL PASS), L3 shifts of barista (6/6), florist (8/8), fishmonger (8/8), arena_usher (7/7).

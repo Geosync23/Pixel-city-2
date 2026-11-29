@@ -8,7 +8,8 @@
 // counter at once and the slab under your hands. Tier 3 (Fishmonger and buyer) goes to the dawn AUCTION, where the clock runs down and you stop it when the lot is
 // worth its price by today's board, and buys the day's STOCK: how many crates of what, for the crowd the forecast promises. The set piece: the Friday queue.
 import { K } from '../_jobkit.js';
-import { base, NO, tap, mid, bigFace } from './_barista_base.js';
+import { base as base0, NO, tap, mid, bigFace } from './_barista_base.js';
+const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Nell: "Fish does not wait and nor do I!"' });   /* the closing line when a game runs out of time */
 
 const { R, box, disc, ring, line, INK, GOOD, BAD, GOLD } = K, T = K.text;
 const LITE = '#bfe8b0', DIM = '#6b5a3a', ICE = '#dff1f7', ICE2 = '#bcdcea', STEEL = '#b9c2cc', SLATE = '#3b4252';
@@ -125,7 +126,7 @@ function gStock(E) {
   g.update = dt => { g.tick(dt); };
   g.down = (x, y) => { if (g.busy()) return; const i = [0, 1, 2].find(k => K.hit(ar(k), x, y)); if (i !== undefined) { if (total() < cap) { cur[i]++; E.beat(.5); } return; } if (y > 116 && y < 140) { const k = Math.floor((x - 4) / 14.4), order = [].concat(...cur.map((n2, s) => Array(n2).fill(s))); if (k >= 0 && k < order.length) { cur[order[k]]--; E.beat(.4); } return; }
     if (K.hit(BUY, x, y, 2)) { const a = nd.reduce((s, v, i2) => s + (cur[i2] === v ? 1 : Math.abs(cur[i2] - v) === 1 ? .5 : 0), 0) / 3; if (a >= .95) g.good(90, 120); else g.bad(90, 120);
-      E.cap(a >= .95 ? 'Sold through by noon and nothing wasted. Nell writes your name on the board, small.' : cur.some((v, i2) => v < nd[i2]) ? 'Out of ' + SP[sps[cur.findIndex((v, i2) => v < nd[i2])]][0].toLowerCase() + ' by nine. Nell says sorry to forty people.' : 'Too much. Oskar takes fish home in both pockets.'); g.finish(g.mark(a, 24), 1.2); } };
+      E.cap(a >= .95 ? 'Sold through by noon, nothing wasted. Nell chalks your name up, small.' : cur.some((v, i2) => v < nd[i2]) ? 'Out of ' + SP[sps[cur.findIndex((v, i2) => v < nd[i2])]][0].toLowerCase() + ' by nine. Nell says sorry to forty people.' : 'Too much. Oskar takes fish home in both pockets.'); g.finish(g.mark(a, 24), 1.2); } };
   g.draw = c => { K.card(c, 3, 3, 174, 80); T(c, 'TOMORROW: ' + K.wrap(DAYS[sps[0] % 8], 20)[0], 7, 7, BAD); T(c, 'EXPECT ' + cust + ' CUSTOMERS.' + (halve ? ' BUT RAIN:' : ''), 7, 16, INK); if (halve) T(c, 'ONLY HALF OF THEM WILL COME.', 7, 23, BAD); pat.forEach((p, i) => T(c, p[0] + ' WANT ' + SP[sps[i]][0] + '.', 7, 33 + i * 8, INK)); T(c, 'ONE CRATE SERVES 10.', 7, 60, '#8a1c2a'); T(c, 'TAP A FISH TO ADD A CRATE.', 7, 70, DIM);
     sps.forEach((s, i) => { const q = ar(i); K.btn(c, q, null, {}); fish(c, s, q[0] + 13, q[1] + 10, 18); T(c, SP[s][0], q[0] + 25, q[1] + 3, INK); T(c, 'X ' + cur[i], q[0] + 25, q[1] + 10, BAD); });
     box(c, 3, 117, 174, 22, '#8a8f99'); const order = [].concat(...cur.map((n2, s) => Array(n2).fill(s))); order.forEach((s, k) => { box(c, 5 + k * 14.4, 119, 13, 18, '#c9a070'); R(c, 7 + k * 14.4, 123, 9, 6, SP[sps[s]][1]); }); T(c, 'THE VAN: TAP A CRATE TO TAKE IT OFF', 4, 110, DIM); K.btn(c, BUY, 'BUY IT', { col: LITE }); g.fx(c); };

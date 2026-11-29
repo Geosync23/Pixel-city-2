@@ -14,7 +14,7 @@
 // mark), stack 2 (drop bags into the hold: heavy low, fragile on top), odd 2 (carry the awkward thing down a hall: change lane), ramp 3 (order the tug runs so every
 // cart makes its flight), trace 3 (tap the first wrong line of the scan log).
 import { K } from '../_jobkit.js';
-import { shell, say, frame, hhmm } from './_station_agent_kit.js';
+import { shell, say, frame, hhmm, closing } from './_station_agent_kit.js';
 
 const FLIGHTS = [['MB 417', 'CDF'], ['MB 220', 'GUL'], ['MB 512', 'NGT'], ['MB 108', 'LKE'], ['MB 733', 'HLC'], ['MB 390', 'APT'], ['MB 641', 'PIN'], ['MB 855', 'ELM'], ['MB 902', 'FOX'], ['MB 276', 'OTR']];
 const HUES = { RED: ['#d8342e', '#8f1f1b'], BLUE: ['#3b82d6', '#234f8a'], GREEN: ['#3fae5a', '#256b37'], YELLOW: ['#f2c230', '#a8811a'], PURPLE: ['#a66bea', '#6a3fa8'], BLACK: ['#5b5566', '#2a2733'] }, HUEK = Object.keys(HUES);
@@ -250,4 +250,14 @@ const SPEC = {
   pace: 4,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); }
+/* the closing line of each game (good / poor): shown with the stars for about 3 s */
+const BYE = {
+  lift: ["Lena: \"Knees, not back. You will last here.\"", "Lena: \"Slow down and lift it right. The cart can wait.\""],
+  belt: ["Every bag on the right belt. The hall never knew you were here.", "Abdi: \"Some of those are going on holiday without their owners.\""],
+  lost: ["The right bag to the right hands.", "Gale: \"That was not their bag. Check the tag first.\""],
+  stack: ["Lena: \"Tight as a drum. Nothing moves in that hold.\"", "Lena: \"It will shift on take-off. Heavy low, soft on top.\""],
+  odd: ["The awkward ones walked round without a scratch.", "Something long met something hard. Gale winces."],
+  ramp: ["Lena: \"Right order. The first off went in last.\"", "Lena: \"They will be unloading that twice.\""],
+  trace: ["Gale: \"That is where it went wrong. Good eyes.\"", "Gale: \"Not that line. Follow the flight number.\""],
+};
+export function init(GG) { GG.jobGames.register(closing(SPEC, BYE)); }

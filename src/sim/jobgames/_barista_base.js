@@ -5,10 +5,11 @@
 import { K } from '../_jobkit.js';
 
 export function base(E, secs) {
+  const cap0 = E.cap; let capN = 0; E.cap = t => { capN++; cap0(t); };   /* so that a game that runs out of time without a line of its own still closes on one (g.late) */
   const g = { done: false, score: 0, t: 0, left: secs, secs, parts: [], fl: 0, flc: K.GOOD, over: 0,
     tick(dt) { g.t += dt; g.fl = Math.max(0, g.fl - dt); K.stepParts(g.parts, dt);
       if (g.over > 0) { g.over -= dt; if (g.over <= 0) g.done = true; return true; }
-      g.left -= dt; if (g.left <= 0) { g.left = 0; if (g.timeup) g.timeup(); if (!g.over) g.finish(0); return true; } return false; },
+      g.left -= dt; if (g.left <= 0) { g.left = 0; const n0 = capN; if (g.timeup) g.timeup(); if (!g.over) g.finish(0); if (capN === n0) E.cap(g.late || 'Out of time.'); return true; } return false; },
     finish(sc, wait = .7) { if (g.over > 0 || g.done) return; g.score = K.clamp(sc || 0, 0, 1); g.over = wait; },
     good(x, y, q = 1) { K.spark(g.parts, x, y, K.GOLD, 6); g.fl = .2; g.flc = K.GOOD; E.beat(q); },
     bad(x, y) { K.spark(g.parts, x, y, K.BAD, 4); g.fl = .3; g.flc = K.BAD; E.beat(0); },

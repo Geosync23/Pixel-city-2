@@ -9,7 +9,8 @@
 // first). Tier 3 (Shift lead) adds dialing in the grinder (test shots, read the seconds, find the notch) and the order sheet (stock, use per day, delivery days and the
 // forecast note: decide what Bean & Gone buys). The set piece people remember: The 8:15, three cups deep, and a swan that looks like a boot.
 import { K } from '../_jobkit.js';
-import { base, NO, tap, mid, sweep, bigFace } from './_barista_base.js';
+import { base as base0, NO, tap, mid, sweep, bigFace } from './_barista_base.js';
+const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Marlow: "The queue saw that. Quicker next time."' });   /* the closing line when a game runs out of time */
 
 const { R, box, disc, ring, line, INK, PAPER, GOOD, BAD, GOLD } = K, T = K.text;
 const COFFEE = '#5a321c', CREMA = '#c58a4a', MILK = '#fff8ea', STEEL = '#b9c2cc', STEEL2 = '#7d8794', LITE = '#bfe8b0', PINK = '#f3b0a8';

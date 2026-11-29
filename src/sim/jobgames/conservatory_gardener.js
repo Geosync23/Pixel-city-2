@@ -9,7 +9,8 @@
 // BED (tall at the back, nothing beside its twin, the keeper's favorite in twice) and sits the vigil on the one evening the night-blooming cereus opens (BLOOM):
 // every lit telephone that reaches the flower sets it back. The set piece people remember: twelve visitors whispering in the dark, and the smell of vanilla.
 import { K } from '../_jobkit.js';
-import { base, NO, tap, mid } from './_barista_base.js';
+import { base as base0, NO, tap, mid } from './_barista_base.js';
+const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Miss Marsh: "The plants set the pace. You were behind it."' });   /* the closing line when a game runs out of time */
 
 const { R, box, disc, ring, line, INK, GOOD, BAD, GOLD } = K, T = K.text;
 const LITE = '#bfe8b0', DIM = '#6b5a3a', LEAF = '#3f8f3a', LEAF2 = '#5fb84f', WATER = '#4f9fd8', SOIL = '#6b4a2b', GLASS = '#dff1e8', POT = '#b8642a';
@@ -39,7 +40,7 @@ function gPrune(E) {
   g.timeup = () => g.finish(sum / n * .6);
   g.update = dt => { g.tick(dt); };
   g.down = (x, y) => { if (g.busy()) return; const s = stems.find(q => q.cut < 0 && Math.abs(x - q.x) <= 12); if (!s) return; let k = -1, bd = 8; for (let j = 0; j < 5; j++) if (Math.abs(y - my(j)) < bd) { bd = Math.abs(y - my(j)); k = j; } if (k < 0) return; s.cut = k; done++; const ok = k === s.ans; sum += ok ? 1 : 0; if (ok) g.good(s.x, my(k)); else { g.bad(s.x, my(k)); E.cap(s.dead ? 'That stem was dead. Dead wood goes at the base.' : k === 4 ? 'That one was alive. Was.' : s.buds[k].side !== s.out ? 'That bud faces in. It will grow into the middle.' : 'There was a higher bud facing out.'); }
-    E.prog(done, n); if (done >= n) { if (sum === n) E.cap('Miss Marsh: "A plant should grow away from its own middle. Yes."'); g.finish(g.mark(sum / n, n * 3.5), 1); } };
+    E.prog(done, n); if (done >= n) { E.cap(sum === n ? 'Miss Marsh: "A plant should grow away from its own middle. Yes."' : sum >= n - 1 ? 'Miss Marsh: "One of those will sulk till spring. It will live."' : 'Bram: "I said sorry to the fern. It did not help the fern."'); g.finish(g.mark(sum / n, n * 3.5), 1); } };
   g.draw = c => { R(c, 0, 0, E.W, E.H, GLASS); R(c, 0, 84, E.W, 22, SOIL); T(c, 'OUT', 6, 4, DIM); T(c, 'OUT', 174, 4, DIM, { align: 'r' }); T(c, 'MIDDLE', 90, 4, DIM, { align: 'c' });
     for (const s of stems) { const col = s.dead ? '#8a6a4a' : LEAF, top = s.cut >= 0 ? my(s.cut) : 12; R(c, s.x - 1, top, 3, 86 - top, col); for (let j = 0; j < 4; j++) { const b = s.buds[j]; if (b.y < top) continue; R(c, s.x + (b.side > 0 ? 2 : -5), b.y - 1, 4, 3, s.dead ? '#6b4a2b' : LEAF2); R(c, s.x + (b.side > 0 ? 5 : -6), b.y - 2, 2, 2, s.dead ? '#6b4a2b' : '#d8f0a0'); }
       if (s.cut < 0) for (let j = 0; j < 5; j++) { R(c, s.x - 5, my(j), 11, 1, GOLD); R(c, s.x - 5, my(j) - 1, 2, 3, GOLD); R(c, s.x + 4, my(j) - 1, 2, 3, GOLD); } else { R(c, s.x - 4, my(s.cut), 9, 2, s.cut === s.ans ? GOOD : BAD); if (s.cut !== s.ans) ring(c, s.x, my(s.ans), 5, GOOD); } if (s.dead && s.cut < 0) T(c, 'DEAD', s.x, 92, '#f3e0c0', { align: 'c' }); }
@@ -104,7 +105,7 @@ const BRASSY = '#c9962f';
 /* ---------- 6. bloom (tier 3): one evening a year. Every lit telephone sets it back ---------- */
 function gBloom(E) {
   const g = base(E, 26), FX = 90, FY = 30, dur = 18, vis = [], N = 9 + Math.round(E.d * 5); let made = 0, next = .6, bloom = 0, hits = 0, wrong = 0;
-  const fin = () => { const a = K.clamp(1 - hits * .15 - wrong * .05, 0, 1); E.cap(a > .85 ? 'At nine it lets go, white, the size of a dinner plate. Mrs. Quince: "Do not talk to me. I am drawing."' : a > .5 ? 'It opens, a little crooked, facing away from the lights.' : 'It opens halfway, and closes. Next year, then.'); g.finish(a, 1.6); };
+  const fin = () => { const a = K.clamp(1 - hits * .15 - wrong * .05, 0, 1); E.cap(a > .85 ? 'It lets go, white, wide as a plate. Mrs. Quince: "Hush. I am drawing."' : a > .5 ? 'It opens, a little crooked, facing away from the lights.' : 'It opens halfway, and closes. Next year, then.'); g.finish(a, 1.6); };
   g.timeup = fin;
   g.update = dt => { if (g.tick(dt)) return; bloom = Math.min(1, bloom + dt / dur); next -= dt; if (next <= 0 && made < N) { const left = Math.random() < .5; vis.push({ x: left ? -6 : 186, y: K.rnd(60, 98), lit: Math.random() < .72 ? 1 : 0, seed: K.irnd(1, 4000), sp: 13 + 9 * E.d + Math.random() * 5, stop: K.rnd(24, 40) }); made++; next = dur * .8 / N; }
     for (const v of vis) { const dx = FX - v.x, dy = FY + 14 - v.y, L = Math.hypot(dx, dy); if (L > v.stop) { v.x += dx / L * v.sp * dt; v.y += dy / L * v.sp * dt; } else if (v.lit) { v.lit = 0; hits++; bloom = Math.max(0, bloom - .12); g.bad(FX, FY); E.cap('A flash. The bud flinches.'); } } if (bloom >= 1) fin(); };

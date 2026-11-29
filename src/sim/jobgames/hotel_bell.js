@@ -9,7 +9,8 @@
 // Tier 3 (Concierge) is Odile's desk: build a whole EVENING for a guest out of real places, with times that actually join up, and post the room BOARD on a full
 // night: who gets the suite, and who, gently, is walked to the sister hotel. The set piece people remember: the lost reservation at the height of the rush.
 import { K } from '../_jobkit.js';
-import { base, NO, tap, mid, bigFace } from './_barista_base.js';
+import { base as base0, NO, tap, mid, bigFace } from './_barista_base.js';
+const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Odile: "A guest should never see us run out of time."' });   /* the closing line when a game runs out of time */
 
 const { R, box, disc, ring, line, INK, GOOD, BAD, GOLD } = K, T = K.text;
 const LITE = '#bfe8b0', PINK = '#f3b0a8', DIM = '#6b5a3a', BRASS = '#c9962f', CARPET = '#8a2f3a', CREAM = '#fff4dc', LEATHER = ['#8a5a2b', '#5a321c', '#3b4a7a', '#2f7a4a', '#a8452a', '#6b5a6a', '#b8742a'];
@@ -153,7 +154,7 @@ function gBoard(E) {
   g.update = dt => { g.tick(dt); };
   g.down = (x, y) => { if (g.busy()) return; const i = cards.findIndex((q, k) => K.hit(cr(k), x, y)); if (i >= 0) { cards[i].ch = (cards[i].ch + 1) % 3; E.beat(.5); return; }
     if (K.hit(POST, x, y, 2)) { const s1 = cards.filter(q => q.ch === 1), w1 = cards.filter(q => q.ch === 2), a = (s1.length === 1 && s1[0].role === 1 ? .5 : 0) + (w1.length === 1 && w1[0].role === 2 ? .5 : 0); sent = true; if (a >= .95) g.good(90, 140); else g.bad(90, 140);
-      E.cap(a >= .95 ? 'Odile initials the board. Gus walks the gentleman over himself, with an umbrella.' : s1.length !== 1 || s1[0].role !== 1 ? 'The honeymoon gets a view of the car park. Marisol sends up a bottle to mend it.' : 'You walked the wrong guest. Odile telephones them. It takes her forty minutes.'); g.finish(g.mark(a, 22), 1.3); } };
+      E.cap(a >= .95 ? 'Odile initials the board. Gus walks the gentleman over, with an umbrella.' : s1.length !== 1 || s1[0].role !== 1 ? 'The honeymoon gets a view of the car park. Marisol sends up a bottle to mend it.' : 'You walked the wrong guest. Odile telephones them. It takes her forty minutes.'); g.finish(g.mark(a, 22), 1.3); } };
   g.draw = c => { R(c, 0, 0, E.W, 31, '#5a321c'); T(c, 'FULL HOUSE. ONE SUITE FREE. ONE ROOM SHORT.', 4, 3, CREAM); T(c, 'SUITE: AN OCCASION. IF TWO, MOST STAYS.', 4, 11, '#ffe680'); T(c, 'WALK: 1 NIGHT, NO OCCASION, NOT A REGULAR.', 4, 19, '#ffb0a8');
     cards.forEach((q, i) => { const r = cr(i), ok = sent && q.ch === q.role; K.card(c, r[0], r[1], r[2], r[3], q.ch === 1 ? '#ffe680' : q.ch === 2 ? '#f3b0a8' : undefined); T(c, q.nm, r[0] + 3, r[1] + 3, INK); T(c, 'STAYS BEFORE: ' + q.st, r[0] + 3, r[1] + 11, DIM); T(c, q.n + ' NIGHT' + (q.n > 1 ? 'S' : '') + ', FROM ' + q.at, r[0] + 3, r[1] + 18, DIM); T(c, q.occ || 'NO OCCASION', r[0] + 3, r[1] + 25, q.occ ? '#8a1c2a' : DIM); K.btn(c, [r[0] + 14, r[1] + 34, 58, 13], LAB[q.ch], { col: sent ? (ok ? LITE : PINK) : undefined }); });
     K.btn(c, POST, 'POST THE BOARD', { col: LITE }); g.fx(c); };

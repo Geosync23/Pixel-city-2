@@ -15,7 +15,7 @@
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast } from '../../ui/kit.js';
-import { shell, frame, walkToStation, man } from './_station_agent_kit.js';
+import { shell, frame, walkToStation, man, closing } from './_station_agent_kit.js';
 
 const JOB = 'lifeguard', WATER = '#5fb8d8', WATER2 = '#7fcce6', CAPS = ['#e05a3a', '#f2c230', '#3fae5a', '#a66bea', '#ffffff', '#e0527a', '#2a2733'], SKIN = ['#f6d3b3', '#c98f62', '#7a4a2b'];
 function pool(g, x, y, w, h, lanes) { K.box(g, x - 2, y - 2, w + 4, h + 4, '#e6eef0'); K.R(g, x, y, w, h, WATER); for (let i = 0; i < 14; i++) K.R(g, x + (i * 37) % (w - 8), y + (i * 23) % (h - 2), 6, 1, WATER2); if (lanes) for (let k = 1; k < lanes; k++) for (let xx = x; xx < x + w; xx += 6) K.R(g, xx, y + Math.round(k * h / lanes), 3, 1, (xx / 6) % 2 ? '#ffffff' : '#e05a3a'); }
@@ -207,4 +207,14 @@ const SPEC = {
   pace: 3,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); }
+/* the closing line of each game (good / poor): shown with the stars for about 3 s */
+const BYE = {
+  scan: ["Renata: \"Nothing got past you.\"", "Renata: \"Keep the eyes moving. Never stare.\""],
+  whistle: ["One blast, right place. They listened.", "Renata: \"Whistle for the rule, not for the noise.\""],
+  test: ["Renata: \"The water is right. Log it.\"", "Renata: \"Read the strip against the card again.\""],
+  ropes: ["The lanes are straight and tight.", "Zeke: \"That rope sags. Swimmers will cross.\""],
+  ring: ["Right on them. Renata lets out a breath.", "Renata: \"Short. Throw past them and draw it back.\""],
+  rota: ["Renata: \"Everyone gets a break and the chair is never empty.\"", "Renata: \"You left the chair empty at four.\""],
+  swimtest: ["Una: \"Fair marks. They earned the deep end.\"", "Una: \"Too kind. The deep end is not kind.\""],
+};
+export function init(GG) { GG.jobGames.register(closing(SPEC, BYE)); }

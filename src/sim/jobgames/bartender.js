@@ -9,7 +9,8 @@
 // you read the whole bar and decide who gets one more, who gets water and who gets a cab (JUDGE), and when table six asks for "something that tastes like the color
 // teal" you invent it in as few sips as you can (SPECIAL). The set piece people remember: last call, six faces, and one of them is saying "I can drive."
 import { K } from '../_jobkit.js';
-import { base, NO, tap, mid, bigFace } from './_barista_base.js';
+import { base as base0, NO, tap, mid, bigFace } from './_barista_base.js';
+const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Lou: "Slow is fine. Stopped is not."' });   /* the closing line when a game runs out of time */
 
 const { R, box, disc, ring, line, INK, GOOD, BAD, GOLD } = K, T = K.text;
 const WOOD = '#8a5a2b', WOOD2 = '#a8743f', STEEL = '#b9c2cc', LITE = '#bfe8b0', DIM = '#6b5a3a', NIGHT = '#2f3550';
