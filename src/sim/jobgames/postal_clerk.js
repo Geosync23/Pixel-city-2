@@ -183,6 +183,7 @@ const SPEC = {
     { id: 'pack_table', name: 'Choose the Box', station: 'post_bins', minutes: 3, anim: 'work', bonus: .75, tier: 2 },
     { id: 'split_walks', name: 'Divide the Walks', station: 'post_dock', minutes: 5, anim: 'read', bonus: 1.5, tier: 3 },
     { id: 'count_drawer', name: 'Count the Drawer', station: 'post_counter', minutes: 4, anim: 'read', bonus: 1.5, tier: 3 }],
+  sets: { van: 'The Noon Van' },
   games: {
     weigh: { title: 'Weigh and Price', hint: 'Read the scale and the label. Tap the right price on the rate card.', tier: 1, make: weighGame },
     sort: { title: 'The Wall', hint: 'Tap the pigeonhole of the street on the letter. Streets, not names.', tier: 1, make: sortGame },

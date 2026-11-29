@@ -60,7 +60,7 @@ async function workShift(maxSteps = 80, onStep) {
   }
   return { steps, games };
 }
-const toastsOn = () => ev(() => { window.__toasts = []; const seen = new WeakSet(); const grab = () => { for (const e of document.querySelectorAll('.toast, [class*="toast"]')) { if (seen.has(e) || !e.textContent.trim()) continue; seen.add(e); window.__toasts.push(e.textContent.trim()); } }; window.__tIv = setInterval(grab, 150); });
+const toastsOn = () => ev(() => { window.__toasts = []; if (window.__tIv) clearInterval(window.__tIv); const seen = window.__tSeen = window.__tSeen || new WeakSet(); const grab = () => { for (const e of document.querySelectorAll('.toast, [class*="toast"]')) { if (seen.has(e) || !e.textContent.trim()) continue; seen.add(e); window.__toasts.push(e.textContent.trim()); } }; window.__tIv = setInterval(grab, 150); });
 const toasts = () => ev(() => window.__toasts || []);
 const modalText = () => ev(() => { const m = [...document.querySelectorAll('.jobres, .jobwin, .jsc')].pop(); return m ? m.innerText : null; });
 export { pg, ev, boot, shot, sleep, BAD, OK, overflow, skillsUp, driveGame, workShift, toastsOn, toasts, modalText, errs };

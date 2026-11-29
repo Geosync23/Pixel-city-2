@@ -191,6 +191,7 @@ const SPEC = {
     { id: 'catch_crabs', name: 'Catch the Crabs', station: 'colour_pallet', minutes: 3, anim: 'work', bonus: 2, tier: 2 },
     { id: 'fork_run', name: 'Forklift Run', station: 'forklift', minutes: 5, anim: 'sit', bonus: 1.5, tier: 3 },
     { id: 'check_pallets', name: 'Check the Pallets', station: 'colour_pallet', minutes: 4, anim: 'read', bonus: 1.5, tier: 3 }],
+  sets: { osprey: 'The Osprey Comes In', truck: 'Work a Truck' },
   games: {
     unload: { title: 'Off the Truck', hint: 'Drag the hand truck under each falling crate.', tier: 1, make: unloadGame },
     stack: { title: 'Build the Pallet', hint: 'Tap a crate, tap again to turn it, then tap a place. Heavy low, labels out.', tier: 1, make: stackGame },

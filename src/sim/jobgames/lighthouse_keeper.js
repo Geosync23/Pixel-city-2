@@ -191,6 +191,7 @@ const SPEC = {
     { id: 'guide_in', name: 'Talk the Pilot Boat In', station: 'lh_radio', minutes: 12, anim: 'talk', bonus: 3, tier: 1, countsAs: 3 },
     { id: 'storm_watch', name: 'Read the Glass', station: 'lh_radio', minutes: 3, anim: 'read', bonus: 1.5, tier: 3 },
     { id: 'oil_order', name: 'Work Out the Oil Order', station: 'lh_board', minutes: 4, anim: 'read', bonus: 1.5, tier: 3 }],
+  sets: { lighting: 'Light the Lamp', pilot: 'Bring Her In' },
   games: {
     wind: { title: 'Forty Turns', hint: 'Hold to wind. Count the turns. Let go on forty exactly.', tier: 1, make: windGame, verdicts: ['The clockwork knows', 'Near enough to run', 'One out', 'Forty. Silas nods.'] },
     lamp: { title: 'Trim and Light', hint: 'SNIP as the blades cross the white line. Then keep the flame in the gold.', tier: 1, make: lampGame },

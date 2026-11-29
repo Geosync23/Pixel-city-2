@@ -27,9 +27,11 @@ await boot(start % 24);
 await pg.evaluate(() => { try { G.firstTime.setEnabled(false); } catch (e) { } try { G.state.tips.off = 1; } catch (e) { } try { G.firstEvening && G.firstEvening.skip && G.firstEvening.skip(); } catch (e) { }
   window.__toasts = []; const seen = new WeakSet(); setInterval(() => { const b = document.getElementById('toasts'); if (!b) return; for (const c of b.children) if (!seen.has(c)) { seen.add(c); window.__toasts.push([Math.round(performance.now()), c.textContent.slice(0, 160)]); } }, 150); });
 fs.mkdirSync(path.join(ROOT, 'out/shots'), { recursive: true }); fs.mkdirSync(path.join(ROOT, 'out/realplay'), { recursive: true });
-const tag = `${job}_L${lvl}`; let shotN = 0; const shot = async name => { try { await pg.screenshot({ path: path.join(ROOT, 'out/shots', `rp_${tag}_${shotN++}_${String(name).replace(/[^a-z0-9]+/gi, '_').slice(0, 24)}.png`) }); } catch (e) { /* closing */ } };
+const tag = `${job}_L${lvl}${a.includes("--hall") ? "_hall" : ""}`; let shotN = 0; const shot = async name => { try { await pg.screenshot({ path: path.join(ROOT, 'out/shots', `rp_${tag}_${shotN++}_${String(name).replace(/[^a-z0-9]+/gi, '_').slice(0, 24)}.png`) }); } catch (e) { /* closing */ } };
 
-await pg.evaluate(([j, l]) => { window.__in = undefined; G.jobs.debugStart(j, l, { story: true }).then(r => { window.__in = !!r; }, e => { window.__in = 'ERR ' + e; }); }, [job, lvl]);
+const HALL = a.includes('--hall');   /* --hall: hired beforehand, the player walks into the job's deskRoom (the station hall) on a shift day and the game clocks them in itself */
+if (HALL) await pg.evaluate(([j, l]) => { const J = G.state.jobs || (G.state.jobs = {}), t = G.state.t, job = G.jobs.job(j); J.job = { id: j, level: l, points: 0, hiredDay: Math.floor(t / 1440) - 1, from: t - 900, shifts: 0, streak: 0, warnings: 0, lastDay: -1, offWeek: -1 }; window.__in = undefined; G.go('int:' + job.deskRoom).then(() => setTimeout(() => { window.__in = G.jobs.onShift(); }, 2500)); }, [job, lvl]);
+else await pg.evaluate(([j, l]) => { window.__in = undefined; G.jobs.debugStart(j, l, { story: true }).then(r => { window.__in = !!r; }, e => { window.__in = 'ERR ' + e; }); }, [job, lvl]);
 /* what is on screen right now */
 const look = () => pg.evaluate(() => {
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'; };
@@ -57,9 +59,12 @@ async function gameTick() {
   else if (w.type === 'bin' && s.bin) { await M.move(s.bin.x, s.bin.y); await M.down(); await M.up(); } lastAct = Date.now();
 }
 const R = { job, level: lvl, secs: {}, games: {}, toasts: [], stalls: [], stuck: [], covered: [], cards: [], phases: [], errors: [] }, add = (k, dt) => { R.secs[k] = (R.secs[k] || 0) + dt; };
-const t0 = Date.now(); let home = '', away = {}, gameAt = 0, covChecked = true, lastTitle = '', gshot = 0, gshots = 0, prev = Date.now(), phase = '', gameOpen = '', stallAt = 0, stallWhat = '', stepKey = '', stepSince = Date.now(), lastTap = 0, taps = 0, ended = false, sawShift = false, cardClicks = 0;
+const t0 = Date.now(); let home = '', away = {}, gameAt = 0, covChecked = true, lastTitle = '', gshot = 0, gshots = 0, prev = Date.now(), phase = '', gameOpen = '', stallAt = 0, stallWhat = '', stepKey = '', stepSince = Date.now(), hallAt = 0, lastTap = 0, taps = 0, ended = false, sawShift = false, cardClicks = 0;
 while ((Date.now() - t0) / 1000 < MAX) {
   const s = await look(), now = Date.now(), dt = (now - prev) / 1000; prev = now; let state = 'wait';
+  if (HALL && s.on && !s.game && !s.modal && !s.story && !s.moving && s.scene !== await pg.evaluate(j => G.jobs.roomOf(G.jobs.job(j)), job) && now - hallAt > 4000) {   /* in the hall: note the guide, then take the way the pin shows */
+    hallAt = now; const nav = await pg.evaluate(() => { const c = G.navGoals.current && G.navGoals.current(); return c ? { id: c.id, label: c.label, room: c.room } : null; }); (R.hall = R.hall || []).push([Math.round((now - t0) / 1000), s.scene, nav]); if (R.hall.length === 1) await shot('hall');
+    await pg.evaluate(() => { const it = (G.scene.interactables || []).find(i => /Platforms/i.test(i.label || '')); if (it) G.useInteractable(it); }); }
   if (s.on && !home) home = s.scene;
   if (s.on) sawShift = true; if (s.on && s.title && s.title !== lastTitle) { lastTitle = s.title; (R.tickets = R.tickets || []).push(s.title); }
   if (s.on && s.plan && s.plan !== phase) { phase = s.plan; R.phases.push([Math.round((now - t0) / 1000), phase, s.clock]); log(`  ${((now - t0) / 1000).toFixed(0)}s  phase: ${phase} (${s.clock})`); await shot(phase); }

@@ -214,6 +214,7 @@ const SPEC = {
     { id: 'cue_record', name: 'Cue the Next Record', station: 'radio_board', minutes: 3, anim: 'work', bonus: 1, tier: 1 },
     { id: 'save_air', name: 'Save the Air', station: 'radio_board', minutes: 2, anim: 'work', bonus: 1.5, tier: 3 },
     { id: 'clock_wheel', name: 'Program the Hour', station: 'record_shelf', minutes: 5, anim: 'read', bonus: 1.5, tier: 3 }],
+  sets: { show: 'A Set on Air' },
   games: {
     cue: { title: 'Cue the Next Record', hint: 'Tap the NEXT UP sleeve, then its track. Press START on the last beat.', tier: 1, make: cueGame, verdicts: ['A funeral', 'A long pause', 'A clean change', 'Nobody heard the join'] },
     post: { title: 'Hit the Post', hint: 'One tap starts your line. Make it end just before the VOCAL.', tier: 1, make: postGame },

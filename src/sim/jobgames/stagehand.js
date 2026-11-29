@@ -168,6 +168,7 @@ const SPEC = {
     { id: 'strike', name: 'Strike for the Next Piece', station: 'stage_chairs', minutes: 4, anim: 'carry', bonus: 1, tier: 1 },
     { id: 'quick_change', name: 'The Quick Change', station: 'prompt_corner', minutes: 3, anim: 'work', bonus: 1, tier: 2 },
     { id: 'draw_plot', name: 'Draw the Plot', station: 'podium', minutes: 5, anim: 'read', bonus: 1.5, tier: 3 }],
+  sets: { concert: 'The Concert' },
   games: {
     set: { title: 'Set the Stage', hint: 'Tap places on the stage until the chairs match the plot. Then SET.', tier: 1, make: setGame },
     spot: { title: 'The Follow Spot', hint: 'Touch where the light should go. Keep the soloist in it.', tier: 1, make: spotGame },

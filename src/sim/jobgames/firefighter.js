@@ -226,6 +226,7 @@ const SPEC = {
     { id: 'write_log', name: 'Write the Log', station: 'watch_desk', minutes: 4, anim: 'read', bonus: 1.5, tier: 3 },
     { id: 'kit_check', name: 'Dispatch Card Drill', station: 'watch_desk', minutes: 3, anim: 'read', bonus: 1, tier: 3 }],
   stations: { watch_desk: { first: [[/fire\.watch/], ['fire_kitchen']] } },
+  sets: { call: 'The Bell' },
   games: {
     gauges: { title: 'The Air Bottles', hint: 'Tap the one gauge whose needle is off the green.', tier: 1, make: gaugesGame },
     hose: { title: 'Roll a Hose', hint: 'Tap ROLL as each mark reaches the ring.', tier: 1, make: hoseGame, verdicts: ['It is a heap', 'It is a roll', 'A tight roll', 'Tully has stopped talking'] },

@@ -171,6 +171,7 @@ const SPEC = {
     { id: 'family_hour', name: 'Guard Family Hour', station: 'guard_chair', minutes: 12, anim: 'stand', bonus: 2.5, tier: 1, countsAs: 3 },
     { id: 'ring_drill', name: 'The Ring Drill', station: 'pool_edge', minutes: 3, anim: 'work', bonus: 1, tier: 2 },
     { id: 'swim_test', name: 'Judge a Swim Test', station: 'pool_edge', minutes: 4, anim: 'stand', bonus: 1.5, tier: 3 }],
+  sets: { family: 'Family Hour' },
   games: {
     scan: { title: 'Scan the Pool', hint: 'Somebody has gone quiet among the splashing. Tap them.', tier: 1, make: scanGame, verdicts: ['Look at the quiet ones', 'Found, slowly', 'Found', 'Nothing happened. Perfect.'] },
     whistle: { title: 'The Whistle', hint: 'Tap the runner and the one about to bomb. Leave the walkers.', tier: 1, make: whistleGame },

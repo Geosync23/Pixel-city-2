@@ -206,6 +206,7 @@ const SPEC = {
     { id: 'board_flight', name: 'Board the Flight', station: 'gate_desk', minutes: 12, anim: 'talk', bonus: 2.5, tier: 1, countsAs: 3 },
     { id: 'seat_change', name: 'Solve a Seat Change', station: 'gate_desk', minutes: 3, anim: 'work', bonus: .75, tier: 2 },
     { id: 'rebook', name: 'Rebook the Fogged Flight', station: 'gate_desk', minutes: 5, anim: 'work', bonus: 1.5, tier: 3 }],
+  sets: { boarding: 'Board the Flight' },
   games: {
     scan: { title: 'The Passes', hint: 'Drag a good pass right to BOARD. Wrong gate or date: left to the DESK.', tier: 1, make: scanGame },
     door: { title: 'Work the Door', hint: 'Tap anyone whose row has not been called. Let the others pass.', tier: 1, make: doorGame },

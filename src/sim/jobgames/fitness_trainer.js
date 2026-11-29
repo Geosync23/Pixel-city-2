@@ -187,6 +187,7 @@ const SPEC = {
     { id: 'wipe_down', name: 'Wipe Down', station: 'weights', minutes: 3, anim: 'work', bonus: .5, tier: 1 },
     { id: 'build_plan', name: 'Write a Member\'s Plan', station: 'front_desk', minutes: 5, anim: 'read', bonus: 1.5, tier: 3 },
     { id: 'tough_talk', name: 'A Word With a Member', station: 'treadmill', minutes: 3, anim: 'talk', bonus: 1.5, tier: 3 }],
+  sets: { class: 'The Noon Class' },
   games: {
     spot: { title: 'Spot a Lift', hint: 'COUNT at the top of every rep. HELP only when the bar stops moving.', tier: 1, make: spotGame },
     rerack: { title: 'Re-rack', hint: 'Read the number on the dumbbell. Tap the peg with the same number.', tier: 1, make: rerackGame },
