@@ -127,3 +127,6 @@ stays the filler of the small hours), radio_dj, fitness_trainer. courier unchang
   firefighter kit labels FIRE EXT. / TORCH (take line too), log first entry shortened and counter clamped; stagehand call window -.7..+.6 s; lighthouse wind tolerance wider;
   radio pull sleeves show the artist only (short names), post line wraps to two lines. Re-run: all games of the seven jobs ALL PASS; frames looked at.
 - Measured: see the report to the lead (shifts take 4-6.5 real minutes at bot pace).
+- Lead note (result strip): `closing(SPEC, BYE)` in _station_agent_kit.js wraps each game's make(): when the game ends its caption becomes a closing line (good / poor, under 80 chars, the cast's
+  reaction); a `BYE` table in each of the 12 job files (88 games). The real-play driver sets window.__mgRealResult, reads the result 1.2 s and taps it away.
+- Re-measured with the real result (17 shifts): 3.5 to 6.2 real minutes at bot pace; 0 stuck, 0 covered, 0 errors. Table in the report to the lead.

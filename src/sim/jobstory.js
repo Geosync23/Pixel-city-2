@@ -336,7 +336,7 @@ async function play(jobId) {
   return sc;
 }
 function offerPlay(t) {
-  const job = JOB_BY_ID[t.job], P = PLAYS[t.job] || {}, station = STATION[t.job]; if (!job || !station) { t.play = 2; return; }
+  const job = JOB_BY_ID[t.job], P = PLAYS[t.job] || {}, station = STATION[t.job]; if (!job || !station || (G.jobGames && G.jobGames.live(t.job))) { t.play = 2; return; }   /* JOB GAMES: a job with a live SPEC has its own set pieces; the old starred 'play' ticket belongs to the classic job only */
   const task = { id: 'the_play', name: P.name || 'The job', station, minutes: 8, anim: 'work', bonus: TUNE.playBonus, countsAs: 3 };
   const o = WK.inject({ title: '★ ' + (P.name || 'Your part of the job'), task, run: () => play(t.job), onDone: q => { t.play = 2; const sh = t.sh; if (sh && q !== undefined) { sh.tipSum += q; sh.tipN++; } safe(() => G.skills.addXp(job.trains.primary, Math.round(TUNE.playXp * (q || 0)))); } });
   if (o) { t.play = 1; toast(`${P.name || 'Something of your own'}: the pink marker, when you have a moment.`, 'info', 4200); }

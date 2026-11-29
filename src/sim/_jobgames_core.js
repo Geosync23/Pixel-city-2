@@ -24,7 +24,7 @@ import { toast } from '../ui/kit.js';
 export const REG = {};
 const LEVEL10 = [2, 4, 6, 8];
 const MUST_ROOM = 22, OVERRUN = 25;   // game minutes a phase keeps for each checklist ticket; how far a phase may run over while its checklist is unfinished
-export const GAME_MIN = 6, GAME_MIN_STREAM = 14;   // must (checklist) tickets keep the short value so that a phase's list always fits; stream tickets use the long one, which is what sets how many games a shift has
+export const GAME_MIN = 6, GAME_MIN_STREAM = 11;   // must (checklist) tickets keep the short value so that a phase's list always fits; stream tickets use the long one, which is what sets how many games a shift has
 const st = () => (G.state.jobs || (G.state.jobs = {}));
 export const tierOf = level => Math.max(1, Math.min(3, level || 1));
 /* RELEASE GATE: a job file may sit in the tree while it is still being written or checked. Only the jobs listed here play in a build; the rest stay on their old (classic) job.
@@ -105,7 +105,7 @@ export async function playGame(spec, id, o = {}) {
   const lvl = Math.max(1, Math.min(10, LEVEL10[level - 1] + (o.rush ? 1 : 0) + (o.plus || 0)));
   const ctx = { job: spec.job, game: id, level, tier, data: o.data === undefined ? null : o.data, phase: o.phase || '', rush: !!o.rush, K, shift: o.shift || null };
   G.clockHold = (G.clockHold || 0) + 1; let res;
-  try { res = await G.minigame.play({ kind: 'custom', title: gm.title, sub: o.sub || spec.tiers[tier - 1].name, hint: o.hint || gm.hint, icon: gm.icon || 'ui.star', level: lvl, size: gm.tall ? [180, 160] : null, verdicts: gm.verdicts, resultMs: 800, jobGame: spec.job + ':' + id, custom: E => gm.make(E, ctx) }); }
+  try { res = await G.minigame.play({ kind: 'custom', title: gm.title, sub: o.sub || spec.tiers[tier - 1].name, hint: o.hint || gm.hint, icon: gm.icon || 'ui.star', level: lvl, size: gm.tall ? [180, 160] : null, verdicts: gm.verdicts, resultMs: 600, jobGame: spec.job + ':' + id, custom: E => gm.make(E, ctx) }); }
   catch (e) { console.error(e); res = { auto: true, score: -1 }; } finally { G.clockHold = Math.max(0, (G.clockHold || 1) - 1); }
   if (!res || res.quit) return null; const q = res.auto || res.score < 0 ? AUTO_Q : Math.max(0, Math.min(1, res.score));
   try { const s = st(); s.games = s.games || {}; const r = s.games[spec.job + ':' + id] || (s.games[spec.job + ':' + id] = { n: 0, best: 0 }); r.n++; if (!res.auto) r.best = Math.max(r.best, Math.round(q * 100) / 100); } catch (e) { /* stats only */ }
@@ -128,7 +128,7 @@ export function settle(job, sh, level) {
   const all = [].concat(...Object.values(g.games));
   const s = { tasks: sh.count, missed: sh.missed, perfect: sh.perfect || 0, served: sh.tipN - sh.missed, auto: sh.autoMin > 0, must: g.must, mustDone: g.mustDone, count: id => (g.games[id] || []).length, avg, min: id => Math.min(1, ...(g.games[id] || [1])), best: id => Math.max(0, ...(g.games[id] || [0])), games: all.length, mean: all.length ? all.reduce((x, y) => x + y, 0) / all.length : 0, phase: id => g.phases[id] || { must: 0, done: 0 }, level, tier: tierOf(level) };
   const goals = (sh.goals || []).map(id => (spec.goals || []).find(q => q.id === id)).filter(Boolean).map(q => { let ok = false; try { ok = !sh.autoMin && !!q.test(s); } catch (e) { ok = false; } if (ok) sh.bonus += q.bonus || 0; return { text: q.text, ok, bonus: q.bonus || 0 }; });
-  return { goals, games: Object.keys(g.games).map(id => ({ id, title: (spec.games[id] || {}).title || id, n: g.games[id].length, avg: avg(id) })), mustDone: g.mustDone, must: g.must, tier: tierOf(level), tierName: spec.tiers[tierOf(level) - 1].name };
+  return { goals, games: Object.keys(g.games).map(id => ({ id, title: (spec.games[id] || {}).title || (spec.sets && spec.sets[id]) || id.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()),   /* a set piece (`as` id) has no game row: SPEC.sets = { id: 'Title' } or the id made readable */ n: g.games[id].length, avg: avg(id) })), mustDone: g.mustDone, must: g.must, tier: tierOf(level), tierName: spec.tiers[tierOf(level) - 1].name };
 }
 /** goals of the running shift, for the HUD / clock-in card */
 export function goalsOf(job, sh) { const spec = REG[job.id]; if (!spec || !sh || !sh.goals) return []; return sh.goals.map(id => (spec.goals || []).find(q => q.id === id)).filter(Boolean).map(q => ({ text: q.text, bonus: q.bonus || 0 })); }
