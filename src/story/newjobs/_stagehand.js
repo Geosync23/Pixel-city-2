@@ -30,7 +30,8 @@ export const JOB = {
       warning: 'We were a hand short at the half. I moved a harp myself. I do not move harps. What is going on?',
       lastWarning: 'Twice. A concert does not wait for anybody, least of all for us. Once more and I must find another pair of hands.',
       letGo: 'I am taking you off the call sheet. Leave the gloves on the rail. Come and sit in the stalls one evening. It looks different from there.' } },
-  stations: { stage_chairs: [/perf\.chair/, 13, 5], fly_rail: [/perf\.sidebox/, 2, 6], prompt_corner: [/perf\.panel/, 2, 2], stage_piano: ['piano'], podium: [/perf\.podium/] },
+  /* the chairs and the piano stand ON the stage and cannot be walked to: their stations are the two stage pieces a person can reach from the floor (real-play QA) */
+  stations: { stage_chairs: [/perf\.stage/, 15, 6], fly_rail: [/perf\.sidebox/, 2, 6], prompt_corner: [/perf\.panel/, 2, 2], stage_piano: [/perf\.stage/, 15, 6], podium: [/perf\.podium/] },
   story: bundle(ID, {
     cast: { boss: 'hester', place: 'concerthall:hall', people: [
       P('hester', 'Hester Vane', 'Hester', 'Stage manager', 'Fifties, precise, whispering. Calls four hundred cues a night and has never said one of them loudly.', { look: 'Slim, all in black, silver hair in a knot, a headset, a pencil behind each ear, a torch on a cord.' }),

@@ -24,10 +24,23 @@ const UNI = {
   job_radio_dj: { neck: 'neckphones', neckColor: INK },
   job_teacher: { bag: null, top: 'cardigan', topColor: '#4a7a58', innerColor: W, neck: 'lanyard', neckColor: GOLD, bottom: 'chinos', bottomColor: '#7a5238', shoes: '#6a4428', shoeType: 'loafer', hat: null, scarf: null },
   job_reporter: { outer: 'trench', outerColor: '#c8ad7a', neck: 'lanyard', neckColor: '#c8322c', bag: 'messenger', bagColor: '#7a5238', hat: null },
+  /* the ten new jobs (story/jobs_more.js): looks made only of existing pieces */
+  job_fishmonger: { bag: null, top: 'job_apron', topColor: W, topColor2: '#3b5a9a', bottom: 'cargo', bottomColor: '#4a4a58', shoes: '#f2c230', shoeType: 'rainboot', gloves: '#4f7df0', hat: 'beanie', hatColor: NAVY, scarf: null },
+  job_conservatory_gardener: { bag: null, top: 'job_apron', topColor: '#5a7a4a', topColor2: '#3f5a34', bottom: 'cargo', bottomColor: '#7a5238', shoes: '#6a4428', shoeType: 'boot', gloves: '#c8a070', hat: null, scarf: null },
+  job_arena_usher: { bag: null, top: 'polo', topColor: INK, outer: 'blazer', outerColor: '#2b2d42', neck: 'lanyard', neckColor: GOLD, bottom: 'slacks', bottomColor: INK, shoes: '#2f2c3a', shoeType: 'oxford', hat: null, scarf: null },
+  job_postal_clerk: { bag: null, top: 'shirt', topColor: '#9fb8d8', neck: 'tie', neckColor: NAVY, bottom: 'slacks', bottomColor: NAVY, shoes: '#2f2c3a', shoeType: 'oxford', hat: null, scarf: null },
+  job_lifeguard: { bag: null, top: 'tee', topColor: '#d8342e', neck: 'job_whistle', neckColor: '#d5dbe0', bottom: 'shorts', bottomColor: '#d8342e', shoes: W, shoeType: 'sneaker', hat: 'visor', hatColor: W, scarf: null },
+  job_stagehand: { bag: null, top: 'tee', topColor: INK, neck: 'neckphones', neckColor: INK, bottom: 'cargo', bottomColor: INK, shoes: '#2f2c3a', shoeType: 'boot', gloves: '#4a4a58', hat: null, scarf: null },
+  job_lighthouse_keeper: { bag: null, top: 'sweater', topColor: '#e8e2d4', outer: 'fieldjacket', outerColor: '#f2c230', bottom: 'cargo', bottomColor: NAVY, shoes: '#33303f', shoeType: 'rainboot', hat: 'beanie', hatColor: NAVY, scarf: null },
+  job_city_clerk: { bag: null, top: 'cardigan', topColor: '#6a7a8a', innerColor: W, neck: 'lanyard', neckColor: NAVY, bottom: 'slacks', bottomColor: '#4a4a58', shoes: '#2f2c3a', shoeType: 'loafer', hat: null, scarf: null },
+  job_software_developer: { top: 'hoodie', topColor: '#4a4a58', neck: 'neckphones', neckColor: INK },
+  job_cinema_projectionist: { bag: null, top: 'shirt', topColor: W, outer: 'blazer', outerColor: '#7a2e3a', neck: 'bowtie', neckColor: INK, bottom: 'slacks', bottomColor: INK, shoes: '#2f2c3a', shoeType: 'oxford', hat: null, scarf: null },
 };
 for (const k in UNI) if (!LOOKS[k]) LOOKS[k] = UNI[k];
 export const JOB_WEAR = { gate_agent: 'job_gate_agent', baggage_handler: 'job_baggage_handler', station_agent: 'job_station_agent', retail_associate: 'job_retail_associate', museum_guide: 'job_museum_guide', florist: 'job_florist', aquarist: 'job_aquarist', gull_cook: 'chef',
-  hotel_bell: 'job_hotel_bell', observatory_guide: 'job_observatory_guide', hair_stylist: 'job_hair_stylist', firefighter: 'job_firefighter', radio_dj: 'job_radio_dj', teacher: 'job_teacher', reporter: 'job_reporter' };
+  hotel_bell: 'job_hotel_bell', observatory_guide: 'job_observatory_guide', hair_stylist: 'job_hair_stylist', firefighter: 'job_firefighter', radio_dj: 'job_radio_dj', teacher: 'job_teacher', reporter: 'job_reporter',
+  fishmonger: 'job_fishmonger', conservatory_gardener: 'job_conservatory_gardener', arena_usher: 'job_arena_usher', postal_clerk: 'job_postal_clerk', lifeguard: 'job_lifeguard',
+  stagehand: 'job_stagehand', lighthouse_keeper: 'job_lighthouse_keeper', city_clerk: 'job_city_clerk', software_developer: 'job_software_developer', cinema_projectionist: 'job_cinema_projectionist' };
 export const UNIFORMS = UNI;
 
 /* ---------- the people ---------- */

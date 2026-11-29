@@ -35,7 +35,7 @@ export const JOB = {
   story: bundle(ID, {
     cast: { boss: 'moe', place: 'cinema:screen1', people: [
       P('moe', 'Maurice "Moe" Castellan', 'Moe', 'Owner and projectionist, The Orpheum', 'Sixty-eight, gruff, tender about the machine. Fifty years in the booth. Calls the projector "she" and the audience "the house".', { look: 'Stocky, rolled shirt sleeves, braces, white cotton gloves, half-glasses on his forehead, a pencil torch in the top pocket.' }),
-      P('lottie', 'Lottie Vance', 'Lottie', 'Usher, concessions, film student', 'Twenty, fast, opinionated. Has seen everything and has a ranking. Tears tickets with one hand.', { look: 'Dark bob, burgundy usher waistcoat, a torch on a wrist loop, a notebook in the back pocket.' }),
+      P('lottie', 'Lottie Marlowe', 'Lottie', 'Usher, concessions, film student', 'Twenty, fast, opinionated. Has seen everything and has a ranking. Tears tickets with one hand.', { look: 'Dark bob, burgundy usher waistcoat, a torch on a wrist loop, a notebook in the back pocket.' }),
       P('penn', 'Archibald Penn', 'Mr. Penn', 'Row F, seat seven, every Thursday since 1971', 'Seventy-nine, courteous, precise. Remembers every film he has seen here, and what was wrong with the print.', { look: 'Thin, long gray overcoat, scarf whatever the weather, a paper bag of mints, hat on his knee.' }),
     ] },
     arc: { title: 'Reel Four', premise: 'For the anniversary the Orpheum will show the first film it ever showed. The print has come with four minutes missing.', beats: [

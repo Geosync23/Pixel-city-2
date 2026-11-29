@@ -30,7 +30,7 @@ export const JOB = {
       warning: 'A chair stood empty today. An empty chair is the only thing in this building that frightens me. What happened?',
       lastWarning: 'Twice. The pool cannot open short of a guard, and I had to close a lane. Once more and I must replace you.',
       letGo: 'I am taking your whistle back. You swim well. Come and do lengths. But not from the chair.' } },
-  stations: { guard_chair: ['nat_guard'], pool_edge: ['nat_ladder'], test_kit: ['nat_kit'], lane_ropes: ['nat_buoy'], wet_floor: ['nat_wet'], guard_bench: ['nat_bench'] },
+  stations: { guard_chair: ['nat_guard'], pool_edge: ['nat_ladder'], test_kit: ['nat_kit'], lane_ropes: ['nat_flags'] /* the backstroke flags on the deck: the buoys float in the water and cannot be walked to */, wet_floor: ['nat_wet'], guard_bench: ['nat_bench'] },
   story: bundle(ID, {
     cast: { boss: 'renata', place: 'natatorium:pool', people: [
       P('renata', 'Renata Sol', 'Renata', 'Head guard', 'Forties, calm, exact. Talks without taking her eyes off the water. Has pulled eleven people out and remembers every name.', { look: 'Tall, red guard jacket, whistle on a braided lanyard, sunglasses pushed up in cropped dark hair.' }),

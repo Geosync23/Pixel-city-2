@@ -30,7 +30,7 @@ export const JOB = {
       warning: 'The wall ran a hand short today. The mail does not sort itself, whatever Benno believes. Is something the matter?',
       lastWarning: 'Twice now. The Post Office has delivered through floods. It expects its clerks to manage a Tuesday.',
       letGo: 'I must give your window to another. Return the date stamp. You may keep the pencil.' } },
-  stations: { post_scale: [/postoffice\.conveyor/], post_pigeon: [/postoffice\.pigeon/], post_counter: [/postoffice\.trolley/], post_dead: ['post_dead'], post_bins: ['post_bin'], post_dock: [/postoffice\.dock/] },
+  stations: { post_scale: [/postoffice\.conveyor/], post_pigeon: [/postoffice\.pigeon/], post_counter: [/postoffice\.trolley/], post_dead: [/postoffice\.sacks/, 14, 2] /* the dead-letter cabinet itself stands out in the visitors' gallery */, post_bins: ['post_bin'], post_dock: [/postoffice\.dock/] },
   story: bundle(ID, {
     cast: { boss: 'fairweather', place: 'post_sort', people: [
       P('fairweather', 'Postmaster Ambrose Fairweather', 'Postmaster Fairweather', 'Postmaster, General Post Office', 'Sixties, formal, dry. Speaks of the mail as a relay race that began before he was born.', { look: 'Tall, thin, gray waistcoat, sleeve garters, half-moon glasses, a brass date stamp in the pocket.' }),

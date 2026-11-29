@@ -156,6 +156,16 @@ async function noonVan(ctx) {
   const q = qs.length ? qs.reduce((a, b) => a + b, 0) / qs.length : .6; toast(q >= .85 ? 'The van pulls out at noon exactly. Benno salutes it. Nobody asked him to.' : 'The van goes with the sack. Petra will find the strays tomorrow.', q >= .85 ? 'good' : 'info', 3000); return q;
 }
 
+/* THE STAFF GATE (real-play QA). The sorting room is a visitors' gallery: a rail and a blocked strip keep the public off the sorting floor, where every station is.
+   On shift the clerk is put through a staff gate onto the floor, and the gate stays in the rail as a thing to tap (both ways) until the shift ends. Nothing in the room file changes. */
+const GX = 12, toFloor = () => { const p = G.player; p.path = null; p.x = GX; p.y = 8.6; p.dir = 3; }, toGallery = () => { const p = G.player; p.path = null; p.x = GX; p.y = 10.3; p.dir = 1; };
+function staffGate(on) {
+  try { const sc = G.scene, p = G.player; if (!sc || sc.id !== 'int:post_sort') return;
+    if (!on) { const i = sc.interactables.indexOf(sc._staffGate); if (i >= 0) sc.interactables.splice(i, 1); sc._staffGate = null; if (p.y < 9.4) toGallery(); return; }
+    if (!sc._staffGate) { sc._staffGate = { x: GX, y: 9.4, h: 1.2, hit: 16, range: 1.8, label: 'Staff gate', use: () => (G.player.y < 9.4 ? toGallery() : toFloor()) }; sc.interactables.push(sc._staffGate); }
+    if (p.y > 9.2) { toFloor(); toast('Through the staff gate, onto the sorting floor.', 'info', 2600); } } catch (e) { /* the room is not as expected: the stations simply stay where they are */ }
+}
+
 /* ---------------------------------------------------------------- the job ---------------------------------------------------------------- */
 const SPEC = {
   job: JOB,
@@ -184,7 +194,7 @@ const SPEC = {
     drawer: { title: 'Count the Drawer', hint: 'Add up what was sold. Is the drawer right, over or short?', tier: 3, make: drawerGame },
   },
   shift: (level, h) => {
-    const s = h.s, t = h.tier;
+    const s = h.s, t = h.tier; staffGate(true);
     const one = (id, task, game, title, o, so) => Object.assign({ id, make: () => ({ title: typeof title === 'function' ? title() : title, steps: [s(task, Object.assign({ game, any: 1 }, so))] }) }, o);
     const fill = { id: 'fill', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1); return n % 3 === 0 ? { title: 'Tie and tag a sack', steps: [s('bag_mail', { any: 1 }), s('load_van')] } : n % 3 === 1 ? { title: 'A tray for the wall', steps: [s('sort_mail', { any: 1, game: 'sort' })] } : { title: 'A parcel on the scale', steps: [s('weigh_parcel', { game: 'weigh' })] }; } };
     return [
@@ -209,4 +219,4 @@ const SPEC = {
   pace: 3,
 };
 export const order = 126;
-export function init(GG) { GG.jobGames.register(SPEC); }
+export function init(GG) { GG.jobGames.register(SPEC); GG.on('job:shift:end', () => staffGate(false)); }
