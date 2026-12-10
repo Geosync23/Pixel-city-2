@@ -155,7 +155,7 @@ const SPEC = {
     fillet: { teach: { by: "ione", lines: ["Arrows show each cut, one at a time.", "Swipe the way it points: gill, back, under, lift.", "A real stroke. Long. Do not dab."] }, title: 'Fillet', hint: 'Swipe in the direction of each cut: gill down, back along, under, lift.', tier: 2, make: gFillet },
     queue: { teach: { by: "ione", lines: ["Three at the counter. Each wants a fish.", "Tap the fish a customer is asking for.", "Serve the one about to give up first."] }, title: 'The Queue', hint: 'Tap the fish a customer wants. Serve the one about to give up first.', tier: 2, make: gQueue },
     auction: { teach: { by: "brannock", lines: ["Worth is kilos times today's price for its grade.", "The clock price falls. Wait.", "Bid once it is at or under what it is worth."] }, title: 'The Dawn Auction', hint: 'Worth = kilos x today\'s price for its grade. Bid once the clock is at or under that.', tier: 3, make: gAuction },
-    stock: { teach: { by: "brannock", lines: ["The note says who is coming tomorrow.", "Work out the crates of each fish from it.", "Load the van with that many, then buy."] }, title: 'Tomorrow\'s Stock', hint: 'Work out the crates of each fish from the note. Load the van and buy.', tier: 3, tall: true, make: gStock },
+    stock: { teach: { by: "brannock", lines: ["The note gives tomorrow's customers for each fish.", "Only half of them will come. One crate serves 10.", "Tap a fish to add a crate. Then buy."] }, title: 'Tomorrow\'s Stock', hint: 'Work out the crates of each fish from the note. Load the van and buy.', tier: 3, tall: true, make: gStock },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier, AT = { tag: 'fm_scale' };

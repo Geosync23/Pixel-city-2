@@ -200,7 +200,7 @@ const SPEC = {
     fire: { teach: { by: "bastien", lines: ["Each dish has a cooking time. The pass has a time.", "Set each start so start plus cook is the pass.", "Then FIRE. A table eats together."] }, title: 'Fire the Table', hint: 'Set each start so start + cook = the pass time. Then fire.', tier: 2, make: gFire },
     season: { teach: { by: "sol", lines: ["Three bars. Three red boxes to reach.", "Each spoon moves more than one bar.", "Think before you add. You cannot take it out."] }, title: 'What Is Missing', hint: 'Move all three bars to the red boxes. Each spoon moves more than one.', tier: 2, tall: true, make: gSeason },
     check: { teach: { by: "bastien", lines: ["Left: my sketch. Right: the plate.", "Tap every fault on the right-hand plate.", "A smear, a gap, a wrong side. All of them."] }, title: 'Check the Plate', hint: 'Compare with the sketch. Tap every fault on the right-hand plate.', tier: 3, make: gCheck },
-    board: { teach: { by: "bastien", lines: ["Tickets on the board, each with a table and a time.", "Tap them in the order they must fire.", "My rules are on the card. Read them."] }, title: 'Call the Board', hint: 'Tap the tickets in the order they fire, by Chef\'s rules.', tier: 3, make: gBoard },
+    board: { teach: { by: "bastien", lines: ["My rules are at the top. An allergy fires first.", "Then the theater table. Then the longest wait.", "Gold, critic, birthday: they do NOT jump the line."] }, title: 'Call the Board', hint: 'Tap the tickets in the order they fire, by Chef\'s rules.', tier: 3, make: gBoard },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier;

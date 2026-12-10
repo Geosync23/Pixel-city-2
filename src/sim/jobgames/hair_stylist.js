@@ -189,7 +189,7 @@ const SPEC = {
     consult: { teach: { by: "renee", lines: ["Do not trust the words.", "His fingers show the length. The photo, the style.", "His manner tells you which chair. Tap all three."] }, title: 'The Consultation', hint: 'Do not trust the words. Fingers give the length, the photo the style, his manner the chair.', tier: 2, tall: true, make: gConsult },
     cut: { teach: { by: "renee", lines: ["Pick the guard for the length first.", "Then drag the clippers along the gold line.", "One pass. Do not stop halfway."] }, title: 'The Cut', hint: 'Pick the guard for the length. Then drag the clippers along the gold line in one pass.', tier: 2, make: gCut },
     color: { teach: { by: "renee", lines: ["The swatch is the color they want.", "Tap tubes to add parts until the bowl matches.", "Too much: tip it out and start again."] }, title: 'Mix the Color', hint: 'Tap tubes to add parts until the bowl matches the swatch. Then apply.', tier: 3, make: gColor },
-    bench: { teach: { by: "pops", lines: ["Read what each man on the bench wants.", "Send him to the chair that does that.", "Pops, Renee, or your own chair: who suits him?"] }, title: 'Run the Bench', hint: 'Read what each one wants. Send them to the right chair.', tier: 3, make: gBench },
+    bench: { teach: { by: "pops", lines: ["Read what each man on the bench wants.", "Old regulars: my chair. Sharp lines: Renee.", "Simple trims are yours. Wait too long and he walks."] }, title: 'Run the Bench', hint: 'Read what each one wants. Send them to the right chair.', tier: 3, make: gBench },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier, CHAIR = { tag: 'barber_chair', mode: 'seat', anim: 'sit' };
