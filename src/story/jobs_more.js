@@ -15,8 +15,10 @@ import { JOB as city_clerk } from './newjobs/_city_clerk.js';
 import { JOB as software_developer } from './newjobs/_software_developer.js';
 import { JOB as cinema_projectionist } from './newjobs/_cinema_projectionist.js';
 import { JOB as accountant } from './newjobs/_accountant.js';
+import { JOB as drafter } from './newjobs/_drafter.js';
+import { JOB as clockmaker } from './newjobs/_clockmaker.js';
 
-const LIST = [postal_clerk, lifeguard, stagehand, lighthouse_keeper, fishmonger, conservatory_gardener, arena_usher, city_clerk, software_developer, cinema_projectionist, accountant];
+const LIST = [postal_clerk, lifeguard, stagehand, lighthouse_keeper, fishmonger, conservatory_gardener, arena_usher, city_clerk, software_developer, cinema_projectionist, accountant, clockmaker];
 
 export const MORE_JOBS = LIST.map(j => j.row);
 export const MORE_GROUP = LIST.map(j => j.story);

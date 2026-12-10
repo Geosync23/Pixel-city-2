@@ -22,7 +22,7 @@ Plan, lanes and rules: `docs/JOBS_OVERHAUL.md`. This file is the short "how it i
 - In the game: `G.jobGames.demo('grocery_clerk', 'scan', 2)` plays one station game.
 
 ## Size watch
-Each job file is 35-45 KB of source. The single-file build must stay under the artifact limit (16 MB); check `ls -l dist/index.html` at every stage.
+Each job file is 35-45 KB of source. Since 2026-12-10 the build is packed (docs/LEAD_PLAYBOOK.md 'PACKED BUILD'): about 11 MB with 35 jobs, limit 16 MB; still check `ls -l dist/index.html` at every stage.
 
 ## Release gate and pacing (2026-11-28)
 - `READY` (a Set in `_jobgames_core.js`): only these jobs play the new way in a build; `?jobwip=1` lets all registered jobs through (the tools use it).
