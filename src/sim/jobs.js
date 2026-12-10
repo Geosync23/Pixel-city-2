@@ -61,10 +61,37 @@ const fmt = n => (G.money && G.money.fmt ? G.money.fmt(n) : '$' + n);
 /* ---------- listings / hiring ---------- */
 const expWaiver = () => Math.min(2, Math.floor(S.stats.shifts / 8)); // work experience: every 8 shifts worked anywhere waives one skill level (max 2)
 function reqs(job) { const w = expWaiver(); return Object.keys(job.requires || {}).map(k => { const need = job.requires[k], have = skill(k); return { skill: k, need, have, met: have >= need || have >= Math.max(1, need - w), waived: have < need && have >= need - w }; }); }
+/* HIRING REQUIREMENTS beyond skills (round 2, docs/wip/new_jobs_howto.md "Hiring requirements"): job.hire = [{ kind, label, hint, ... }], shown on the listing with a tick or a cross and checked at apply.
+   kind 'test' { game, pass = .5, data? }  a station game of the job's SPEC played at the interview, in the job's room: pass = hired, fail = come back tomorrow
+        'item' { item: id | [ids] }        something you own (bag or wardrobe; any one of the list)
+        'ref'  { who, rel = 30, flag? }    a reference: a relationship level with a named person, or a flag another job / chapter sets
+        'done' { count(G) -> n, n }        places you have been / things you have done: a count of something the game already tracks
+        'cert' { has(G) -> bool | flag }   a certificate earned elsewhere */
+const hireMet = h => { try {
+  if (h.kind === 'test') return true;
+  if (h.kind === 'item') return [].concat(h.item).some(id => (G.inv && G.inv.has(id)) || (G.wardrobe && G.wardrobe.owns(id)));
+  if (h.kind === 'ref') return (!!h.who && !!G.social && G.social.rel(h.who) >= (h.rel || 30)) || (!!h.flag && !!(G.state.flags || {})[h.flag]);
+  if (h.kind === 'done') return h.count(G) >= (h.n || 1);
+  if (h.kind === 'cert') return typeof h.has === 'function' ? !!h.has(G) : !!(G.state.flags || {})[h.flag];
+} catch (e) { /* a requirement that cannot be read is not met */ } return false; };
+function hires(job) { return (job.hire || []).map(h => { let have = null; if (h.kind === 'done') try { have = h.count(G); } catch (e) { have = 0; } return { kind: h.kind, label: h.label, hint: h.hint || '', met: hireMet(h), test: h.kind === 'test', have, need: h.n || null }; }); }
+/* the interview test: played where the job is done; the result hires (apply again with the pass) or sends the player home till tomorrow */
+function interview(job, T) {
+  const name = vname(job), spec = JG.REG[job.id];
+  if (!spec || !spec.games[T.game]) return apply(job.id, { passed: true });
+  if (!G.scene || G.scene.id !== roomOf(job)) { toast(`${name}: the interview is a test at the bench. Walk in and apply there.`, 'info', 4200); try { G.navGoals.set({ room: job.room, label: 'Interview: ' + name, short: 'interview' }); } catch (e) { /* optional */ } return false; }
+  toast(T.intro || `${name}: "Sit down. Show me."`, 'info', 2600);
+  JG.playGame(spec, T.game, { level: 1, data: T.data || null, sub: 'The interview' }).then(q => {
+    if (q === null || q === undefined || q < 0) { toast(`${name}: "Another day, then. The bench will be here."`, 'info', 3200); return; }
+    if (q >= (T.pass || .5)) { toast(T.passed || `${name}: "That will do. You have the hands for it."`, 'good', 3000); apply(job.id, { passed: true }); }
+    else { S.history[job.id] = Object.assign({ day: -99, level: 1 }, S.history[job.id], { reapply: today() + 1 }); toast(T.failed || `${name}: "Not today. Come back tomorrow and try again."`, 'bad', 3800); G.emit('jobs:hud'); }
+  }, () => 0);
+  return 'test';
+}
 function listing(job) {
-  const R = reqs(job), h = S.history[job.id], d = today(), wait = h && h.reapply > d ? h.reapply - d : 0, back = h && d - h.day <= 14 ? h.level : 1;
+  const R = reqs(job), H = hires(job), h = S.history[job.id], d = today(), wait = h && h.reapply > d ? h.reapply - d : 0, back = h && d - h.day <= 14 ? h.level : 1;
   return { id: job.id, jobId: job.id, name: job.name, title: job.levels[back - 1].title, venue: job.venue, venueName: vname(job), blurb: job.blurb, hourly: job.levels[back - 1].hourly, tips: job.tips ? job.tips.perShift : null,
-    days: job.shifts.days.map(x => WD[x]).join(' '), hours: hh(job.shifts.start) + '-' + hh(job.shifts.end), shifts: job.shifts, requires: job.requires, levels: job.levels, perk: job.perk, hoursNote: job.hoursNote || '', isNew: !!job.isNew, listedOn: job.listedOn, reqs: R, eligible: R.every(r => r.met) && !wait,
+    days: job.shifts.days.map(x => WD[x]).join(' '), hours: hh(job.shifts.start) + '-' + hh(job.shifts.end), shifts: job.shifts, requires: job.requires, levels: job.levels, perk: job.perk, hoursNote: job.hoursNote || '', isNew: !!job.isNew, listedOn: job.listedOn, reqs: R, hire: H, eligible: R.every(r => r.met) && H.every(h => h.met) && !wait,
     mine: !!(S.job && S.job.id === job.id), level: back, clash: clash(job.id), note: wait ? `Re-apply in ${wait} day${wait > 1 ? 's' : ''}` : R.some(r => r.waived) ? 'Your work experience covers the gap' : '' };
 }
 /** appointments of the coming week that are not work and overlap this job's shifts (a university section, a booked class): a warning for the hire card, never a block */
@@ -75,12 +102,14 @@ function clash(jobId) {
   return '';
 }
 function listings(source = 'computer') { st(); return JOBS.filter(j => (source !== 'phone' || j.listedOn === 'phone') && !(MORE_IDS.includes(j.id) && !JG.released(j.id))).map(listing); }   /* JOB GAMES: a new job (26+) is listed once the lead has released it */
-function apply(jobId) {
+function apply(jobId, o) {
   st(); const job = JOB_BY_ID[jobId]; if (!job) return false; if (S.job && S.job.id === jobId) { toast('You already work there.'); return false; }
   const L = listing(job), h = S.history[jobId]; if (h && h.reapply > today()) { toast(L.note + '.', 'bad'); return false; }
   const miss = L.reqs.filter(r => !r.met), gap = miss.reduce((a, r) => a + r.need - r.have, 0);
   const charm = miss.length === 1 && gap === 1 && (skill('charisma') >= 3 || (G.state.flags || {}).goodWord || (G.social && G.social.rel && G.social.rel(bossOf(job)) >= 40)); // a little charm closes a one-level gap
   if (miss.length && !charm) { toast(`${L.venueName}: not yet. Needs ${miss.map(r => cap(r.skill) + ' ' + r.need).join(', ')}.`, 'bad'); return false; }
+  const missH = L.hire.filter(h => !h.met); if (missH.length) { toast(`${L.venueName}: not yet. ${missH[0].hint || missH[0].label}`, 'bad', 4200); return false; }
+  const T = (job.hire || []).find(h => h.kind === 'test'); if (T && !(o && o.passed)) return interview(job, T);
   if (S.job) quit('switch');
   const lvl = L.level, keep = h && today() - h.day <= 14;
   S.job = { id: jobId, level: lvl, points: keep ? h.points || 0 : 0, hiredDay: today(), from: G.state.t, shifts: 0, streak: 0, warnings: 0, lastDay: -1, offWeek: -1 }; delete S.history[jobId];

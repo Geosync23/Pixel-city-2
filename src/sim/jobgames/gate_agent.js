@@ -10,8 +10,7 @@
 // Tier 3 (Lead Agent) is RESPONSIBILITY: the head count that has to match the list before the door may close, and rebooking a fogged-out flight so that everybody
 // still lands when they must. The thing people remember: a jet bridge full of people and a clicker in your hand.
 //
-// GAMES (id, tier): scan 1 (drag each pass to BOARD or back to the DESK), door 1 (a moving queue: tap whoever is not in the rows called), info 1 (tap the place on the
-// concourse map), call 2 (order the boarding groups, then choose the kind wording), seat 2 (find the seat on the seat map), count 3 (click once per passenger, then
+// GAMES (id, tier): scan 1 (drag each pass to BOARD or back to the DESK), door 1 (a moving queue: tap whoever is not in the rows called), tag 1 (the sizer: cabin or gate check; ROUND 2, replaced the map questions), call 2 (order the boarding groups, then choose the kind wording), seat 2 (find the seat on the seat map), count 3 (click once per passenger, then
 // close or page), rebook 3 (five stranded passengers onto three flights with too few seats).
 // THE SET PIECE: `boardFlight` (a `run` step, noted as 'boarding'): call (tier 2+) -> scan at the gate desk -> walk to the boarding door -> door -> count (tier 3).
 import { G } from '../../core/game.js';
@@ -73,22 +72,32 @@ function doorGame(E, ctx) {
     want(S) { const r = S.r, p = r.ps.filter(q => q.st === 0 && S.e >= q.t0 && q.x < 150 && q.x > 34).sort((a, b) => a.x - b.x).find(q => q.row < called(S.e + (q.x - 26) / speed)[0] && q.row < called(S.e)[0]); if (!p) return { ready: false }; return { type: 'tap', x: p.x, y: 62, ready: true }; } });
 }
 
-/* ---------------------------------------------------------------- 3. the hall: point at it on the map ---------------------------------------------------------------- */
-const SPOTS = [['B1', 6, 30], ['B2', 35, 30], ['B3', 64, 30], ['B4', 93, 30], ['B5', 122, 30], ['B6', 151, 30], ['KOI POND', 6, 56, 44], ['BAY BREW', 54, 56, 40], ['NEWS', 98, 56, 28], ['PLAY', 130, 56, 44], ['RESTROOMS', 6, 82, 44], ['GREEN WALL', 54, 82, 48], ['CHARGE BAR', 106, 82, 44], ['LOST', 154, 82, 22]];
-const ASKS = [['WHERE IS GATE #?', 'G'], ['IS THERE COFFEE PAST HERE?', 'BAY BREW'], ['MY PHONE IS ABOUT TO DIE.', 'CHARGE BAR'], ['THE CHILDREN NEED TO RUN ABOUT.', 'PLAY'], ['I LEFT MY HAT ON THE PLANE.', 'LOST'], ['SOMEWHERE QUIET WITH FISH IN IT?', 'KOI POND'], ['A NEWSPAPER? A REAL ONE?', 'NEWS'], ['WHERE CAN I WASH MY HANDS?', 'RESTROOMS'],
-  ['MY WIFE SAID MEET AT THE PLANTS.', 'GREEN WALL'], ['HAS # BOARDED? WHERE IS IT?', 'G'], ['I NEED A SOCKET AND A SEAT.', 'CHARGE BAR'], ['SOMETHING HOT TO DRINK. ANYTHING.', 'BAY BREW'], ['SOMEBODY FOUND MY PASSPORT, I HOPE.', 'LOST'], ['WHERE DO THE FISH LIVE? JUNO ASKS.', 'KOI POND']];
-function infoGame(E, ctx) {
-  const rect = k => [SPOTS[k][1], SPOTS[k][2], SPOTS[k][3] || 24, 20]; let last = -1;
-  E.cap('Connie: "Never just say it. Point." Tap the place on the concourse map.');
-  return shell(E, { n: 4, secs: 9.5 - 3 * E.d,
-    start() { let a, ans; for (let t = 0; t < 20; t++) { a = K.pick(ASKS); const gt = 'B' + K.irnd(1, 6); ans = SPOTS.findIndex(s => s[0] === (a[1] === 'G' ? gt : a[1])); a = [a[0].replace('#', gt), a[1]]; if (ans !== last) break; } last = ans; return { text: a[0], ans, seed: K.irnd(1, 9000), pick: -1 }; },
+/* ---------------------------------------------------------------- 3. the sizer: cabin, or checked at the gate (ROUND 2, owner msg 289: gate work only; this replaced the map questions) ---------------------------------------------------------------- */
+function tagGame(E, ctx) {
+  const tier = ctx.tier, f = flightOf(ctx.data), others = K.sample(FLIGHTS.filter(x => x !== f), 2), FW = 30, FH = 38, fx = 24, fy = 34, near = E.d > .55;
+  const B1 = [70, 44, 48, 18], B2 = [122, 44, 54, 18], tagR = k => [4 + k * 58, 84, 56, 16];
+  E.cap('Stand each carry-on in the sizer. Inside the frame: CABIN. Sticking out: GATE CHECK.');
+  return shell(E, { n: 5, secs: 9 - 2.5 * E.d,
+    start(i) { const big = i === 1 || (i !== 3 && Math.random() < .5), wide = Math.random() < .5, lo = near ? 2 : 4;
+      const w = big && wide ? K.irnd(FW + 3, FW + 9) : K.irnd(16, FW - lo), h = big && !wide ? K.irnd(FH + 3, FH + 9) : K.irnd(20, FH - lo);
+      return { w, h, fits: w <= FW && h <= FH, col: K.pick(['#7a4a2b', '#3b4a7a', '#8a8f99', '#a66bea', '#2f9c95', '#b8452f']), tags: K.shuffle([f, ...others]), step: 0, pick: -1, tag: -1, seed: K.irnd(1, 9000) }; },
     draw(g, S) {
-      const r = S.r; say(g, r.seed, S.wait > 0 ? (S.ok ? 1 : -1) : 0, r.text, 4, 5, 172); K.R(g, 2, 26, 176, 80, '#e6e0d0'); K.R(g, 2, 51, 176, 4, '#cfc8b6'); K.R(g, 2, 77, 176, 4, '#cfc8b6');
-      SPOTS.forEach((s, k) => { const q = rect(k), gate = k < 6; K.box(g, q[0], q[1], q[2], q[3], gate ? '#dfe9f2' : ['#bfe4f4', '#f4e9cf', '#f1ede4', '#f8e080', '#e6d6f4', '#bfe8a8', '#f8d8d0', '#d8ccae'][k - 6]); K.text(g, s[0], q[0] + q[2] / 2, q[1] + 8, K.INK, { align: 'c' });
-        if (S.wait > 0 && k === r.ans) frame(g, q, K.GOOD); else if (S.wait > 0 && k === r.pick) frame(g, q, K.BAD); });
+      const r = S.r, show = S.wait > 0; K.R(g, 3, 4, 174, 15, '#24212c'); K.text(g, 'GATE B3  ' + f.no + '  ' + f.city, 7, 6, '#ffd84a'); K.text(g, 'CABIN BAGS: MUST FIT THE SIZER', 7, 12, '#8fe08a');
+      /* the sizer: a steel frame, open at the top */
+      K.R(g, fx - 3, fy - 2, 2, FH + 6, '#5b5566'); K.R(g, fx + FW + 1, fy - 2, 2, FH + 6, '#5b5566'); K.R(g, fx - 3, fy + FH + 2, FW + 6, 2, '#5b5566'); K.R(g, fx - 1, fy - 2, FW + 2, 1, '#d8342e'); K.text(g, 'SIZER', fx + FW / 2, fy + FH + 6, K.INK, { align: 'c' });
+      /* the bag stands in it, bottom left */
+      const bx = fx, by = fy + FH - r.h; K.box(g, bx, by, r.w, r.h, r.col); K.R(g, bx + Math.floor(r.w / 2) - 4, by - 3, 8, 3, K.INK); K.R(g, bx + 3, by + 4, r.w - 6, 1, '#ffffff55');
+      if (show && !r.fits) { if (r.w > FW) K.R(g, fx + FW + 1, by, r.w - FW - 1, r.h, '#d8342e88'); if (r.h > FH) K.R(g, bx, by, r.w, FH - r.h < 0 ? r.h - FH : 0, '#d8342e88'); }
+      K.face(g, 4, 22, r.seed, show ? (S.ok ? 1 : -1) : 0);
+      if (r.step === 0) { K.btn(g, B1, 'CABIN', { on: show && r.pick === 0 }); K.btn(g, B2, 'GATE CHECK', { on: show && r.pick === 1 }); K.text(g, 'INSIDE THE FRAME?', 124, 68, K.INK, { align: 'c' }); }
+      else { K.text(g, 'GATE CHECKED. TIE THE TAG FOR THIS FLIGHT:', 90, 74, K.INK, { align: 'c' }); r.tags.forEach((t, k) => { const q = tagR(k); K.btn(g, q, t.city, { on: show && r.tag === k, col: ['#f8d8d0', '#dfe9f2', '#d8f0c8'][k] }); }); K.text(g, 'THIS FLIGHT: ' + f.no, 124, 52, K.INK, { align: 'c' }); }
     },
-    down(x, y, S) { const k = SPOTS.findIndex((_, i) => K.hit(rect(i), x, y)); if (k < 0) return; S.r.pick = k; S.end(k === S.r.ans ? 1 : 0, x, y); },
-    want(S) { const q = rect(S.r.ans); return { type: 'tap', x: q[0] + q[2] / 2, y: q[1] + 10, ready: true }; } });
+    down(x, y, S) { const r = S.r;
+      if (r.step === 0) { const k = K.hit(B1, x, y, 2) ? 0 : K.hit(B2, x, y, 2) ? 1 : -1; if (k < 0) return; r.pick = k; const right = (k === 0) === r.fits;
+        if (!right) { E.cap(r.fits ? 'It fits with room to spare. They keep it, a little offended.' : 'It sticks out of the frame. It will not go in the bin.'); S.end(0, x, y); }
+        else if (r.fits || tier < 2) S.end(1, x, y); else { r.step = 1; E.cap('A gate-checked bag gets a tag for where THIS flight is going.'); } return; }
+      const k = r.tags.findIndex((_, i) => K.hit(tagR(i), x, y, 1)); if (k < 0) return; r.tag = k; const ok = r.tags[k] === f; if (!ok) E.cap('That tag sends the bag to ' + r.tags[k].city + '. This flight goes to ' + f.city + '.'); S.end(ok ? 1 : .4, x, y); },
+    want(S) { const r = S.r; if (r.step === 0) { const q = r.fits ? B1 : B2; return { type: 'tap', x: q[0] + q[2] / 2, y: q[1] + 9, ready: true }; } const q = tagR(r.tags.indexOf(f)); return { type: 'tap', x: q[0] + q[2] / 2, y: q[1] + 8, ready: true }; } });
 }
 
 /* ---------------------------------------------------------------- 4. the boarding call: the order, then the wording ---------------------------------------------------------------- */
@@ -195,51 +204,58 @@ async function boardFlight(ctx) {
 const SPEC = {
   job: JOB,
   tiers: [
-    { name: 'Gate Assistant', does: 'Swipe the boarding passes, hold back rows that have not been called, point lost passengers the way', tease: [
+    { name: 'Gate Assistant', does: 'Swipe the boarding passes, hold back rows that have not been called, size the carry-ons', tease: [
       { who: 'connie', text: 'One day you will make the call yourself. Smile before you press the button. They can hear it.' }, { who: 'rafi', text: 'Seat changes look easy. They are a jigsaw with feelings. Next grade.' },
       { who: 'connie', text: 'Never "unfortunately". Listen to how I say it. You will be saying it soon.' }, { who: 'rafi', text: 'See the clicker on the door? The count has to match the list. Connie only trusts two people with it.' }] },
-    { name: 'Gate Agent', does: 'The boarding call (the order and the wording) and seat changes on the seat map', tease: [
+    { name: 'Gate Agent', does: 'The boarding call (the order and the wording) and seat changes on the seat map', welcome: { by: 'connie', text: 'The microphone is yours today. Smile before you press the button. And the seat map: Rafi will show you.' }, tease: [
       { who: 'connie', text: 'When fog closes a flight, somebody decides who gets the last seats. Watch who I ask first.' }, { who: 'rafi', text: 'The head count is the whole job in one number. Lead agents carry the clicker.' },
       { who: 'connie', text: 'The door closes when the door closes. One morning you will be the one who closes it.' }] },
-    { name: 'Lead Agent', does: 'The head count against the list before the door closes, and rebooking a fogged-out flight' }],
+    { name: 'Lead Agent', does: 'The head count against the list before the door closes, and rebooking a fogged-out flight', welcome: { by: 'connie', text: 'Here is the clicker. The count has to match the list before the door closes. I trust two people with it. You are the second.' } }],
   tasks: [
     { id: 'board_flight', name: 'Board the Flight', station: 'gate_desk', minutes: 12, anim: 'talk', bonus: 2.5, tier: 1, countsAs: 3 },
+    { id: 'gate_check', name: 'Size a Carry-on', station: 'gate_desk', minutes: 3, anim: 'work', bonus: .75, tier: 1 },
+    { id: 'tidy_gate', name: 'Square Up the Stanchions', station: 'gate_desk', minutes: 2, anim: 'work', bonus: .25, tier: 1 },
     { id: 'seat_change', name: 'Solve a Seat Change', station: 'gate_desk', minutes: 3, anim: 'work', bonus: .75, tier: 2 },
     { id: 'rebook', name: 'Rebook the Fogged Flight', station: 'gate_desk', minutes: 5, anim: 'work', bonus: 1.5, tier: 3 }],
   sets: { boarding: 'Board the Flight' },
+  firstDay: { by: 'connie', hello: 'First morning at B3. Rafi shows you the passes and the sizer. I take the microphone today. You take the door.',
+    phases: { open: 'Before anyone boards, the bags. If it does not fit the sizer, it does not fit the bin.', build: 'The 6:10. I call the rows, you swipe the passes and hold the door. Read the date first.', rush: 'The 7:55 is full. Same as before, only more of it. You are doing fine.',
+      lull: 'Fog on the field. Nothing to board, so we size bags and stay polite.', close: 'Last one of the morning. The door closes when the door closes.' }, bye: 'Three flights away. That is a first day.' },
   games: {
-    scan: { title: 'The Passes', hint: 'Drag a good pass right to BOARD. Wrong gate or date: left to the DESK.', tier: 1, make: scanGame },
-    door: { title: 'Work the Door', hint: 'Tap anyone whose row has not been called. Let the others pass.', tier: 1, make: doorGame },
-    info: { title: 'Which Way?', hint: 'Tap the place on the map that answers the passenger.', tier: 1, make: infoGame },
-    call: { title: 'The Boarding Call', hint: 'Tap the groups in boarding order. Then tap the kind wording.', tier: 2, make: callGame },
-    seat: { title: 'A Seat Change', hint: 'Tap a free (blue) seat that fits what they ask for.', tier: 2, tall: true, make: seatGame },
-    count: { title: 'The Head Count', hint: 'One click per passenger over the line. Then: close, or page?', tier: 3, make: countGame, verdicts: ['Count again', 'One out', 'It matches', 'The door closes on time'] },
-    rebook: { title: 'Fog on the Field', hint: 'Tap a flight for the passenger in gold. It must land in time.', tier: 3, tall: true, make: rebookGame },
+    scan: { teach: { by: 'rafi', lines: ['Read the pass: flight, gate and date against the screen.', 'All three right: drag it right, to BOARD.', 'Anything wrong: drag it left, to the DESK.'] }, title: 'The Passes', hint: 'Drag a good pass right to BOARD. Wrong gate or date: left to the DESK.', tier: 1, make: scanGame },
+    door: { teach: { by: 'connie', lines: ['The screen says which rows are boarding now.', 'Tap anyone whose row has NOT been called. They wait.', 'Let everybody else walk through.'] }, title: 'Work the Door', hint: 'Tap anyone whose row has not been called. Let the others pass.', tier: 1, make: doorGame },
+    tag: { teach: { by: 'rafi', lines: ['Every carry-on stands in the sizer.', 'Inside the frame: tap CABIN.', 'Sticking out anywhere: tap GATE CHECK.'] }, title: 'The Sizer', hint: 'Fits inside the frame: CABIN. Sticks out: GATE CHECK.', tier: 1, make: tagGame },
+    call: { teach: { by: 'connie', lines: ['Tap the groups in boarding order: back rows first.', 'Then pick the wording. Kind, and useful.', 'Never "unfortunately".'] }, title: 'The Boarding Call', hint: 'Tap the groups in boarding order. Then tap the kind wording.', tier: 2, make: callGame },
+    seat: { teach: { by: 'rafi', lines: ['Read what they are asking for.', 'Blue seats are free. Gray are taken.', 'Tap a free seat that fits the whole request.'] }, title: 'A Seat Change', hint: 'Tap a free (blue) seat that fits what they ask for.', tier: 2, tall: true, make: seatGame },
+    count: { teach: { by: 'connie', lines: ['One click for every passenger over the line.', 'Two together means two clicks.', 'Count matches the list: close. If not: page them.'] }, title: 'The Head Count', hint: 'One click per passenger over the line. Then: close, or page?', tier: 3, make: countGame, verdicts: ['Count again', 'One out', 'It matches', 'The door closes on time'] },
+    rebook: { teach: { by: 'connie', lines: ['The passenger in gold needs a new flight.', 'Tap a flight that lands before they must be there.', 'Seats are short: keep early ones for who needs them.'] }, title: 'Fog on the Field', hint: 'Tap a flight for the passenger in gold. It must land in time.', tier: 3, tall: true, make: rebookGame },
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier;
-    const ask = title => ({ title, custAt: { tag: 'info_desk' }, steps: [s('answer_question', { game: 'info' })] });
+    /* ROUND 2 (owner msg 289): gate work only. The desk tickets between flights take turns: a carry-on at the sizer, a late group at the door, passes checked ahead of the call. (They were map questions.) */
+    let turn = 0; const ask = title => { const n = turn++ % 3; return n === 0 ? { title, custAt: { tag: 'gate_desk' }, steps: [s('gate_check', { game: 'tag' })] }
+      : n === 1 ? { title: K.pick(['A late group for the last flight', 'Stragglers at the door', 'A school party, all at once']), steps: [s('work_the_door', { game: 'door' })] } : { title: K.pick(['Passes to check before the call', 'An early queue with passes out', 'A tour group, passes in a bundle']), custAt: { tag: 'gate_desk' }, steps: [s('check_passes', { game: 'scan' })] }; };
     const board = (f, title) => ({ title, steps: [s('board_flight', { run: boardFlight, as: 'boarding', data: { flight: f }, name: 'Board the ' + f.t.replace(/^0/, '') + ' to ' + f.city[0] + f.city.slice(1).toLowerCase() })] });
     const seat = (every, first) => ({ id: 'seat', tier: 2, every, first, patience: 140, make: () => ({ title: K.pick(['A family split over three rows', 'Mr. Beaumont at the desk', 'Juno has a question about seats', 'Somebody wants the window']), custAt: { tag: 'gate_desk' }, steps: [s('seat_change', { game: 'seat' })] }) });
     const quiet = { id: 'quiet', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1) % 4;   /* four in turn: the desk questions already come as tickets */
       return n === 1 ? { title: 'Passes for the next flight', steps: [s('check_passes', { game: 'scan', name: 'Pre-check a Few Passes' })] } : n === 2 ? { title: 'A gate change to call', steps: [s('boarding_call', { game: 'call', name: 'Make the Announcement' })] }
-        : n === 3 ? { title: 'Somebody looks lost by the pond', steps: [s('answer_question', { game: 'info' })] } : { title: 'Quiet gate', steps: [s('answer_question', { name: 'Check the Departures Board' })] }; } };
+        : n === 3 ? { title: 'A bag by the sizer', steps: [s('gate_check', { game: 'tag' })] } : { title: 'Quiet gate', steps: [s('tidy_gate')] }; } };
     return [
-      { id: 'open', name: 'Gates open', share: .1, say: 'Connie: "Good morning. Smile before you press the button. They can hear it."', must: [{ id: 'first', make: () => ask('The first lost passenger of the day') }] },
+      { id: 'open', name: 'Gates open', share: .1, say: 'Connie: "Good morning. Smile before you press the button. They can hear it."', must: [{ id: 'first', make: () => ask('The first carry-on of the day') }] },
       { id: 'build', name: 'The 6:10', share: .22, say: 'Rafi: "Captain Demir is in. There is a box of pastries from wherever he woke up."', stream: [
-        { id: 'f1', every: [200, 200], first: 4, limit: 1, make: () => board(FLIGHTS[0], 'The 6:10 to Port Ansel (Captain Demir)') }, { id: 'ask', every: [65, 85], first: 16, patience: 120, make: () => ask('A passenger has a question') }, seat([70, 90], 34), quiet] },
+        { id: 'f1', every: [200, 200], first: 4, limit: 1, make: () => board(FLIGHTS[0], 'The 6:10 to Port Ansel (Captain Demir)') }, { id: 'ask', every: [65, 85], first: 16, patience: 120, make: () => ask(K.pick(['A carry-on that looks too big', 'A duffel and a hopeful face', 'Two bags and a guitar'])) }, seat([70, 90], 34), quiet] },
       { id: 'rush', name: 'The 7:55 bank', share: .3, say: 'Connie: "The 7:55 is full. Rows twenty and up first. A full aisle is a slow aisle."', stream: [
-        { id: 'f2', every: [200, 200], first: 22, limit: 1, make: () => board(FLIGHTS[1], 'The 7:55 to Lakehead: every seat sold') }, { id: 'ask', every: [60, 75], first: 3, patience: 100, make: () => ask(K.pick(['Somebody cannot find their gate', 'A queue at the board', 'A question, urgently'])) }, seat([50, 65], 10), quiet] },
+        { id: 'f2', every: [200, 200], first: 22, limit: 1, make: () => board(FLIGHTS[1], 'The 7:55 to Lakehead: every seat sold') }, { id: 'ask', every: [60, 75], first: 3, patience: 100, make: () => ask(K.pick(['The bins are filling: size the big ones', 'A roller bag at the sizer', 'A hat box, somehow'])) }, seat([50, 65], 10), quiet] },
       { id: 'lull', name: 'Fog on the field', share: .2, say: 'Connie: "Fog on the field. Put the kettle on in the back. It is going to be a long, polite morning."', stream: [
         { id: 'fog', tier: 3, every: [300, 300], first: 4, limit: 1, patience: 220, make: () => ({ title: 'The 9:40 is fogged out', custAt: { tag: 'gate_desk' }, steps: [s('rebook', { game: 'rebook' })] }) },
-        { id: 'ask', every: [60, 80], first: 10, patience: 140, make: () => ask(K.pick(['Juno wants to know where the fish live', 'A long wait and a dead phone', 'Is there coffee past here?'])) }, seat([60, 80], 22), quiet] },
+        { id: 'ask', every: [60, 80], first: 10, patience: 140, make: () => ask(K.pick(['Juno has a suitcase bigger than Juno', 'A bag for the fogged flight', 'Skis. In a cabin bag.'])) }, seat([60, 80], 22), quiet] },
       { id: 'close', name: 'The 10:30', share: .18, say: 'Connie: "Last one of the morning. The door closes when the door closes."', must: [
-        { id: 'f3', make: () => board(FLIGHTS[2], 'The 10:30 to Saint-Remy') }, { id: 'last', make: () => ask('One more before you go') }], stream: [quiet] }];
+        { id: 'f3', make: () => board(FLIGHTS[2], 'The 10:30 to Saint-Remy') }, { id: 'last', make: () => ask('One last bag before the door') }], stream: [quiet] }];
   },
   goals: [
     { id: 'ontime', text: 'Every flight away clean: 2 stars or better', bonus: 5, test: q => q.count('boarding') >= 2 && q.min('boarding') >= .55 },
     { id: 'three', text: 'All three departures boarded', bonus: 4, test: q => q.count('boarding') >= 3 },
-    { id: 'map', text: 'Every lost passenger pointed the right way', bonus: 4, test: q => q.count('info') >= 2 && q.avg('info') >= .85 },
+    { id: 'sizer', text: 'Every carry-on judged right at the sizer', bonus: 4, test: q => q.count('tag') >= 2 && q.avg('tag') >= .85 },
     { id: 'nocold', text: 'Nobody gives up waiting', bonus: 3, test: q => q.missed === 0 && q.tasks >= 4 },
     { id: 'calm', text: 'A perfect boarding: 3 stars on one flight', bonus: 3, test: q => q.best('boarding') >= .85 },
     { id: 'seats', tier: 2, text: 'Every seat change solved', bonus: 4, test: q => q.count('seat') > 0 && q.avg('seat') >= .85 },
@@ -251,7 +267,7 @@ export const order = 126;
 const BYE = {
   scan: ["Connie: \"Right flight, right day, every pass.\"", "Connie: \"A few slipped by. Read the date first.\""],
   door: ["The door ran like a turnstile. Connie nods.", "Connie: \"Rows first, then the rest. Try to keep the line.\""],
-  info: ["Everyone walked off the right way.", "Somebody is now heading for the wrong pier."],
+  tag: ["Connie: \"Every bag where it belongs. The bins will shut.\"", "Rafi: \"That one is going to jam bin fourteen. I can feel it.\""],
   call: ["Connie: \"Clear as a bell. Even row 30 heard that.\"", "Connie: \"They boarded in a heap. Call the groups in order.\""],
   seat: ["Connie: \"Everyone is happy, and nobody is on a lap.\"", "Connie: \"That seat was taken. Check the map first.\""],
   count: ["The count matches the list. Close the door.", "Connie: \"Count again. The list and the cabin disagree.\""],

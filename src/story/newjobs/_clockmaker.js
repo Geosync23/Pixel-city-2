@@ -1,0 +1,102 @@
+// CLOCKMAKER'S APPRENTICE — Halloran's Clock Repair, the kiosk east of City Hall Plaza (room `clock_kiosk`, src/sim/quiet_places.js). One self-contained NEW JOB file
+// (docs/wip/new_jobs_howto.md). The shift is src/sim/jobgames/clockmaker.js. HIRING: a bench test at the interview (kind 'test': the game `beat`, played in the kiosk).
+import { bundle, who, n, o, pick, B, L, P } from '../_jobs_kit.js';
+import { L4, T } from './_kit.js';
+
+const ID = 'clockmaker', [TO, PI, AD, BR] = who('tobias', 'pim', 'adeyemi', 'brandt');
+export const JOB = {
+  row: { id: ID, name: 'Clockmaker\'s Apprentice', venue: 'clock_kiosk', room: 'clock_kiosk', boss: 'tobias', listedOn: 'phone',
+    blurb: 'A kiosk full of ticking by City Hall. Clean a movement, set it in beat, send it home on time. Nobody talks much. The clocks do.',
+    hoursNote: 'Tuesday to Saturday, nine till four.',
+    requires: {}, shifts: { days: [1, 2, 3, 4, 5], start: 9, end: 16 },
+    hire: [{ kind: 'test', game: 'beat', pass: .5, label: 'A bench test at the interview', hint: 'Apply inside the kiosk: Mr. Halloran hands you a clock that limps. Fail and you may try again tomorrow.',
+      intro: 'Mr. Halloran: "Sit. This one limps. Make it walk."', passed: 'Mr. Halloran: "Even. You listened before you touched it. Tuesday, nine."', failed: 'Mr. Halloran: "It still limps. Come back tomorrow. Listen first."' }],
+    levels: L4(['Bench Apprentice', 13, {}], ['Improver', 16, { handiness: 2 }], ['Journeyman', 20, { handiness: 4, logic: 2 }], ['Clockmaker', 26, { handiness: 6, logic: 3 }]),
+    trains: { primary: 'handiness', secondary: 'logic', xpPerHour: { handiness: 11, logic: 6 } },
+    uniform: 'clockmaker', workDrain: { energy: -1, fun: 0, social: -1, hygiene: 0 }, tips: null,
+    perk: 'Your own watch is always right, and you may keep the loupe.',
+    workLoop: { summary: 'Book it in, clean it, set it in beat, set the hands, send it home.', stations: ['clock_bench', 'clock_case', 'clock_wall', 'clock_counter'], targetTasksPerHour: 3,
+      tasks: [
+        T('clean_movement', 'Clean a Movement', 'clock_bench', 5, 'work', 1, 'Old oil turns to glue. Find the wheels that carry it.'),
+        T('set_beat', 'Set It in Beat', 'clock_case', 4, 'work', 1, 'Tick and tock, the same length. Bend the crutch a hair.'),
+        T('set_hands', 'Set the Hands', 'clock_wall', 3, 'work', 0.75, 'By the regulator, never by your own watch.'),
+        T('book_in', 'Book In a Repair', 'clock_counter', 3, 'stand', 0.75, 'Listen to what it does wrong. Write the right ticket.'),
+        T('wind_shop', 'Wind the Shop Clocks', 'clock_wall', 3, 'work', 0.5, 'Forty-one clocks. Eight-day ones on Tuesdays.'),
+        T('going_train', 'Lay Out the Train', 'clock_bench', 5, 'work', 1.25, 'Barrel to escape wheel, in order, before it goes back together.', { unlockLevel: 2 }),
+        T('rate_clock', 'Regulate a Clock', 'clock_case', 5, 'read', 1.5, 'So many seconds a day, so many turns of the nut.', { unlockLevel: 3 }),
+      ],
+      flow: 'Wind the shop, the morning repairs, the noon collection (the rush), the quiet bench, closing by the regulator.', special: 'Mrs. Adeyemi\'s mantel clock: clean, beat, hands, while she waits.' },
+    texts: { offer: 'Tobias Halloran. You set a limping clock in beat with strange tools and my eyes on you. Tuesday, nine. Bring clean hands.',
+      firstDay: 'First day. Touch nothing with bare fingers but the tools. Pim will show you where the oil lives. I shall be listening.',
+      goodShift: 'Six clocks went home right today. Nobody will thank you. They will simply be on time. That is the thanks.',
+      promotion: ['{level}. You may open a movement without asking. Close it without asking, too.', '{level}. The loupe in the drawer is yours. It was my father\'s. Do not drop it.', '{level}. Your name goes under mine on the glass. Smaller. For now.'],
+      warning: 'The shop was wound late yesterday. Forty-one clocks noticed. So did I. Is something the matter?',
+      lastWarning: 'Twice. A clockmaker who is late is a joke people tell. Do not make me the one telling it.',
+      letGo: 'I shall wind them myself again. Leave the loupe in the drawer. You had the ear for it, which makes this worse.' } },
+  stations: { clock_bench: [/quiet\.clock\.bench/, 3.1, 1.9], clock_case: [/quiet\.clock\.case/], clock_wall: [/quiet\.clock\.wall/], clock_counter: [/quiet\.clock\.counter/] },
+  story: bundle(ID, {
+    cast: { boss: 'tobias', place: 'clock_kiosk', people: [
+      P('tobias', 'Tobias Halloran', 'Mr. Halloran', 'Clockmaker, third of the name', 'Seventies, spare with words, exact. Hears a clock that is out of beat from across the plaza. Kind in a way that takes weeks to notice.', { look: 'Thin, white moustache, brown apron over a waistcoat, a loupe pushed up on his forehead, sleeve garters.' }),
+      P('pim', 'Pim Vasquez', 'Pim', 'Watches, at the second bench', 'Twenty-four, quick, funny under her breath. Was the apprentice before you and is glad of the company.', { look: 'Short dark bob, round glasses, green apron, tweezers behind one ear, ink on her fingers.' }),
+      P('adeyemi', 'Folake Adeyemi', 'Mrs. Adeyemi', 'A mantel clock, every spring', 'Sixties, warm, unhurried. The clock was a wedding present. She brings it in person and waits.', { look: 'Tall, bright headwrap, long coat, a clock wrapped in a tea towel held in both arms.' }),
+      P('brandt', 'Inspector Ansel Brandt', 'The Inspector', 'Keeper of the City Hall clock', 'Fifties, formal, secretly sentimental. Sets the tower clock by Halloran\'s regulator every Friday at noon.', { look: 'Grey city overcoat, peaked cap, a pocket watch on a chain, a clipboard.' }),
+    ] },
+    arc: { title: 'In Beat', premise: 'A clock that limps still tells the time, for a while. Learning to hear the difference, and to care about it.', beats: [
+      B('listen', 'Listen First', { shifts: 1 }, 'clockin', [
+        TO('Before you touch anything: stand there. Close your eyes. How many are out of beat?'),
+        PI('It is three. It is always three. He leaves them like that for new people.'),
+        TO('Pim. I had a method.'),
+        PI('I am Pim. Watches. If you sneeze near my bench I will know, and so will the hairspring.'),
+        pick('clock_start', o('three', '(Listen.) ...Three. The one by the door is the worst.', [TO('Hm. The one by the door. Yes. Sit down.')], { rel: { tobias: 2 } }), o('ask', 'What does out of beat sound like?', [PI('Like somebody with one short leg. Tick... tock. Tick... tock.'), TO('That is, regrettably, exactly right.')], { rel: { pim: 2 } })),
+      ], { rel: { tobias: 1 }, mood: 'job_belong', text: 'clock_pim_tea' }),
+      B('towel', 'The Tea Towel', { shifts: 3 }, 'mid', [
+        AD('Good morning, Tobias. It is spring. Here she is.'),
+        n('She unwraps a mantel clock from a tea towel as if it were asleep.'),
+        TO('Mrs. Adeyemi. Thirty-one springs. My apprentice will clean her this year. I shall watch.'),
+        AD('Then I shall watch the apprentice. No hurry, my dear. She has waited a year.'),
+        PI('No pressure. It was a wedding present. He is watching. She is watching. I am watching.'),
+      ], { rel: { adeyemi: 2 }, mood: 'job_tender' }),
+      B('friday', 'Friday Noon', { shifts: 6 }, 'mid', [
+        BR('Inspector Brandt, City Hall. It is Friday. I require the time.'),
+        TO('The regulator is on the wall, Ansel, where it has been since my grandfather.'),
+        n('The Inspector holds his pocket watch up to the regulator and waits for the second hand. Nobody breathes.'),
+        BR('...Noon. Thank you. The city will be correct for another week.'),
+        pick('clock_brandt', o('whole', 'The whole city sets itself by this wall?', [BR('By that wall. Do not tell the Mayor. He believes it is done by satellite.')], { rel: { brandt: 2 } }), o('tower', 'May I see the tower clock one day?', [BR('It is four storeys of ladder and one pigeon who hates me. Yes. One day.')], { rel: { brandt: 3 }, flag: 'clock_tower_promise' })),
+        PI('He has a watch that cost more than the kiosk and he walks here every Friday. I love him.'),
+      ], { rel: { tobias: 1 }, mood: 'job_proud', text: 'clock_brandt_noon' }),
+      B('loupe', 'The Loupe', { promoted: 2, orShifts: 12 }, 'clockin', [
+        TO('Improver. Open the left drawer.'),
+        n('A brass loupe on a worn leather cord. The lens is scratched at one edge.'),
+        TO('My father\'s. He scratched it in 1961 and never forgave himself. You may add no scratches.'),
+        PI('He gave ME a new one from a catalogue. I am fine. It has a light in it. It is objectively better.'),
+        AD('I came to collect her and I find a ceremony. Put it on, my dear. Let us see you.'),
+        n('Under the loupe a pivot is as wide as a lamp post. Everything you have been doing by feel turns out to have edges.'),
+      ], { rel: { tobias: 3, pim: 1 }, mood: 'job_proud' }),
+      B('name', 'Under the Glass', { promoted: 3, orShifts: 22 }, 'clockin', [
+        n('There is a new line of gold letters on the kiosk glass, under HALLORAN. Smaller. Still wet at the edges.'),
+        PI('I did the lettering. I practised on the back of a biscuit tin for a week. Do not look closely at the R.'),
+        TO('A journeyman signs the work. When it comes back in thirty years, somebody will know whom to blame.'),
+        BR('I shall note the change in the city register of clockmakers. There are two entries. Now three.'),
+        AD('And she is keeping perfect time, you know. I timed her against the wireless. I always do.'),
+        TO('Hm. Wind the shop. It is Tuesday.'),
+      ], { rel: { tobias: 3 }, flag: 'clock_arc_done', mood: 'job_proud' }),
+    ] },
+    lines: [
+      L('tobias', 'Listen first. A clock tells you what is wrong if you let it finish.'), L('tobias', 'Not that oil. That oil is for the door.'), L('tobias', 'Hm.'), L('tobias', 'A hair more. No. Half a hair.'),
+      L('tobias', 'By the regulator. Never by your own watch. Your watch has opinions.'), L('tobias', 'Tuesday. Eight-day clocks. All forty-one, clockwise round the shop.'), L('tobias', 'Rain swells the cases. They will all run slow by teatime.', 'weather:rain'),
+      L('tobias', 'That one went home in beat. I heard it go.', 'level:>=2'), L('tobias', 'My grandson guards the pool. He counts heads. I count teeth. The family counts.'), L('tobias', 'Clean hands. Then cleaner.'),
+      L('pim', 'If you sneeze, sneeze at the wall. The wall can take it.'), L('pim', 'He said "hm" in the good way. That is a raise, emotionally.'), L('pim', 'I dropped a screw in 2022. It is still in here somewhere. I think about it.'),
+      L('pim', 'Somebody brought in a cuckoo clock. The cuckoo has seen things.'), L('pim', 'Tea at eleven. He will not say so. He just looks at the kettle.'), L('pim', 'Watches are clocks that learned to be anxious.'),
+      L('pim', 'The one by the door is out of beat again. He does it on purpose. I am almost sure.'), L('pim', 'Cold makes the oil thick. Everything is slow today, including me.', 'weather:snow'), L('pim', 'You hear it now, do you not? The limp. You cannot un-hear it. Welcome.', 'level:>=2'),
+      L('adeyemi', 'No hurry, my dear. She has waited a year.'), L('adeyemi', 'My husband wound her every Sunday. Now I do. She knows the difference, but she is polite about it.'), L('adeyemi', 'I timed her against the wireless. Perfect. I always check.'),
+      L('adeyemi', 'It is so quiet in here, and so loud. Like a church full of crickets.'), L('adeyemi', 'You have careful hands. I said so to Tobias. He said "hm".'), L('adeyemi', 'I brought shortbread. It is for the apprentice. Tobias may look at it.'),
+      L('brandt', 'I require the time. Thank you.'), L('brandt', 'The tower lost four seconds in the wind on Tuesday. I have spoken to it.'), L('brandt', 'A city that does not agree on the hour does not agree on anything.'),
+      L('brandt', 'The pigeon was on the minute hand again. We have an understanding. It is not a friendly one.'), L('brandt', 'Halloran\'s regulator has been wrong twice since 1911. Both times it was the earthquake.'), L('brandt', 'You are in the register now. Page two. Under H, for Halloran\'s.', 'flag:clock_arc_done'),
+    ],
+    texts: {
+      clock_pim_tea: { from: 'pim', after: 3, text: 'Pim here. Tea is at eleven. He will never tell you. He just looks at the kettle until somebody understands. You are somebody now.' },
+      clock_brandt_noon: { from: 'brandt', after: 6, text: 'Inspector Brandt. The tower struck noon within one second today. I thought the kiosk should be informed. Good day.' },
+      clock_coda: { from: 'tobias', on: 'promoted:4', text: 'Clockmaker. The glass will say Halloran and your name, the same size. I have ordered the gold. Do not be late. - T.H.' },
+    },
+  }),
+};

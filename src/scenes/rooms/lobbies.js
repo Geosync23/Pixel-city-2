@@ -292,7 +292,7 @@ export function lobbyRoom(L) {
   return {
     id: L.id, name: res ? L.name + ' — Lobby' : L.name, w: L.w, d: L.d, lobby: L, music: res || L.style === 'civic' ? 'quiet' : 'office', floor: GT[C.fl || 'f_tile'], floors: b.floors,
     wall: { color: C.wc || '#e9e4da', pattern: C.wp || 'plain', color2: C.w2, trim: C.wt || '#5a4a3a', h: C.h || (res ? 2.8 : 3.1), rail: C.rail0 },
-    items: b.items, exits: [{ x: ex, y: L.d - .5, label: 'Exit to the street', poi: 'door:' + L.id }], npcSpots: b.npc, setup,
+    items: b.items, exits: [{ x: ex, y: L.d - .5, label: 'Exit to the street', poi: 'door:' + L.id }].concat(L.up ? [{ x: L.up.x, y: L.up.y, label: L.up.label, to: L.up.to, use: () => (G[L.up.sys] ? G[L.up.sys].lift() : null) }] : []) /* a lobby whose lifts go somewhere (Meridian: sim/meridian.js) */, npcSpots: b.npc, setup,
   };
 }
 

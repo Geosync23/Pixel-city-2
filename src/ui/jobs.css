@@ -18,6 +18,7 @@
 .jb-req{font-size:12px;font-weight:700;border:2px solid var(--edge);padding:1px 6px;background:#fff}
 .jb-req.ok{background:#d6f0cf;color:#1f6f3a}
 .jb-req.no{background:#ffd9d2;color:var(--bad)}
+.jb-req.test{background:#fff3c4;color:#6a4a00}
 .jb-act{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:6px}
 .jb-act small{margin-right:auto;font-size:12px;opacity:.85}
 button.jb-apply{background:var(--gold);min-width:96px}

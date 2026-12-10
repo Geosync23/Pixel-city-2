@@ -37,6 +37,8 @@ function jobCard(L, redraw) {
     el('small.jb-when', { text: `${L.days} · ${L.hours} · starts as ${L.title}` }),
     el('p', { text: L.blurb }),
     el('div.jb-reqs', null, L.reqs.length ? L.reqs.map(r => el('span.jb-req.' + (r.met ? 'ok' : 'no'), { text: `${r.met ? '✓' : '✗'} ${cap(r.skill)} ${r.need}${r.have < r.need ? ' (you: ' + r.have + ')' : ''}` })) : el('span.jb-req.ok', { text: '✓ No requirements' })),
+    L.hire && L.hire.length ? el('div.jb-reqs', null, L.hire.map(h => el('span.jb-req.' + (h.test ? 'test' : h.met ? 'ok' : 'no'), { text: `${h.test ? '✎' : h.met ? '✓' : '✗'} ${h.label}${h.need && !h.met ? ' (you: ' + h.have + ' of ' + h.need + ')' : ''}` }))) : null,
+    L.hire && L.hire.some(h => h.test || !h.met) ? el('small.jb-when', { text: L.hire.filter(h => h.test || !h.met).map(h => h.hint).filter(Boolean).join(' ') }) : null,
     el('small.jb-perk', { text: 'Perk: ' + L.perk }),
     el('div.jb-act', null, L.note ? el('small', { text: L.note }) : null, L.clash && !L.mine ? el('small', { text: 'Heads up: ' + L.clash + '. You can still take it.' }) : null,
       L.mine ? [el('span.jb-req.ok', { text: 'Your job' }), el('button.jb-sm', { text: 'Quit', onclick: e => { if (e.target.dataset.sure) { J.quit(); redraw(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Sure? Tap again'; } } })]
