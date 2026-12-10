@@ -9,6 +9,7 @@
 // Tier 3 (Teacher) is responsibility: the seating plan (who must not share a desk, who needs the front) and parents' evening (say the true good thing, then the
 // true hard thing, then what to do about it). The set piece people remember: the lesson, with Juniper's hand up for all of it.
 import { K } from '../_jobkit.js';
+import { order as inOrder } from './_office_kit.js';
 import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
@@ -129,25 +130,14 @@ function mark(E, ctx) {
   });
 }
 
-/* ---------- 4. Twiglet: the twig that is breathing ---------- */
-function twig(E, ctx) {
-  const lv = ctx.level;
-  E.cap('Twiglet is a stick insect. Find the twig that is breathing and tap it.');
-  return rounds(E, { n: 3, time: 9, by: 96,
-    make(i) { const n = 6 + i * 3 + (lv >= 3 ? 2 : 0), tw = []; let g = 0; while (tw.length < n && g++ < 300) { const t = { x: K.irnd(22, 158), y: K.irnd(24, 84), a: K.rnd(-1.1, 1.1), l: K.irnd(8, 13) }; if (!tw.some(q => Math.hypot(q.x - t.x, q.y - t.y) < 17)) tw.push(t); } return { tw, me: K.irnd(0, tw.length - 1), err: 0, bz: -1, bt: 0, ph: K.rnd(0, 3) }; },
-    update(r, dt) { r.bt = Math.max(0, r.bt - dt); },
-    draw(g, r, S) {
-      R(g, 0, 8, 180, 102, '#5b5566'); box(g, 6, 12, 168, 92, '#dfeedd'); R(g, 8, 14, 3, 88, '#ffffff88'); R(g, 7, 94, 166, 9, '#8a6242'); K.line(g, 14, 96, 70, 30, '#7a5a3c', 3); K.line(g, 70, 30, 160, 44, '#7a5a3c', 2); K.line(g, 96, 96, 130, 40, '#7a5a3c', 2);
-      for (let k = 0; k < 7; k++) { const x = 20 + k * 22, y = 20 + (k * 37) % 60; K.disc(g, x, y, 4, '#6cc050'); K.disc(g, x + 5, y + 3, 3, '#3a8a30'); }
-      r.tw.forEach((t, k) => { const me = k === r.me, per = lv >= 3 ? 1.6 : 1.1, br = me && S.fb <= 0 && ((S.age + r.ph) % per) < .28 ? 1 : 0, dx = Math.cos(t.a) * t.l, dy = Math.sin(t.a) * t.l, c = r.bz === k && r.bt > 0 ? BAD : (S.fb > 0 && me ? GOOD : '#8a6a3a'); K.line(g, t.x - dx, t.y - dy + br, t.x + dx, t.y + dy + br, c, 2);
-        if (me) { R(g, t.x - dx * .4, t.y - dy * .4 + 1 + br, 1, 2 + br, c); R(g, t.x + dx * .4, t.y + dy * .4 + 1 + br, 1, 2 + br, c); if (S.fb > 0) { R(g, t.x + dx - 1, t.y + dy - 2, 1, 1, INK); } } });
-    },
-    down(r, x, y, S) {
-      let b = -1, bd = 12; r.tw.forEach((t, k) => { const d = Math.hypot(t.x - x, t.y - y); if (d < bd) { bd = d; b = k; } }); if (b < 0) return;
-      if (b === r.me) { S.spark(x, y, true); S.end(Math.max(.3, 1 - .4 * r.err), r.err ? 'THERE HE IS. AT LAST.' : K.pick(['THERE: THE TWIG THAT BREATHES', 'HE IS IN. CHECK AGAIN. YES.', 'TWIGLET, PRESENT'])); } else { r.err++; r.bz = b; r.bt = .5; S.spark(x, y, false); }
-    },
-    want(r) { const t = r.tw[r.me]; return { type: 'tap', x: t.x, y: t.y, ready: r.bt <= 0 }; },
-  });
+/* ---------- 4. board work: the word of the day, letter by letter ---------- */
+const WORDS = ['PLANT', 'CLOUD', 'BREAD', 'TIGER', 'MAPLE', 'STORM', 'FROG', 'SNAIL', 'CHALK', 'BRUSH'];
+function board(E, ctx) {
+  return inOrder(E, { n: 3, time: 14, cap: 'Write the word of the day on the board. Tap its letters in order.',
+    make() { const w = K.pick(WORDS), idx = K.shuffle(w.split('').map((c, k) => k)), extra = ctx.level >= 2 ? K.sample('EAOUWXZ'.split('').filter(c => !w.includes(c)), 2) : [], all = idx.map(k => ({ c: w[k], k })).concat(extra.map(c => ({ c, k: -1 }))), sh = K.shuffle(all);
+      const items = sh.map((q, i) => ({ r: [10 + (i % 7) * 23, 72 + Math.floor(i / 7) * 18, 20, 15], label: q.c, k: q.k })), seq = w.split('').map((c, k) => items.findIndex(q => q.k === k)); return { w, items, seq }; },
+    draw(g, r) { R(g, 0, 9, 180, 101, '#7a5a3a'); box(g, 6, 12, 168, 52, '#2f4f3f'); T(g, 'WORD OF THE DAY', 12, 16, '#9fb8a8'); box(g, 124, 15, 46, 12, '#fbf7ea'); T(g, r.w, 147, 19, INK, { align: 'c' }); T(g, r.w.slice(0, r.done) + (r.done < r.w.length ? '_' : ''), 90, 36, '#fff', { align: 'c', s: 2 }); R(g, 6, 62, 168, 3, '#c8a878'); },
+    good: r => r.w + '. EVERYBODY COPIES IT DOWN.', bad: r => 'THE WORD WAS ' + r.w });
 }
 
 /* ---------- 5. hear a reader: one finger under the words (tier 2) ---------- */
@@ -265,7 +255,7 @@ function parents(E, ctx) {
 const SPEC = {
   job: 'teacher',
   tiers: [
-    { name: 'Classroom aide', does: 'Take the register, help take the lesson, mark the worksheets, look after Twiglet',
+    { name: 'Classroom aide', does: 'Take the register, help take the lesson, mark the worksheets, write the word of the day',
       tease: [{ who: 'calloway', text: 'Assistants hear the readers. One child, one book, one finger under the words.' }, { who: 'jules', text: 'Circle time is yours when you move up. One thing each. Juniper has nine things.' },
         { who: 'whitlow', text: 'Soon you will sit on the small chair and hear a child read. It is the best seat in the school.' }, { who: 'calloway', text: 'Somebody will have to lead the carpet when I am away. Practice your "thank you, next".' }] },
     { name: 'Teaching assistant', does: 'Hear a reader, lead circle time',
@@ -283,7 +273,7 @@ const SPEC = {
     register: { title: 'The Register', hint: 'Learn the names. Then tap who is called.', tier: 1, make: register },
     lesson: { title: 'The Lesson', hint: 'Explain. Then ask somebody new.', tier: 1, verdicts: ['Ayo asked "why" 40 times', 'They mostly listened', 'A good lesson', 'Everybody was asked'], make: lesson },
     mark: { title: 'Marking', hint: 'A star for right, a cross for wrong.', tier: 1, tall: true, make: mark },
-    twig: { title: 'Twiglet', hint: 'Tap the twig that is breathing.', tier: 1, make: twig },
+    board: { title: 'Board Work', hint: 'Tap the letters of the word, in order.', tier: 1, make: board },
     reading: { title: 'Hear a Reader', hint: 'Keep a finger under the word being read.', tier: 2, make: reading },
     carpet: { title: 'Circle Time', hint: '"Thank you, next" after the full stop.', tier: 2, make: carpet },
     seating: { title: 'The Seating Plan', hint: 'Drag children to swap seats.', tier: 3, tall: true, make: seating },
@@ -292,7 +282,7 @@ const SPEC = {
   shift: (level, h) => {
     const s = h.s, t = h.tier; let tooth = false;
     const reg = title => ({ title, steps: [s('register', { game: 'register' })] });
-    const tw = title => ({ title, steps: [s('nature', { game: 'twig' })] });
+    const tw = title => ({ title, steps: [s('lesson', { game: 'board', name: 'Write on the Board' })] });
     const les = title => { const L = K.pick(LESSONS); return { title: title || 'A lesson: ' + L[0].toLowerCase(), steps: [s('lesson', { game: 'lesson', data: { topic: L[0] } })] }; };
     const mk = title => ({ title, steps: [s('mark', { any: 1, game: 'mark' })] });
     const reader = () => ({ title: 'A reader is waiting', steps: [s('reading', { game: 'reading' })] });
@@ -300,7 +290,7 @@ const SPEC = {
     const tidy = { id: 'tidy', filler: 1, make: () => ({ title: 'A quiet minute', steps: [s('mark', { any: 1, name: 'Sharpen the Pencils' })] }) };
     return [
       { id: 'open', name: 'The morning bell', share: .13, say: 'Principal Whitlow: "Good morning, Maplewood. It is a new day. Nobody has done anything wrong in it yet."',
-        must: [{ id: 'reg', make: () => reg('The register') }, { id: 'twig', make: () => tw('Is Twiglet in the tank?') }] },
+        must: [{ id: 'reg', make: () => reg('The register') }, { id: 'twig', make: () => tw('The word of the day') }] },
       { id: 'morning', name: 'Morning lessons', share: .25, say: 'Mr. Calloway: "Never \'who wants to?\'. Always \'who can show me?\'."',
         must: [{ id: 'lesson', par: true, make: () => les() }],
         stream: [{ id: 'mark', every: [30, 40], first: 20, make: () => mk('Worksheets from table two') }, { id: 'read', tier: 2, every: [40, 55], first: 30, make: reader }, toothT, tidy] },
@@ -312,7 +302,7 @@ const SPEC = {
           { id: 'seats', tier: 3, par: true, make: () => ({ title: 'Mr. Calloway wants a new seating plan', steps: [s('seating_plan', { any: 1, game: 'seating' })] }) }],
         stream: [{ id: 'read', tier: 2, every: [40, 50], first: 25, make: reader }, toothT, tidy] },
       { id: 'close', name: 'Home time', share: .2, say: 'Mr. Calloway: "If you\'re counting heads, count shoes instead. They hold still."',
-        must: [{ id: 'leaves', make: () => tw('Fresh leaves for Twiglet') }, { id: 'line', make: () => reg('The home-time line') }, { id: 'parents', tier: 3, make: () => ({ title: 'Parents\' evening: two families', steps: [s('parents_eve', { game: 'parents' })] }) }],
+        must: [{ id: 'leaves', make: () => tw('Tomorrow\'s word on the board') }, { id: 'line', make: () => reg('The home-time line') }, { id: 'parents', tier: 3, make: () => ({ title: 'Parents\' evening: two families', steps: [s('parents_eve', { game: 'parents' })] }) }],
         stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'A quiet minute', steps: [s('mark', { any: 1, name: 'Sharpen the Pencils' })] }) }] },
     ];
   },
@@ -320,7 +310,7 @@ const SPEC = {
     { id: 'names', text: 'Know every name at the register', bonus: 4, test: s => s.count('register') > 0 && s.min('register') >= .95 },
     { id: 'fair', text: 'A fair lesson: somebody new every time', bonus: 5, test: s => s.count('lesson') > 0 && s.avg('lesson') >= .85 },
     { id: 'marks', text: 'Not one sheet marked wrong', bonus: 3, test: s => s.count('mark') > 0 && s.min('mark') >= .95 },
-    { id: 'twig', text: 'Twiglet found at the first look', bonus: 3, test: s => s.count('twig') > 0 && s.min('twig') >= .85 },
+    { id: 'twig', text: 'The word of the day spelled right every time', bonus: 3, test: s => s.count('board') > 0 && s.min('board') >= .85 },
     { id: 'lists', text: 'Finish the morning bell and the home-time lists', bonus: 3, test: s => s.phase('open').done >= s.phase('open').must && s.phase('close').must > 0 && s.phase('close').done >= s.phase('close').must },
     { id: 'reader', tier: 2, text: 'A reader who never lost the place', bonus: 4, test: s => s.best('reading') >= .85 },
     { id: 'circle', tier: 2, text: 'Circle time: nobody cut off', bonus: 4, test: s => s.count('carpet') > 0 && s.min('carpet') >= .8 },
@@ -335,7 +325,7 @@ const BYE = {
   register: ["Mr. Calloway: \"Every name right. They noticed.\"", "Mr. Calloway: \"Wrong child. They will forgive you by lunch.\""],
   lesson: ["Mr. Calloway: \"Everybody got a turn. That is a lesson.\"", "Mr. Calloway: \"Same three hands again. Ask somebody new.\""],
   mark: ["Jules: \"Marked fair. The stars are earned.\"", "Jules: \"You starred a wrong one. Juniper will frame it.\""],
-  twig: ["Jules: \"That is Twiglet. You found her.\"", "Jules: \"That was a twig. Twiglet is the one that breathes.\""],
+  board: ["Jules: \"Spelled right. Thirty pencils are copying it down.\"", "Jules: \"Juniper has spotted the mistake. She is telling everyone.\""],
   reading: ["Mr. Calloway: \"Your finger never left the word. Well heard.\"", "Mr. Calloway: \"You ran ahead. Stay with the reader.\""],
   carpet: ["Mr. Calloway: \"Everybody finished their thing. Even Juniper.\"", "Mr. Calloway: \"Wait for the full stop. Then thank them.\""],
   seating: ["Principal Whitlow: \"Peace at every table. Diplomacy.\"", "Principal Whitlow: \"Those two together? Brave. Try again.\""],
@@ -343,14 +333,14 @@ const BYE = {
 };
 /* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
 const TEACH = {
-  register: ["calloway", "The names show over the children for a moment.", "Learn them while you can see them.", "Then tap each child as the register calls the name."],
-  lesson: ["calloway", "Hold Explain until the idea has landed.", "Then call on a raised hand that has not answered yet.", "Tap a daydreamer to bring them back."],
+  register: ["calloway", "The names show over the children for a moment.", "Learn them while you can see them.", "Then tap each child as the register calls the name.", "If the child called is not there, press Absent."],
+  lesson: ["calloway", "Hold Explain until the idea has landed.", "Then tap a raised hand that has not answered yet.", "Tap a daydreamer to bring them back.", "A wasp: tap the window. The fire bell: tap the door."],
   mark: ["jules", "Each answer is right or wrong.", "Tap the star for right, the cross for wrong.", "With a stamp row: then the stamp the score earns."],
-  twig: ["jules", "Twiglet is a stick insect in a tank of twigs.", "Watch. One twig is breathing.", "Tap that one."],
+  board: ["jules", "The card shows the word of the day.", "Tap its letters below, first letter first.", "Leave any letter that is not in the word."],
   reading: ["calloway", "The child reads one word at a time.", "Keep your finger under the word being read.", "Go at the child's pace, never ahead."],
   carpet: ["calloway", "One child speaks. Wait for the full stop.", "Then press \"Thank you, next\".", "Not in the middle. Not too long after."],
-  seating: ["whitlow", "The list says who must sit where.", "Drag a child onto another seat to swap them.", "Keep swapping until every rule is true."],
-  parents: ["whitlow", "Read the child's record first.", "Say a TRUE good thing, then the TRUE hard thing.", "Finish with a step that helps with it."],
+  seating: ["whitlow", "The list says who must sit where.", "Drag a child onto another seat to swap them.", "When every rule is true, press Done."],
+  parents: ["whitlow", "Read the child's record first.", "Pick a TRUE good thing, then the TRUE hard thing.", "Then a step that helps with it. Press Say it."],
 };
 const FIRST = {"by": "whitlow", "hello": "A training day. The children will be gentle. Mostly.", "phases": {"open": "The morning bell. Learn their names.", "morning": "Morning lessons. Explain, then ask.", "rush": "The lesson before lunch. They are hungry.", "lull": "After lunch. Marking, quietly.", "close": "Home time. Count the coats."}, "bye": "Every child went home with the right coat. Well done."};
 const WELCOME = [["calloway", "You hear readers and lead the carpet now. One finger, one full stop. I will sit in."], ["whitlow", "The seating plan and parents' evening are yours. Sit in the big chair."]];

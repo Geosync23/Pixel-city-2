@@ -10,6 +10,7 @@
 // scrub the algae, mind the hammerhead's nose, on one tank of air) and the responsibility game: read a week of readings, find the tank that is drifting
 // before it leaves the band, and choose what to do about it. The set piece people remember: the feed. One bucket, five penguins, and Waddles.
 import { K } from '../_jobkit.js';
+import { dial } from './_office_kit.js';
 import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
@@ -190,26 +191,14 @@ function feed(E, ctx) {
   });
 }
 
-/* ---------- 6. Inky's puzzle box: the linked latches (tier 2) ---------- */
-function jar(E, ctx) {
-  const n = ctx.level >= 4 ? 4 : 3, DX = k => (n === 4 ? 30 : 46) + k * (n === 4 ? 40 : 44), DY = 50, size = Math.pow(4, n);
-  E.cap('Tap a latch to turn it. It turns the next one too. Point every arrow up.');
-  const move = (s, i) => { const a = s.slice(); a[i] = (a[i] + 1) % 4; a[(i + 1) % n] = (a[(i + 1) % n] + 1) % 4; return a; }, id = s => s.reduce((a, v) => a * 4 + v, 0);
-  const solve = s0 => { const prev = new Array(size).fill(null), q = [s0]; prev[id(s0)] = [null, -1]; while (q.length) { const s = q.shift(); if (!id(s)) { let c = s, first = -1, steps = 0; while (prev[id(c)][0]) { first = prev[id(c)][1]; c = prev[id(c)][0]; steps++; } return [first, steps]; } for (let i = 0; i < n; i++) { const t = move(s, i); if (!prev[id(t)]) { prev[id(t)] = [s, i]; q.push(t); } } } return [-1, 0]; };
-  return rounds(E, { n: 2, time: 20, by: 96,
-    make() { let s, opt; do { s = new Array(n).fill(0); for (let k = 0; k < 12; k++) s = move(s, K.irnd(0, n - 1)); opt = solve(s)[1]; } while (opt < 3); return { s, opt, moves: 0, spin: -1, st: 0 }; },
-    update(r, dt) { r.st = Math.max(0, r.st - dt); },
-    draw(g, r, S) {
-      R(g, 0, 8, 180, 102, '#2a4a6a'); R(g, 0, 88, 180, 22, '#c8a868'); box(g, 14, 26, 152, 62, '#cfe8f0'); R(g, 16, 28, 4, 58, '#ffffff88'); box(g, 10, 18, 160, 12, '#8a8f99'); K.ring(g, 90, 74, 5, '#f08a50', 2); R(g, 94, 76, 5, 2, '#f08a50'); T(g, 'SHRIMP INSIDE', 90, 81, '#3a6a7a', { align: 'c' });
-      for (let k = 0; k < n; k++) { const x = DX(k), nx = DX((k + 1) % n); if (k < n - 1) { R(g, x + 13, DY - 1, nx - x - 26, 2, '#5b5566'); T(g, '>', (x + nx) / 2 - 1, DY - 8, '#5b5566'); } else { R(g, DX(0), DY + 15, x - DX(0), 2, '#5b5566'); R(g, x, DY + 12, 2, 4, '#5b5566'); R(g, DX(0), DY + 12, 2, 4, '#5b5566'); T(g, '<', (x + DX(0)) / 2, DY + 18, '#5b5566'); } }
-      for (let k = 0; k < n; k++) { const x = DX(k), up = r.s[k] === 0, a = r.s[k] * Math.PI / 2 - Math.PI / 2; K.disc(g, x, DY, 12, INK); K.disc(g, x, DY, 11, up ? '#bfe8b0' : r.spin === k && r.st > 0 ? '#ffe9a8' : '#fff4dc'); K.line(g, x, DY, x + Math.cos(a) * 9, DY + Math.sin(a) * 9, up ? '#3a7a34' : '#b8452f', 3); K.disc(g, x, DY, 2, INK); }
-      K.disc(g, 12, 98, 9, '#b84a6a'); K.disc(g, 9, 95, 2, '#fff'); R(g, 9, 95, 1, 2, INK); K.line(g, 18, 100, 30 + Math.sin(S.age * 3) * 3, 92, '#b84a6a', 3); T(g, 'MOVES ' + r.moves, 174, 12, '#fff', { align: 'r' }); T(g, 'INKY IS WATCHING', 40, 100, '#7a4a2b');
-    },
-    down(r, x, y, S) {
-      for (let k = 0; k < n; k++) if (Math.hypot(x - DX(k), y - DY) < 15) { r.s = move(r.s, k); r.moves++; r.spin = k; r.st = .2; S.spark(x, y, true); if (!id(r.s)) { const ex = r.moves - r.opt; S.end(ex <= 1 ? 1 : ex <= 4 ? .8 : .6, ex <= 1 ? K.pick(['OPEN. HE WILL DO IT FASTER.', 'CLICK. CLICK. CLICK.', 'INKY TAKES NOTES']) : 'OPEN, THE LONG WAY ROUND'); } return; }
-    },
-    want(r) { const m = solve(r.s)[0]; return m < 0 ? { ready: false } : { type: 'tap', x: DX(m), y: DY, ready: r.st <= 0 }; },
-  });
+/* ---------- 6. tonight's enrichment: SET Inky's puzzle so that it lasts as long as the plan says (tier 2) ---------- */
+function enrich(E, ctx) {
+  return dial(E, { n: 3, time: 18, cap: 'Set tonight\'s puzzle for Inky. It must take him exactly as long as the plan says.',
+    make() { const dbl = Math.random() < .5, band = ctx.level >= 3 && Math.random() < .5, plan = K.irnd(5, 9) + (dbl ? 3 : 0) + (band ? 2 : 0), target = plan - (dbl ? 3 : 0) - (band ? 2 : 0); return { dbl, band, plan, target, v: Math.max(1, target + K.pick([-3, -2, 2, 3])), step: 1, lo: 1, hi: 12, tol: 1, ok: 'SET IT' }; },
+    draw(g, r) { R(g, 0, 9, 180, 101, '#1f3a5a'); box(g, 4, 13, 84, 62, '#fbf7ea'); T(g, 'ENRICHMENT PLAN', 8, 16, '#5a2f3f'); T(g, 'TONIGHT: ' + r.plan + ' MINUTES', 8, 25, INK); T(g, 'EACH LID TURN   1 MIN', 8, 37, '#5a5248'); T(g, 'JAR IN A JAR    3 MIN', 8, 45, r.dbl ? INK : '#b8b0a0'); T(g, 'RUBBER BAND     2 MIN', 8, 53, r.band ? INK : '#b8b0a0'); T(g, (r.dbl ? 'DOUBLE JAR' : 'ONE JAR') + (r.band ? ', BANDED' : ''), 8, 65, '#1f6f3a');
+      const jx = 118, jy = 26; if (r.dbl) { R(g, jx - 6, jy - 4, 46, 52, '#9fd4ee55'); R(g, jx - 6, jy - 4, 46, 1, '#cfe8f4'); R(g, jx - 6, jy + 47, 46, 1, '#cfe8f4'); R(g, jx - 6, jy - 4, 1, 52, '#cfe8f4'); R(g, jx + 39, jy - 4, 1, 52, '#cfe8f4'); } box(g, jx, jy + 6, 34, 38, '#bfe0ee'); box(g, jx - 2, jy, 38, 7, '#8a9098'); if (r.band) R(g, jx - 1, jy + 20, 36, 2, '#c0563a'); R(g, jx + 12, jy + 28, 10, 6, '#f08a50'); T(g, 'CRAB', jx + 17, jy + 37, '#3a2a22', { align: 'c' });
+      T(g, 'LID TURNS', 96, 80, '#cfe0f4'); T(g, r.v, 150, 78, '#fff', { s: 2 }); const tot = r.v + (r.dbl ? 3 : 0) + (r.band ? 2 : 0); T(g, '= ' + tot + ' MIN', 8, 94, tot === r.plan ? '#7ae08a' : '#ffb050'); },
+    good: r => r.plan + ' MINUTES OF WORK FOR INKY', bad: r => 'IT NEEDED ' + r.target + ' LID TURNS' });
 }
 
 /* ---------- 7. the dive: tunnel glass, one tank of air (tier 3) ---------- */
@@ -293,7 +282,7 @@ const SPEC = {
     water: { title: 'The Water Lab', hint: 'Slide the strip to its color. Log it.', tier: 1, make: water },
     pool: { title: 'The Touch Pool', hint: 'Stop the grabbing hands. Leave the gentle.', tier: 1, make: pool },
     feed: { title: 'The 11:30 Feed', hint: 'Throw so that the right penguin gets it.', tier: 2, verdicts: ['Waddles ate everything', 'Most of them ate', 'A good feed', 'Even Olive ate'], make: feed },
-    jar: { title: 'Inky\'s Puzzle Box', hint: 'Turn the linked latches until all point up.', tier: 2, make: jar },
+    enrich: { title: 'Inky\'s Enrichment', hint: 'Set the lid turns so the puzzle lasts as planned.', tier: 2, make: enrich },
     dive: { title: 'The Dive', hint: 'Steer the diver. Scrub the green patches.', tier: 3, make: dive },
     health: { title: 'The Week\'s Water', hint: 'Find the drifting tank. Choose the remedy.', tier: 3, make: health },
   },
@@ -307,7 +296,7 @@ const SPEC = {
       { id: 'open', name: 'Before opening', share: .2, say: 'Dr. Reyes: "Count them in the morning. Count them at night."',
         must: [{ id: 'count', make: () => cnt('The morning count', false) }, { id: 'diet', make: () => diets() }, { id: 'water', make: () => wat('Water tests before the doors') }] },
       { id: 'doors', name: 'Doors open', share: .2, say: 'Dr. Reyes: "The touch pool is two fingers, gently. I shall say it four hundred times today."',
-        must: [{ id: 'jar', tier: 2, par: true, make: () => ({ title: 'Inky wants his puzzle', steps: [s('octopus_jar', { game: 'jar' })] }) }],
+        must: [{ id: 'jar', tier: 2, par: true, make: () => ({ title: 'Set Inky\'s puzzle for tonight', steps: [s('octopus_jar', { game: 'enrich', name: 'Set the Puzzle Jar' })] }) }],
         stream: [{ id: 'pool', every: [18, 26], first: 2, max: 1, patience: 120, make: hands }, { id: 'diet', every: [34, 44], first: 12, make: () => diets() }, { id: 'water', every: [40, 52], first: 22, make: () => wat('Water tests') }, { id: 'look', filler: 1, make: () => ({ title: 'Quiet water', steps: [s('touch_pool', { name: 'Check the Pool' })] }) }] },
       { id: 'rush', name: 'The 11:30 feed', share: .25, say: 'Bart: "Herring day. I\'ll be popular with the penguins, and with nobody else on the bus."',
         must: [{ id: 'show', par: true, make: () => diets(t >= 2 ? 'The 11:30 feed, with an audience' : 'Diets for the 11:30 feed', true) }],
@@ -328,7 +317,7 @@ const SPEC = {
     { id: 'water', text: 'Every water reading right', bonus: 3, test: s => s.count('water') > 1 && s.min('water') >= .8 },
     { id: 'lists', text: 'Finish the opening rounds and the closing count', bonus: 3, test: s => s.phase('open').done >= s.phase('open').must && s.phase('close').must > 0 && s.phase('close').done >= s.phase('close').must },
     { id: 'feed', tier: 2, text: 'Everybody ate. Even the shy one.', bonus: 5, test: s => s.best('feed') >= .85 },
-    { id: 'inky', tier: 2, text: 'Inky\'s box opened in few moves', bonus: 3, test: s => s.best('jar') >= .85 },
+    { id: 'inky', tier: 2, text: 'Inky\'s puzzle set to the minute', bonus: 3, test: s => s.best('enrich') >= .85 },
     { id: 'dive', tier: 3, text: 'A clean tunnel and no bumped nose', bonus: 5, test: s => s.best('dive') >= .95 },
     { id: 'week', tier: 3, text: 'The drifting tank caught and put right', bonus: 5, test: s => s.best('health') >= .85 },
   ],
@@ -342,7 +331,7 @@ const BYE = {
   water: ["Dr. Reyes: \"Read right and logged. Good water.\"", "Dr. Reyes: \"Hold the strip to the card again. Colors fool you.\""],
   pool: ["Bart: \"Gentle hands only. The starfish thank you.\"", "Bart: \"A grabber got through. Two fingers, we say. Two fingers.\""],
   feed: ["Tamsin: \"Everybody fed, even the shy one.\"", "Tamsin: \"Waddles got three and Olive got none. As usual.\""],
-  jar: ["Tamsin: \"All latches up. Inky will have it open by lunch.\"", "Tamsin: \"Still locked. Inky is better at this than both of us.\""],
+  enrich: ["Tamsin: \"Just hard enough. He will be busy till the lights go down.\"", "Tamsin: \"Too easy or too hard. A bored octopus leaves his tank.\""],
   dive: ["Bart: \"Glass like air. Nice, slow diving.\"", "Bart: \"You missed some green. It will be there on Thursday.\""],
   health: ["Dr. Reyes: \"The right tank and the right remedy. Good call.\"", "Dr. Reyes: \"Not that tank. Read the week, not the day.\""],
 };
@@ -352,11 +341,11 @@ const TEACH = {
   diet: ["bart", "The card says which food and how much.", "Tap that food. Then hold on the scale to pour.", "Let go when the scale shows the weight."],
   water: ["reyes", "Slide the test strip along the chart.", "Stop where the two colors match.", "Then press Log. Out of range: add drops first."],
   pool: ["bart", "Hands reach in over the touch pool.", "Tap a grabbing hand before it gets to the water.", "Two gentle fingers may touch. Leave those be."],
-  feed: ["tamsin", "Tap a penguin to throw it a fish.", "Red scarf steals if he is near: wait till he walks off.", "Blue bow only eats when she is alone."],
-  jar: ["tamsin", "Tap a latch to turn it.", "Each latch turns its neighbor too.", "Keep going until every arrow points up."],
+  feed: ["tamsin", "Tap a penguin to throw it a fish.", "Red scarf steals from his neighbors: feed him first.", "Blue bow only eats when nobody stands near her."],
+  enrich: ["tamsin", "The plan says how many minutes it must take him.", "A double jar adds 3, a rubber band 2. Take those off.", "Set LID TURNS to what is left: a minute each. Then SET IT."],
   dive: ["tamsin", "Touch where the diver should swim.", "Hold her on a green patch until it is scrubbed.", "Mind the big fish: she has a nose."],
   health: ["reyes", "Each tank has a line for the week.", "Tap the tank whose line is leaving the green band.", "Then choose the remedy for it."],
 };
 const FIRST = {"by": "reyes", "hello": "A training day. The animals do not know you are new. Do not tell them.", "phases": {"open": "Before opening. Count them.", "doors": "Doors open. Feed kitchen, then the lab.", "rush": "The 11:30 feed. Bart will be beside you.", "lull": "After the show. Water tests.", "close": "The closing count. The numbers must match."}, "bye": "The morning count and the evening count agree. Good."};
-const WELCOME = [["tamsin", "Inky's puzzle box and the 11:30 feed are yours. He is cleverer than both of us."], ["reyes", "You dive the Big Blue and read the week's water now. I trust your eyes."]];
+const WELCOME = [["tamsin", "You set Inky's puzzle and run the 11:30 feed now. He is cleverer than both of us."], ["reyes", "You dive the Big Blue and read the week's water now. I trust your eyes."]];
 export function init(G) { G.jobGames.register(withBye(withTeach(SPEC, TEACH, FIRST, WELCOME), BYE)); }

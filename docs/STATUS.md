@@ -3,6 +3,7 @@ Last updated: Stage 135 (2026-11-24, before the move to a fourth account). The s
 
 ## Added on the fourth account (from 2026-11-28): THE JOBS OVERHAUL (owner msg 287), in progress
 - JOB GAMES engine (`G.jobGames`, docs/reports/jobgames.md): each job gets a SPEC with 3 tiers, about 8 station mini-games, a 5-phase shift (beginning / middle / end), goals with bonuses and tease lines about the next tier. The old job stays in storage behind a per-job 'classic' switch on the phone's job page.
+- ROUND 2 (Stage 141, owner msgs 289-290): 45 jobs. Ten more: five QUIET jobs with hiring requirements (`hire` rows: test / item / ref / done / cert) in repurposed buildings (G.quietPlaces) and five OFFICE jobs in five offices (G.meridian: shared desk, then a room of your own at tier 3). TUTORIALS on every job (G.jobTeach: teach card, practice play, training day, tier welcome). The build is packed (gzip + loader).
 - All 35 jobs are converted (Stage 138): the 25 old ones and TEN NEW JOBS (postal_clerk, lifeguard, stagehand, lighthouse_keeper, fishmonger, conservatory_gardener, arena_usher, city_clerk, software_developer, cinema_projectionist). A new job = src/story/newjobs/_<id>.js (row, stations, cast, 3-beat arc, lines, texts) + src/sim/jobgames/<id>.js (SPEC) + one line in src/story/jobs_more.js; recipe docs/wip/new_jobs_howto.md. New room: commuter_car (the commuter coach of the station agent's boarding).
 
 ## Added on the third account (Stages 119-135, 2026-11-18 to 2026-11-21)

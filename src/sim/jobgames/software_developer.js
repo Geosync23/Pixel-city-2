@@ -248,10 +248,10 @@ const BYE = {
 const TEACH = {
   bug: ["ingrid", "Tap a number to send it through the boxes.", "Watch where it comes out and what each box did.", "One box lies. Tap that box."],
   pipe: ["ravi", "The check expects one number at the end.", "Tap two boxes to swap their places.", "Swap until the right number comes out."],
-  standup: ["ravi", "Your update is on the card, with waffle in it.", "Tap the waffle to strike it out.", "Keep the news. Finish before I ring the bell."],
+  standup: ["ravi", "Your update is on the card, with waffle in it.", "Tap the waffle to strike it out. Keep the news.", "Then press Say it, before I ring the bell."],
   review: ["ingrid", "The note says what was MEANT to change.", "Compare BEFORE and AFTER.", "Tap the thing on AFTER that changed by accident."],
   bisect: ["tobias", "Version 1 worked. Version 12 is broken.", "Tap a version in the middle to test it.", "Keep halving until you find the first broken one."],
-  launch: ["ravi", "Let the release out one step at a time.", "A small blip in the errors is nothing.", "Over the red line: roll back, at once."],
+  launch: ["ravi", "Press Next step to let the release out a little more.", "A small blip in the errors is nothing: wait.", "Errors over the red line: press Roll back at once."],
   rootcause: ["ingrid", "Lines show which features each part feeds.", "The red features are the broken ones.", "Tap the one part that feeds exactly those."],
 };
 const FIRST = {"by": "ravi", "hello": "Training day. You cannot break anything today. I have hidden the big button.", "phases": {"open": "Stand-up. Short. Only the news.", "bugs": "Morning bugs. Send numbers through.", "lull": "After lunch. A small one, slowly.", "rush": "The release. Checks first.", "close": "Green before home. Always."}, "bye": "You left it green. Go home."};

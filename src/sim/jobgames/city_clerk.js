@@ -289,9 +289,9 @@ const BYE = {
 };
 /* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
 const TEACH = {
-  counter: ["prudence", "Listen to what they need, in their own words.", "Tap the form that it really is.", "Then count their change out of the tray."],
+  counter: ["prudence", "Listen to what they need, in their own words.", "Tap the form that it really is.", "Then tap coins in the tray to count out their change."],
   checkform: ["prudence", "Read every box on the form.", "Tap any that is empty or cannot be right.", "All good: stamp it. Otherwise hand it back."],
-  file: ["desmond", "Drag the folders left or right.", "Stop when the gap for this number is under the arrow.", "Then drop the paper in."],
+  file: ["desmond", "Drag the folders left or right.", "Stop when the gap for this number is under the arrow.", "Then press Drop it in."],
   rush: ["tilly", "Each person at the window needs one thing.", "Drag that thing up to them.", "Everybody served before the clock strikes five."],
   records: ["desmond", "They half remember the address.", "Read each clue against the deeds.", "Tap the one deed that fits everything they said."],
   minutes: ["prudence", "Watch the hands. Some change their minds.", "Count the hands that are up when the gavel falls.", "Set that number with - and +. Then Write."],

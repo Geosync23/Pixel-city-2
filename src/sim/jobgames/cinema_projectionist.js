@@ -253,12 +253,12 @@ const BYE = {
 /* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
 const TEACH = {
   thread: ["moe", "Drag the film from the feed reel.", "Pass each roller on its gold side.", "Take it all the way to the take-up reel."],
-  frame: ["moe", "Drag up or down until the black line is off the screen.", "Drag sideways to bring the curtains in.", "They stop at the edge of the picture."],
+  frame: ["moe", "Drag up or down until the black line is off the screen.", "Drag sideways to bring the curtains in.", "Stop them at the edge of the picture. Then press There."],
   house: ["lottie", "Two sliders: the lights and the curtain.", "Each has a gold mark that moves on the count.", "Keep both sliders on their marks."],
   changeover: ["moe", "Watch the top right corner of the picture.", "First white dot: press Motor.", "Second dot: press Over. Never before."],
   splice: ["moe", "Tap the frame line just before the tear to cut.", "Drag the other end up to meet it.", "Then press Tape."],
-  sync: ["penn", "The clapper shuts. Then the pop arrives.", "Nudge the sound earlier or later.", "When both marks land together, lock it."],
-  week: ["moe", "Each can shows its rating, its age and its arrival day.", "Drag each can onto a night that suits it.", "A film cannot play before it arrives."],
+  sync: ["penn", "The clapper shuts. Then the pop arrives.", "Nudge the sound with Earlier and Later.", "When both marks land together, press Lock it."],
+  week: ["moe", "Each can shows its rating, its age and its arrival day.", "Drag each can onto a night that suits it.", "A film cannot play before it arrives. Then Post it."],
 };
 const FIRST = {"by": "moe", "hello": "A training day. Mind your head. Touch everything but the lamp house.", "phases": {"open": "Make up the print. Thread her.", "matinee": "The matinee. Lights, then curtain.", "lull": "Between shows. Gloves on.", "rush": "The evening show. In focus, in frame.", "close": "Cans away. Thread her for tomorrow."}, "bye": "Nobody in the house turned round. A perfect first night."};
 const WELCOME = [["moe", "The changeover and the splice are yours. Two dots. Cut on the line. I will stand behind you."], ["moe", "You programme the week and set the sound. Premiere night, you are alone up here."]];

@@ -367,12 +367,12 @@ const BYE = {
 const TEACH = {
   triage: ["samira", "Look at each person waiting, and what is wrong.", "Tap who must be seen first: the most urgent.", "Then the next most urgent, until all are placed."],
   vitals: ["samira", "Feel the pulse: tap once for every beat.", "Then listen: tap at the first thump you hear.", "Tap again the moment the thumps stop."],
-  dress: ["hal", "The care plan lists what to do, in order.", "Tap those things on the tray in that order.", "Then set the dressing down on the sore spot."],
-  chart: ["samira", "Your notes are on the right, the chart on the left.", "Read them line against line.", "Tap the chart line that does not match the notes."],
+  dress: ["hal", "The care plan lists what to do, in order.", "Tap those things on the tray in that order.", "Then the dressing slides: tap when it is over the sore."],
+  chart: ["samira", "Your notes are on the right, the chart on the left.", "Read them line against line.", "Tap the chart line that does not match the notes.", "If every line matches, press All correct."],
   dose: ["samira", "Work out the dose from the card.", "Drag the plunger until the syringe is at that line.", "Check it once more. Then press Give."],
   meds: ["hal", "Each cup has a name, a medicine and a time.", "Only what is due NOW goes out.", "Drag the right cup to the right bed."],
-  beds: ["faye", "Tap a patient to read what they need.", "Then tap the bed that suits that need.", "Anything catching goes to isolation. Always."],
-  handover: ["samira", "Nights need to know what is still to do.", "Flag those lines, and every allergy.", "Leave the rest unflagged: it is only noise."],
+  beds: ["faye", "Tap a patient to read what they need.", "Then tap the bed that suits that need.", "Anything catching goes to isolation. Always.", "When everybody has a bed, press Done."],
+  handover: ["samira", "Nights need to know what is still to do.", "Tap those lines to flag them, and every allergy.", "Leave the rest unflagged. Then press Hand over."],
 };
 const FIRST = {"by": "samira", "hello": "Training day. Nobody waits less safely because you are new. Go slowly.", "phases": {"open": "Set-up first: check the night charts.", "clinic": "The clinic is open. Most urgent first.", "rush": "Eleven o'clock. It piles up. One at a time.", "lull": "After lunch. Catch up the charts.", "close": "Hand-over. Chart it now, not from memory."}, "bye": "Nobody was missed. That is a good first day."};
 const WELCOME = [["samira", "Doses and the medication round are yours now. I will check your first ones with you."], ["samira", "The bed board and the hand-over. You run the floor now. I am only down the corridor."]];

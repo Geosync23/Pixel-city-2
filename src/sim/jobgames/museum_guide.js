@@ -5,10 +5,11 @@
 // the middle), send lost visitors the right way through the building (draw the route on the floor plan, around the doors that are shut), and mind the dig pit
 // (brush the sand off a fossil and name it for a child). Over a shift the school party fills the morning, the eleven o'clock tour is the rush, and the quiet
 // galleries after lunch are for the slow, exact jobs. Tier 2 (Docent) gives you the tour itself, walked backwards: keep your pace so nobody straggles, stop on
-// each plaque, read the group and choose what to say (once, the right thing is nothing); and the frames to hang dead level. Tier 3 (Senior docent) is
+// each plaque, read the group and choose what to say (once, the right thing is nothing); and the ropes set for the tour. Tier 3 (Senior docent) is
 // responsibility: the school rota (every class in every room, no two in one room at once) and the door on a full day (send each group where there is room,
 // or hold them honestly). The set piece people remember: the tour. Walking backwards, talking, never turning your back on a school party.
 import { K } from '../_jobkit.js';
+import { pick, drag } from './_office_kit.js';
 import { rounds, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
@@ -103,36 +104,14 @@ function directions(E, ctx) {
   });
 }
 
-/* ---------- 3. the dig pit: brush it out, then say what it is ---------- */
-function dig(E, ctx) {
-  const GX = 6, GY = 32, C = 6, GW = 20, GH = 12, deck = K.sample(FOSSILS, 2), seed = K.irnd(1, 4000);
-  E.cap('Brush the sand away with your finger. Then tap what the fossil is.');
-  return rounds(E, { n: 2, time: 18, by: 8,
-    make(i) {
-      const f = deck[i], bm = f[1], fw = bm[0].length, fh = bm.length, ox = K.irnd(1, GW - fw * 2 - 1), oy = K.irnd(1, GH - fh * 2 - 1), sand = [], fos = [];
-      for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { sand.push(true); const bx = Math.floor((x - ox) / 2), by2 = Math.floor((y - oy) / 2); fos.push(bx >= 0 && by2 >= 0 && by2 < fh && bx < fw && bm[by2][bx] === '#'); }
-      const cards = K.shuffle([f, ...K.sample(FOSSILS.filter(q => q !== f), 2)]); return { f, sand, fos, tot: fos.filter(Boolean).length, got: 0, ident: false, cards, last: null, on: false, box: [ox, oy, fw * 2, fh * 2], pick: -1, kid: seed + i * 91 };
-    },
-    clear(r, x, y) { for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) { const k = cy * GW + cx; if (r.sand[k] && Math.hypot(GX + cx * C + 3 - x, GY + cy * C + 3 - y) < 9) { r.sand[k] = false; if (r.fos[k]) r.got++; } } if (!r.ident && r.got >= r.tot * .92) r.ident = true; },
-    sweep(r, x, y) { const l = r.last || [x, y], n = Math.max(1, Math.ceil(Math.hypot(x - l[0], y - l[1]) / 3)); for (let k = 1; k <= n; k++) this.clear(r, K.lerp(l[0], x, k / n), K.lerp(l[1], y, k / n)); r.last = [x, y]; },
-    draw(g, r, S) {
-      R(g, 0, 8, 180, 102, '#8a6242'); box(g, GX - 2, GY - 2, GW * C + 4, GH * C + 4, '#5a3a22'); T(g, 'THE DIG PIT', 8, 14, '#fff4dc'); K.face(g, 104, 12, r.kid, r.ident ? 1 : 0); T(g, r.ident ? 'WHAT IS IT?' : Math.round(r.got / r.tot * 100) + '%', 100, 22, '#fff4dc', { align: 'r' });
-      for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const k = y * GW + x, px = GX + x * C, py = GY + y * C; if (r.sand[k]) { R(g, px, py, C, C, (x * 7 + y * 3) % 5 ? '#e8cf96' : '#dcc084'); if ((x * 5 + y * 11) % 7 === 0) R(g, px + 2, py + 3, 1, 1, '#c8a868'); } else { R(g, px, py, C, C, r.fos[k] ? '#f7f0e0' : '#9a7450'); if (r.fos[k]) R(g, px, py + C - 1, C, 1, '#c8b890'); } }
-      if (r.on && r.last) { box(g, r.last[0] - 3, r.last[1] - 14, 7, 10, '#c9962f'); R(g, r.last[0] - 4, r.last[1] - 4, 9, 5, '#fff4dc'); }
-      r.cards.forEach((c, k) => { const y = 30 + k * 26, hi = S.fb > 0 && c === r.f; box(g, 132, y, 45, 24, !r.ident ? '#b8a888' : k === r.pick ? '#ffb0a0' : PAPER, hi ? GOOD : INK); if (!r.ident) return; const bm = c[1], w = bm[0].length * 2; bm.forEach((row, j) => { for (let q = 0; q < row.length; q++) if (row[q] === '#') R(g, 154 - w / 2 + q * 2, y + 3 + j * 2, 2, 2, '#7a5a3c'); }); T(g, c[0], 154, y + 16, INK, { align: 'c' }); });
-    },
-    down(r, x, y, S) {
-      if (x >= 130) { if (!r.ident) return; const k = Math.floor((y - 30) / 26); if (k < 0 || k > 2 || y < 30) return; r.pick = k; const ok = r.cards[k] === r.f; S.spark(x, y, ok); S.end(ok ? 1 : .4, ok ? K.pick(['"A REAL ONE!"', 'RIGHT. AND NINETY MILLION YEARS OLD.', '"CAN I KEEP IT?" NO.']) : 'IT WAS THE ' + r.f[0]); return; }
-      r.on = true; r.last = null; this.sweep(r, x, y);
-    },
-    move(r, x, y) { if (r.on) this.sweep(r, x, y); },
-    up(r) { r.on = false; },
-    want(r) {
-      if (r.ident) return { type: 'tap', x: 154, y: 30 + r.cards.indexOf(r.f) * 26 + 12, ready: true }; if (r.on) return { ready: false };
-      const [ox, oy, w, h] = r.box, P = []; for (let j = 0; j * 1.6 < h; j++) { const y = GY + (oy + j * 1.6 + .8) * C, a = GX + ox * C + 2, b = GX + (ox + w) * C - 2; if (j % 2) P.push([b, y], [a, y]); else P.push([a, y], [b, y]); }
-      return { type: 'drag', x: P[0][0], y: P[0][1], tx: P[P.length - 1][0], ty: P[P.length - 1][1], via: P.slice(1, -1), ready: true };
-    },
-  });
+/* ---------- 3. the handling table by the dig pit: the child holds up a find, the guide finds its card ---------- */
+const AGES = { AMMONITE: '150 MILLION YEARS', FISH: '50 MILLION YEARS', BONE: '70 MILLION YEARS', LEAF: '20 MILLION YEARS', TOOTH: '10 MILLION YEARS', SHELL: '5 MILLION YEARS', TRILOBITE: '400 MILLION YEARS', CLAW: '90 MILLION YEARS' };
+function handling(E, ctx) {
+  return pick(E, { n: 4, time: 11, cap: 'A child holds up a find from the dig pit. Tap the card that belongs to it.',
+    make() { const L = K.sample(FOSSILS, 3), f = L[K.irnd(0, 2)]; return { f, kid: K.irnd(1, 4000), opts: L.map((q, i) => ({ r: [4 + i * 59, 62, 55, 38], q, ok: q === f })) }; },
+    draw(g, r, S) { R(g, 0, 9, 180, 101, '#c8a878'); K.face(g, 30, 22, r.kid, 1); K.bubble(g, 50, 14, 96, ['"WHAT IS THIS ONE?"'], { tail: true }); box(g, 76, 32, 40, 26, '#e8d8a8'); K.sprite(g, r.f[1], { '#': '#6a4a2a' }, 96 - r.f[1][0].length * 2, 36, 4);
+      r.opts.forEach(o2 => { const [x, y] = o2.r; box(g, x, y, 55, 38, S.fb > 0 && o2.ok ? '#bfe8b0' : '#fbf7ea'); K.sprite(g, o2.q[1], { '#': '#8a7a6a' }, x + 4, y + 4, 2); T(g, o2.q[0], x + 4, y + 20, INK); K.para(g, AGES[o2.q[0]], x + 4, y + 27, 12, '#8a8272'); }); },
+    good: r => 'A ' + r.f[0] + ', ' + AGES[r.f[0]] + ' OLD', bad: r => 'IT WAS THE ' + r.f[0] });
 }
 
 /* ---------- 4. the tour, walked backwards (tier 2, the set piece) ---------- */
@@ -173,25 +152,13 @@ function tour(E, ctx) {
   });
 }
 
-/* ---------- 5. hang it level (tier 2) ---------- */
-function level(E, ctx) {
-  const tol = K.lerp(1.7, 1.1, E.d), SEN = .25, deck = K.sample(PAINT, 3);
-  E.cap('Drag a side of the frame up or down until the bubble sits between the marks.');
-  return rounds(E, { n: 3, time: 11, by: 8,
-    make(i) { return { p: deck[i], th: K.irnd(6, 13) * (Math.random() < .5 ? -1 : 1) + K.rnd(-.4, .4), on: null }; },
-    draw(g, r, S) {
-      R(g, 0, 8, 180, 102, '#d8cdb8'); R(g, 0, 78, 180, 3, '#a89878'); R(g, 89, 10, 2, 5, INK); const t = Math.tan(r.th * Math.PI / 180), W2 = 42;
-      K.line(g, 90, 13, 90 - 20, 24 - 20 * t, '#7a6a55', 1); K.line(g, 90, 13, 110, 24 + 20 * t, '#7a6a55', 1);
-      for (let i = -W2; i <= W2; i++) { const o = Math.round(i * t), x = 90 + i, edge = Math.abs(i) > W2 - 4; R(g, x, 22 + o, 1, 50, edge ? '#c9962f' : r.p[1]); if (!edge) { R(g, x, 48 + o, 1, 20, r.p[2]); if (Math.abs(i) < 9) R(g, x, 38 + o, 1, 20, r.p[3]); } R(g, x, 22 + o, 1, 4, '#c9962f'); R(g, x, 68 + o, 1, 4, '#c9962f'); R(g, x, 21 + o, 1, 1, INK); R(g, x, 72 + o, 1, 1, INK); }
-      T(g, r.p[0], 90, 82, '#7a6a55', { align: 'c' });
-      box(g, 40, 91, 100, 13, '#e8e060'); R(g, 90 - tol * 4 - 5, 92, 1, 11, INK); R(g, 90 + tol * 4 + 5, 92, 1, 11, INK); const bx = K.clamp(90 - r.th * 4, 46, 134); K.disc(g, bx, 97, 4, Math.abs(r.th) <= tol ? '#bfe8b0' : '#fffbe0'); K.ring(g, bx, 97, 4, INK, 1);
-      if (!r.on && S.fb <= 0) { T(g, 'DRAG', 16, 40, '#7a6a55', { align: 'c' }); T(g, 'DRAG', 164, 40, '#7a6a55', { align: 'c' }); }
-    },
-    down(r, x, y) { if (y < 86) r.on = { s: x >= 90 ? 1 : -1, y }; },
-    move(r, x, y) { if (!r.on) return; r.th = K.clamp(r.th + (y - r.on.y) * r.on.s * SEN, -20, 20); r.on.y = y; },
-    up(r, x, y, S) { if (!r.on) return; r.on = null; const a = Math.abs(r.th); if (a <= tol) { S.spark(90, 97, true); S.end(a <= tol * .6 ? 1 : .8, a <= tol * .6 ? K.pick(['DEAD LEVEL', 'FLO WOULD APPROVE', 'STRAIGHT AS A LABEL']) : 'LEVEL ENOUGH'); } },
-    want(r) { return { type: 'drag', x: 124, y: 50, tx: 124, ty: K.clamp(50 - r.th / SEN, 12, 84), ready: !r.on }; },
-  });
+/* ---------- 5. ropes for the eleven o'clock tour: every post on its floor mark (tier 2) ---------- */
+function ropes(E, ctx) {
+  return drag(E, { n: 3, time: 11, cap: 'Set the rope for the tour. Drag the loose post onto its brass floor mark.',
+    make() { const a = [K.irnd(20, 50), K.irnd(70, 90)], to = [K.irnd(110, 160), K.irnd(62, 92)]; return { a, to, p: [K.irnd(70, 150), K.irnd(30, 50)], tol: ctx.level >= 3 ? 5 : 7, grab: 16 }; },
+    draw(g, r) { R(g, 0, 9, 180, 101, '#8a6a4a'); for (let y = 12; y < 110; y += 8) R(g, 0, y, 180, 1, '#7e6042'); box(g, 60, 12, 60, 22, '#e8e0cc'); T(g, 'MARGE', 90, 20, INK, { align: 'c' }); K.ring(g, r.to[0], r.to[1], 4, GOLD); R(g, r.to[0] - 1, r.to[1] - 1, 3, 3, GOLD);
+      K.line(g, r.a[0], r.a[1] - 12, r.p[0], r.p[1] - 12, '#7a2e3a', 2); for (const q of [r.a, r.p]) { R(g, q[0] - 1, q[1] - 14, 3, 14, '#d8a848'); R(g, q[0] - 4, q[1], 9, 3, '#d8a848'); R(g, q[0] - 2, q[1] - 16, 5, 3, '#f0c860'); } if (r.held) K.ring(g, r.p[0], r.p[1], 7, '#fff'); T(g, 'THE GROUP STANDS BEHIND THE ROPE', 90, 100, '#f4ecd8', { align: 'c' }); },
+    good: () => 'ON THE MARK. A TIDY ROPE.', bad: () => 'OFF THE MARK. SOMEBODY WILL LEAN IN.' });
 }
 
 /* ---------- 6. the school rota (tier 3, a responsibility game) ---------- */
@@ -250,9 +217,9 @@ const SPEC = {
   job: 'museum_guide',
   tiers: [
     { name: 'Gallery attendant', does: 'Walk the galleries, send visitors the right way, mind the dig pit',
-      tease: [{ who: 'ines_docent', text: 'Docents lead the tour. Walking backwards. I will teach you when your shoes are ready.' }, { who: 'flo', text: 'That frame is a hair off. Docents carry a level. You will want one.' },
+      tease: [{ who: 'ines_docent', text: 'Docents lead the tour. Walking backwards. I will teach you when your shoes are ready.' }, { who: 'flo', text: 'Docents set the ropes for the tour. On the brass marks. Norm checks.' },
         { who: 'okafor', text: 'Watch Ines read a group. She knows when to stop talking. That is the whole art.' }, { who: 'norm', text: 'One day you will take them round yourself. Stop at Marge. Everybody stops at Marge.' }] },
-    { name: 'Docent', does: 'Lead the tour backwards and read the group, hang the frames level',
+    { name: 'Docent', does: 'Lead the tour backwards and read the group, set the ropes for it',
       tease: [{ who: 'okafor', text: 'The school rota is a small puzzle I do every week. Soon it will be your small puzzle.' }, { who: 'ines_docent', text: 'On a free day somebody has to run the door. Somebody senior. Not yet you.' },
         { who: 'norm', text: 'Full is full. The senior at the door says so, kindly. I have seen it done badly.' }, { who: 'okafor', text: 'Three classes, three rooms, one morning. A senior docent makes sure they never meet.' }] },
     { name: 'Senior docent', does: 'Draw up the school rota and run the door on a full day' },
@@ -267,9 +234,9 @@ const SPEC = {
   games: {
     patrol: { title: 'Walk the Galleries', hint: 'Drag to walk. Tap what is wrong.', tier: 1, make: patrol },
     directions: { title: 'Show the Way', hint: 'Draw the route through the open doors.', tier: 1, make: directions },
-    dig: { title: 'The Dig Pit', hint: 'Brush off the sand. Name the fossil.', tier: 1, make: dig },
+    handling: { title: 'The Handling Table', hint: 'Tap the card that belongs to the find.', tier: 1, make: handling },
     tour: { title: 'Walking Backwards', hint: 'Hold to walk. Stop on the plaque. Read them.', tier: 2, verdicts: ['They drifted away', 'They stayed with you', 'A good tour', 'Not one straggler'], make: tour },
-    level: { title: 'Hang It Level', hint: 'Drag a side until the bubble is centered.', tier: 2, make: level },
+    ropes: { title: 'Ropes for the Tour', hint: 'Drag the post onto its floor mark.', tier: 2, make: ropes },
     rota: { title: 'The School Rota', hint: 'Every class, every room, no clashes.', tier: 3, tall: true, make: rota },
     crowd: { title: 'The Door', hint: 'Send each group where there is room.', tier: 3, make: crowd },
   },
@@ -277,23 +244,23 @@ const SPEC = {
     const s = h.s, t = h.tier;
     const round = title => ({ title, steps: [s('gallery_round', { any: 1, game: 'patrol' })] });
     const ask = () => { const room = K.irnd(0, 8); return { title: 'A visitor is lost', custAt: { tag: 'mus_exhibit' }, steps: [s('point_way', { any: 1, game: 'directions', data: { room } })] }; };
-    const pit = title => ({ title, steps: [s('dig_pit', { game: 'dig' })] });
-    const frames = title => ({ title, steps: [s('hang_level', { any: 1, game: 'level' })] });
+    const pit = title => ({ title, steps: [s('dig_pit', { game: 'handling', name: 'The Handling Table' })] });
+    const frames = title => ({ title, steps: [s('hang_level', { any: 1, game: 'ropes', name: 'Set the Ropes' })] });
     const walk = title => ({ title, steps: [s('tour_walk', { game: 'tour' })] });
     return [
       { id: 'open', name: 'Before the doors', share: .12, say: 'Norm: "Morning, Marge."',
-        must: [{ id: 'first', make: () => round('The first round, past Marge') }, { id: 'brushes', make: () => pit('Set out the dig brushes') }] },
+        must: [{ id: 'first', make: () => round('The first round, past Marge') }, { id: 'brushes', make: () => pit('First finds on the handling table') }] },
       { id: 'rush', name: 'The eleven o\'clock tour', share: .3, say: 'Ines: "Walk backwards. Keep talking. Never turn your back on a school party."',
         must: [t >= 2 ? { id: 'tour', par: true, make: () => walk('The tour is gathering') } : { id: 'heads', par: true, make: () => round('Follow the tour and mind the stragglers') }],
-        stream: [{ id: 'ask', every: [15, 21], first: 3, max: 2, patience: 110, make: ask }, { id: 'dig', every: [28, 38], first: 10, make: () => pit('The dig pit is full of children') }, { id: 'round', every: [34, 44], first: 20, make: () => round('Gallery round') }, { id: 'stand', filler: 1, make: () => ({ title: 'Stand where you can be asked', steps: [s('gallery_round', { any: 1, name: 'Stand Where You Can Be Asked' })] }) }] },
+        stream: [{ id: 'ask', every: [15, 21], first: 3, max: 2, patience: 110, make: ask }, { id: 'dig', every: [28, 38], first: 10, make: () => pit('The dig pit children have found things') }, { id: 'round', every: [34, 44], first: 20, make: () => round('Gallery round') }, { id: 'stand', filler: 1, make: () => ({ title: 'Stand where you can be asked', steps: [s('gallery_round', { any: 1, name: 'Stand Where You Can Be Asked' })] }) }] },
       { id: 'lull', name: 'Quiet galleries', share: .2, say: 'Dr. Okafor: "Notice what stops them. That is the exhibit working."',
-        must: [t >= 2 ? { id: 'frames', par: true, make: () => frames('Flo says a frame is off') } : { id: 'bury', par: true, make: () => pit('Bury the fossils again') }, { id: 'rota', tier: 3, par: true, make: () => ({ title: 'Tomorrow\'s school rota', steps: [s('school_rota', { game: 'rota' })] }) }],
+        must: [t >= 2 ? { id: 'frames', par: true, make: () => frames('Flo says the rope is down') } : { id: 'bury', par: true, make: () => pit('A school party at the handling table') }, { id: 'rota', tier: 3, par: true, make: () => ({ title: 'Tomorrow\'s school rota', steps: [s('school_rota', { game: 'rota' })] }) }],
         stream: [{ id: 'ask', every: [26, 36], first: 12, max: 1, patience: 130, make: ask }, { id: 'stand', filler: 1, make: () => ({ title: 'A quiet gallery', steps: [s('gallery_round', { any: 1, name: 'Say Good Afternoon to Marge' })] }) }] },
       { id: 'after', name: 'The afternoon', share: .23, say: 'Ines: "Six stops, forty minutes. If they want forty-five, they can buy a membership."',
         must: [{ id: 'door', tier: 3, par: true, make: () => ({ title: 'Free hour: the door is yours', steps: [s('door_duty', { game: 'crowd' })] }) }, { id: 'tour2', tier: 2, par: true, make: () => walk('The two o\'clock tour') }],
-        stream: [{ id: 'ask', every: [17, 23], first: 2, max: 2, patience: 110, make: ask }, { id: 'round', every: [30, 40], first: 8, make: () => round('The harbor model lights on the hour') }, { id: 'dig', every: [45, 60], first: 25, make: () => pit('One more family at the dig pit') }, { id: 'stand', filler: 1, make: () => ({ title: 'Stand where you can be asked', steps: [s('gallery_round', { any: 1, name: 'Stand Where You Can Be Asked' })] }) }] },
+        stream: [{ id: 'ask', every: [17, 23], first: 2, max: 2, patience: 110, make: ask }, { id: 'round', every: [30, 40], first: 8, make: () => round('The harbor model lights on the hour') }, { id: 'dig', every: [45, 60], first: 25, make: () => pit('One more family at the handling table') }, { id: 'stand', filler: 1, make: () => ({ title: 'Stand where you can be asked', steps: [s('gallery_round', { any: 1, name: 'Stand Where You Can Be Asked' })] }) }] },
       { id: 'close', name: 'Closing', share: .15, say: 'Norm: "Half past, and her shadow is on the donation box. Time, everybody."',
-        must: [{ id: 'last', make: () => round('The last round: everybody out') }, { id: 'bury', make: () => pit('Bury the fossils for tomorrow') }, { id: 'frames', tier: 2, make: () => frames('Straighten up before the lights go') }],
+        must: [{ id: 'last', make: () => round('The last round: everybody out') }, { id: 'bury', make: () => pit('Last finds of the day at the table') }, { id: 'frames', tier: 2, make: () => frames('Ropes back before the lights go') }],
         stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'Stand where you can be asked', steps: [s('gallery_round', { any: 1, name: 'Stand Where You Can Be Asked' })] }) }] },
     ];
   },
@@ -302,9 +269,9 @@ const SPEC = {
     { id: 'rounds', text: 'Galleries in order (rounds 3 stars)', bonus: 4, test: s => s.count('patrol') > 1 && s.avg('patrol') >= .85 },
     { id: 'short', text: 'Always the short way', bonus: 3, test: s => s.count('directions') > 0 && s.min('directions') >= .85 },
     { id: 'lists', text: 'Finish the opening and the closing lists', bonus: 3, test: s => s.phase('open').done >= s.phase('open').must && s.phase('close').must > 0 && s.phase('close').done >= s.phase('close').must },
-    { id: 'pit', text: 'Every fossil named right', bonus: 3, test: s => s.count('dig') > 0 && s.min('dig') >= .8 },
+    { id: 'pit', text: 'Every find matched to its card', bonus: 3, test: s => s.count('handling') > 0 && s.min('handling') >= .8 },
     { id: 'tour', tier: 2, text: 'A tour with no stragglers (3 stars)', bonus: 5, test: s => s.best('tour') >= .85 },
-    { id: 'level', tier: 2, text: 'Every frame dead level', bonus: 3, test: s => s.count('level') > 0 && s.min('level') >= .8 },
+    { id: 'level', tier: 2, text: 'Every rope post on its mark', bonus: 3, test: s => s.count('ropes') > 0 && s.min('ropes') >= .8 },
     { id: 'rota', tier: 3, text: 'A school rota with no clash', bonus: 5, test: s => s.best('rota') >= .85 },
   ],
   pace: 3,
@@ -314,9 +281,9 @@ export const order = 134;
 const BYE = {
   patrol: ["Norm: \"All quiet, all as it should be. Good round.\"", "Norm: \"You walked past one. Eyes up, feet slow.\""],
   directions: ["Ines: \"They found it first time. A clear route.\"", "Ines: \"That door is shut today. They will be back to ask.\""],
-  dig: ["Dr. Okafor: \"Clean brushing, and the right name. Splendid.\"", "Dr. Okafor: \"Gently. And look at the shape before you name it.\""],
+  handling: ["Dr. Okafor: \"The right card, every time. They will remember that.\"", "Dr. Okafor: \"Wrong card. Look at the shape before you answer.\""],
   tour: ["Ines: \"You stopped on every plaque. They heard all of it.\"", "Ines: \"You walked past a plaque. Backwards is hard.\""],
-  level: ["Norm: \"Dead level. I would not touch it.\"", "Norm: \"A hair off. The bubble tells no lies.\""],
+  ropes: ["Norm: \"On the mark. Nobody will lean on Marge today.\"", "Norm: \"Off the mark. I will be shooing elbows all tour.\""],
   rota: ["Dr. Okafor: \"Every class has a room. No clashes. Thank you.\"", "Dr. Okafor: \"Two classes in one room. That will be loud.\""],
   crowd: ["Norm: \"Nobody squeezed, nobody waiting. Nicely done.\"", "Norm: \"The dinosaur hall is packed. Spread them out next time.\""],
 };
@@ -324,10 +291,10 @@ const BYE = {
 const TEACH = {
   patrol: ["norm", "Drag to walk along the gallery.", "A ring appears where something is wrong.", "Tap it before the ring runs out."],
   directions: ["ines_docent", "Find YOU on the floor plan.", "Drag a line from there through the OPEN doors.", "End it in the room the visitor asked for."],
-  dig: ["okafor", "Rub your finger over the sand to brush it off.", "Keep brushing until the shape shows.", "Then tap the name of the fossil."],
+  handling: ["okafor", "A child holds up a find from the pit.", "Three cards lie on the table, each with a picture.", "Tap the card whose picture is the same shape."],
   tour: ["ines_docent", "Hold to walk backwards with the group.", "Let go when you reach a plaque, and wait for them.", "Then choose the right thing to say about it."],
-  level: ["norm", "The bubble shows which side hangs low.", "Drag a side of the frame up or down.", "Stop when the bubble sits between the marks."],
-  rota: ["okafor", "Tap a square to change which room that class has.", "Every class must see every room once.", "Never two classes in one room at one time."],
+  ropes: ["norm", "One rope post stands loose on the floor.", "Drag its foot onto the gold mark.", "Let go when it sits on the mark."],
+  rota: ["okafor", "Tap a square to change which room that class has.", "Every class must see every room once.", "Never two classes in one room at one time.", "Then press Done."],
   crowd: ["norm", "Each gallery shows how many more it can hold.", "Tap one with room for the whole group.", "If nowhere has room, hold them at the door."],
 };
 const FIRST = {"by": "okafor", "hello": "A training day. The museum has waited a hundred years; it can wait for you.", "phases": {"open": "Walk the galleries before the doors open.", "rush": "The eleven o'clock tour. Stay near Ines.", "lull": "Quiet galleries. Stand where you can be asked.", "after": "The afternoon. Show people the way.", "close": "Closing. One last round, room by room."}, "bye": "Nothing touched, nobody lost. A good first day."};

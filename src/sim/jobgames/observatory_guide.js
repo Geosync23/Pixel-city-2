@@ -335,8 +335,8 @@ const TEACH = {
   focus: ["halvorsen", "The picture in the eyepiece is soft.", "Drag the focus wheel up or down, slowly.", "When it is sharp, tap There."],
   cues: ["stella", "I talk. The words go by on the desk.", "When a GOLD word comes, press the cue it names.", "Never early. Never the wrong one."],
   slew: ["halvorsen", "Hold the left or right side to turn the dome.", "Keep the star inside the open slit.", "Let go to stop. Small moves."],
-  plan: ["halvorsen", "Each target is up only in its blue hours.", "Give every hour of the night one target.", "The starred one must be shown."],
-  estimate: ["achebe", "Tap beside the star, not on it, to see it true.", "Compare it with stars A and B.", "Set the number, to a tenth."],
+  plan: ["halvorsen", "Each target is up only in its blue hours.", "Tap a square to give that hour that target.", "One target every hour. The starred one must be in.", "Then press Done."],
+  estimate: ["achebe", "Tap beside the star, not on it, to see it true.", "Compare it with stars A and B.", "Set the number with + and -, to a tenth. Then Write it."],
 };
 const FIRST = {"by": "halvorsen", "hello": "A training night. Let your eyes get used to the dark. Then your hands.", "phases": {"open": "Dusk. Lead the first ones in by red light.", "dark": "First dark. Help them find things.", "rush": "The eight o'clock show. Stella has the desk.", "lull": "The Great Telescope. Quietly.", "close": "Last light. Covers on."}, "bye": "Nobody tripped and everybody saw something. A good night."};
 const WELCOME = [["stella", "You run my cues now, and you turn the dome. I only talk. You make the sky move."], ["halvorsen", "You plan the night and you estimate for the record. Mr. Achebe will check your tenths."]];

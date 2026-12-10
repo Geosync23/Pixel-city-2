@@ -332,7 +332,7 @@ const TEACH = {
   forecast: ["gideon", "Look at how much each month steps up.", "Drag the last dot to where the pattern goes next.", "Then press Set."],
   meeting: ["margaret", "Somebody at the table asks a question.", "Tap the slide that can answer it.", "Then tap the answer on that slide."],
   claims: ["margaret", "Read the claim against the policy card.", "Over the limit, or a gift: Reject.", "Inside the limit but no receipt: Send back."],
-  staffing: ["gideon", "Tap a person, then the project to put them on.", "Everybody needs enough free hours for it.", "The starred job needs a starred senior."],
+  staffing: ["gideon", "Tap a person, then the project to put them on.", "Everybody needs enough free hours for it.", "The starred job needs a starred senior.", "When all are placed, press Sign off."],
 };
 const FIRST = {"by": "margaret", "hello": "A training day. I would rather you were slow and right.", "phases": {"open": "Inbox first. Read it, then choose a tray.", "desk": "Desk work. Check the sheet: add it up.", "rush": "The board pack. Collate it in order.", "lull": "The slump. Coffee, then the loose paper.", "close": "Close of business. Inbox to zero."}, "bye": "Nothing went out wrong. Thank you. Tomorrow at nine."};
 const WELCOME = [["lucia", "Charts and forecasts are yours. I will sit with you for the first of each."], ["margaret", "You speak in the meeting now, and you judge the claims. I shall be listening."]];

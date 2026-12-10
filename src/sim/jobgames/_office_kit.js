@@ -78,7 +78,7 @@ export function officeShift(h, c) {
     P(1, [{ id: 'm', par: true, make: () => tk(t >= 2 ? 'c' : 'b') }], [{ id: 'st', every: [30, 40], first: 8, make: turn }, fill('f1')]),
     P(2, [t >= 3 ? { id: 'e', par: true, make: () => tk('e') } : { id: 'd', par: true, make: () => tk(t >= 2 ? 'd' : 'g') }, t >= 3 && { id: 'd', par: true, make: () => tk('d') }], [{ id: 'st', every: [44, 58], first: 26, make: turn }, fill('f2')]),
     P(3, [t >= 3 ? { id: 'f', par: true, make: () => tk('f') } : { id: 'piece', par: true, make: () => ({ title: c.piece, steps: [s(G2.a.task, { game: G2.a.game, plus: 1 }), s(G2.b.task, Object.assign({ game: G2.b.game, plus: 1 }, G2.b.any ? { any: 1 } : null))] }) }], [{ id: 'st', every: [24, 32], first: 10, make: turn }, fill('f3')]),
-    P(4, [{ id: 'b', make: () => tk('b') }, { id: 'a', make: () => tk('a') }], [fill('f4')]),
+    P(4, [{ id: 'b', make: () => tk('b') }, { id: 'g', make: () => tk('g') }], [fill('f4')]),
   ];
 }
 /** the common goals: g = { a..f: game id }, names = { a..f: goal text }, plus the two lists */
