@@ -110,7 +110,7 @@ function handling(E, ctx) {
   return pick(E, { n: 4, time: 11, cap: 'A child holds up a find from the dig pit. Tap the card that belongs to it.',
     make() { const L = K.sample(FOSSILS, 3), f = L[K.irnd(0, 2)]; return { f, kid: K.irnd(1, 4000), opts: L.map((q, i) => ({ r: [4 + i * 59, 62, 55, 38], q, ok: q === f })) }; },
     draw(g, r, S) { R(g, 0, 9, 180, 101, '#c8a878'); K.face(g, 30, 22, r.kid, 1); K.bubble(g, 50, 14, 96, ['"WHAT IS THIS ONE?"'], { tail: true }); box(g, 76, 32, 40, 26, '#e8d8a8'); K.sprite(g, r.f[1], { '#': '#6a4a2a' }, 96 - r.f[1][0].length * 2, 36, 4);
-      r.opts.forEach(o2 => { const [x, y] = o2.r; box(g, x, y, 55, 38, S.fb > 0 && o2.ok ? '#bfe8b0' : '#fbf7ea'); K.sprite(g, o2.q[1], { '#': '#8a7a6a' }, x + 4, y + 4, 2); T(g, o2.q[0], x + 4, y + 20, INK); K.para(g, AGES[o2.q[0]], x + 4, y + 27, 12, '#8a8272'); }); },
+      r.opts.forEach(o2 => { const [x, y] = o2.r; box(g, x, y, 55, 38, S.fb > 0 && o2.ok ? '#bfe8b0' : '#fbf7ea'); K.sprite(g, o2.q[1], { '#': '#8a7a6a' }, x + 4, y + 4, 2); T(g, o2.q[0], x + 4, y + 20, INK); T(g, AGES[o2.q[0]].replace(' YEARS', ''), x + 4, y + 28, '#8a8272'); }); },
     good: r => 'A ' + r.f[0] + ', ' + AGES[r.f[0]] + ' OLD', bad: r => 'IT WAS THE ' + r.f[0] });
 }
 

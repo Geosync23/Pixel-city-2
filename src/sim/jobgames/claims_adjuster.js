@@ -26,6 +26,15 @@ function photos(E, ctx) {
     good: () => 'THAT IS THE ONE. ON FILE.', bad: r => 'THEY SAID ' + PIX[r.k][0] });
 }
 
+const POST = [['MY VAN ROLLED INTO THE GATE', 'MOTOR'], ['A BUS CLIPPED MY WING MIRROR', 'MOTOR'], ['THE CAR WOULD NOT STOP ON ICE', 'MOTOR'], ['A SLATE CAME OFF THE ROOF', 'PROPERTY'], ['THE CHIMNEY POT FELL IN THE YARD', 'PROPERTY'], ['A PIPE BURST UNDER THE SINK', 'PROPERTY'], ['MY BICYCLE WAS TAKEN FROM THE RAIL', 'THEFT'], ['SOMEBODY TOOK THE BAG FROM MY HALL', 'THEFT'], ['THE SHED WAS BROKEN INTO', 'THEFT']];
+function intake(E, ctx) {
+  const D = ['MOTOR', 'PROPERTY', 'THEFT'];
+  return pick(E, { n: 4, time: 9, cap: 'The morning post. Read the first line and send the letter to the right desk.',
+    make() { const l = K.pick(POST); return { l, opts: D.map((d, k) => ({ r: [6 + k * 58, 90, 54, 16], label: d, ok: d === l[1] })) }; },
+    draw(g, r) { R(g, 0, 9, 180, 101, TEAL); box(g, 20, 16, 140, 64, '#fbf7ea'); R(g, 20, 16, 140, 1, '#b8b0a0'); T(g, 'DEAR OSPREY MUTUAL,', 26, 22, '#8a8272'); K.para(g, r.l[0] + '.', 26, 34, 32, INK); R(g, 26, 56, 100, 1, '#d8d0c0'); R(g, 26, 62, 120, 1, '#d8d0c0'); R(g, 26, 68, 80, 1, '#d8d0c0'); box(g, 132, 20, 22, 12, '#c0563a'); T(g, 'IN', 143, 24, '#fff', { align: 'c' }); },
+    good: r => 'TO ' + r.l[1] + '. ON ITS WAY.', bad: r => 'THAT ONE IS ' + r.l[1] });
+}
+
 function excess(E, ctx) {
   return dial(E, { n: 3, time: 16, cap: 'We pay the repair bill less the excess. Set the payment.',
     make() { const bill = K.irnd(12, 90) * 10, ex = K.pick(ctx.level >= 2 ? [50, 100, 150, 250] : [50, 100]), target = Math.max(0, bill - ex); return { bill, ex, target, v: Math.max(0, bill + K.pick([-150, -20, 0, 30])), step: 10, lo: 0, tol: 20, ok: 'PAY' }; },
@@ -86,6 +95,7 @@ const SPEC = {
     cover: { title: 'The Policy', hint: 'Covered or excluded? The words decide.', tier: 1, teach: { by: 'dov_marsh', lines: ['Read what the claim is for, on the yellow note.', 'Find that word on the policy.', 'Under WE COVER: covered. Under the other: excluded.'] }, make: cover },
     photos: { title: 'The Photograph', hint: 'Tap the photo that matches what they said.', tier: 1, teach: { by: 'fenwick_file', lines: ['They tell you... what happened.', 'Four photographs came in the envelope.', 'Tap the one... that shows it.'] }, make: photos },
     excess: { title: 'The Payment', hint: 'Repair bill less the excess.', tier: 1, teach: { by: 'pilar_osprey', lines: ['Take the repair bill.', 'Take off the excess: that part is theirs.', 'Use - and + to what is left, then PAY.'] }, make: excess },
+    intake: { title: 'The Morning Post', hint: 'Read the first line. Tap the desk it goes to.', tier: 1, teach: { by: 'fenwick_file', lines: ['Read the first line... of the letter.', 'Cars and vans: MOTOR. Roofs and pipes: PROPERTY.', 'Anything taken... is THEFT. Tap the desk.'] }, make: intake },
     sketch: { title: 'The Site Sketch', hint: 'Drag the car to where the statement puts it.', tier: 2, teach: { by: 'fenwick_file', lines: ['North is at the top... always.', 'Read which side they say they stopped.', 'Drag the car... onto that ring.'] }, make: sketch },
     story: { title: 'Statement Against File', hint: 'Tap the line that does not agree.', tier: 2, teach: { by: 'pilar_osprey', lines: ['Left: what they told us. Right: what we know.', 'A true story matches on every line.', 'Tap the one line that wobbles.'] }, make: story },
     offer: { title: 'The Fair Offer', hint: 'Hold. Let go inside the gold band.', tier: 3, teach: { by: 'dov_marsh', lines: ['Shut the door. Pick up the telephone.', 'Hold OFFER and the sum climbs.', 'Let go in the gold: not low, not lavish.'] }, make: offer },
@@ -94,6 +104,7 @@ const SPEC = {
   shift: (level, h) => officeShift(h, { piece: 'The storm claims have all come in at once',
     ph: [['open', 'The overnight box', 'Dov: "Somebody had a bad night. Let us see who."'], ['morning', 'The morning calls', 'Pilar: "Line two is Mr. Tremblay. It is always Mr. Tremblay."'], ['midday', 'Before lunch', 'Fenwick: "The files... do not... file themselves."'], ['rush', 'The afternoon rush', 'Dov: "Everybody wants paying before the weekend. So would I."'], ['close', 'Files away', 'Pilar: "Lock the cabinet. Other people\'s worst days are in there."']],
     g: { a: { task: 'read_policy', game: 'cover', titles: ['Is it covered?', 'A claim from Birch Lane', 'Mr. Tremblay: an umbrella'] }, g: { task: 'match_photo', game: 'photos', any: 1, titles: ['An envelope of photographs', 'Which picture is it?', 'Photographs from the scene'] }, b: { task: 'take_excess', game: 'excess', titles: ['Work out the payment', 'The garage has sent a bill', 'Bill in, payment out'] },
+      h: { task: 'sort_post', game: 'intake', any: 1, titles: ['The morning post is in', 'Letters for the right desks', 'The second post'] },
       c: { task: 'site_sketch', game: 'sketch', titles: ['Sketch the crossing', 'Where did the car stop?', 'A sketch for the file'] }, d: { task: 'test_story', game: 'story', any: 1, titles: ['This story wobbles', 'Statement against the file', 'Pilar has a feeling'] },
       e: { task: 'make_offer', game: 'offer', titles: ['The offer: shut your door'] }, f: { task: 'big_review', game: 'timeline', titles: ['The review of the Quay Street claim'] } },
     fill: { task: 'file_claims', titles: ['File the closed claims', 'Stamp and file', 'The out-tray'] } }),
@@ -102,6 +113,7 @@ const SPEC = {
 };
 
 const BYE = {
+  intake: ['Fenwick: "Every letter... on the right desk. Good."', 'Fenwick: "Motor... is not Property. It will sit there... a week."'],
   cover: ['Dov: "The words decided, and you read them right."', 'Dov: "Read the policy, not your feelings. Again."'],
   photos: ['Fenwick: "That is... the one. On file."', 'Fenwick: "No... that is somebody else\'s... window."'],
   excess: ['Pilar: "Right to the ten. Nobody can argue."', 'Pilar: "Bill, less excess. You paid their part too."'],

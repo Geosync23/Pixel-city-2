@@ -5,7 +5,7 @@
 // bank and a toy shop). Tier 2 (Copywriter) meets the client: "make the logo bigger" (to the size he asked for, by the percentage, without wrecking the page) and
 // the thirty-second radio spot (which line goes so that it runs to time). Tier 3 (Senior copywriter) has an office and a pitch room: the rewrite with the door shut
 // (shorter, and the fact still in it), and the pitch, where the whole room waits on how long you can hold the pause.
-import { pick, dial, hold, meter, paper, officeShift, officeGoals, K, R, box, INK, GOOD, BAD, GOLD, T } from './_office_kit.js';
+import { pick, dial, drag, hold, meter, paper, officeShift, officeGoals, K, R, box, INK, GOOD, BAD, GOLD, T } from './_office_kit.js';
 import { withBye } from './_librarian_base.js';
 
 const RED = '#c0563a', PROD = [['MUSTARD', ['DUNMORE MUSTARD BITES BACK', 'A SANDWICH DESERVES BETTER THAN THIS', 'HOT'], 28], ['FERRY', ['THE FERRY: TWENTY MINUTES OF SEA', 'WHY DRIVE ROUND WHEN YOU CAN SAIL ACROSS THE BAY', 'BOATS ARE NICE'], 34], ['BAKERY', ['BRUNO BAKES AT FOUR SO YOU NEED NOT', 'BREAD', 'OUR BAKERY HAS BEEN BAKING BREAD FOR YEARS AND YEARS'], 36],
@@ -35,9 +35,17 @@ function tone(E, ctx) {
     good: r => 'THE ' + VOICE[r.k][0] + '. YOU CAN HEAR IT.', bad: r => 'THAT IS THE ' + VOICE[r.k][0] });
 }
 
+function setline(E, ctx) {
+  return drag(E, { n: 3, time: 11, cap: 'Otis has left a gap in the layout. Drag the headline into it, square in the box.',
+    make() { const to = [K.irnd(50, 130), K.pick([26, 44, 62, 80])], w = 64; return { to, w, p: [K.irnd(40, 140), to[1] > 50 ? 24 : 92], tol: ctx.level >= 3 ? 4 : 6, grab: 18 }; },
+    draw(g, r) { R(g, 0, 9, 180, 101, '#3a3644'); paper(g, 10, 12, 160, 92); const [tx, ty] = r.to, w = r.w; box(g, 18, 18, 30, 30, '#e8c06a'); T(g, 'D', 33, 30, INK, { align: 'c' }); for (let y = 54; y < 98; y += 6) if (Math.abs(y - ty) > 9) R(g, 18, y, 140, 2, '#d8d0c0');
+      R(g, tx - w / 2, ty - 6, w, 1, RED); R(g, tx - w / 2, ty + 6, w, 1, RED); R(g, tx - w / 2, ty - 6, 1, 13, RED); R(g, tx + w / 2, ty - 6, 1, 13, RED); box(g, r.p[0] - w / 2 + 2, r.p[1] - 4, w - 4, 9, r.held ? GOLD : '#2a2733'); T(g, 'IT BITES BACK', r.p[0], r.p[1] - 2, r.held ? INK : '#fff', { align: 'c' }); },
+    good: () => 'SQUARE IN THE BOX', bad: () => 'CROOKED. OTIS WILL SIGH.' });
+}
+
 function logo(E, ctx) {
   return dial(E, { n: 3, time: 16, cap: '"Make the logo bigger." By exactly what he asked: not a point more.',
-    make() { const base = K.pick([20, 30, 40]), pct = K.pick(ctx.level >= 3 ? [25, 50, 75] : [50, 100]), target = base * (1 + pct / 100); return { base, pct, target, v: base, step: 5, lo: 10, hi: 90, tol: 5, ok: 'SHOW' }; },
+    make() { const base = K.pick(ctx.level >= 3 ? [20, 40] : [20, 30, 40]), pct = K.pick(ctx.level >= 3 ? [25, 50, 75] : [50, 100]), target = base * (1 + pct / 100); return { base, pct, target, v: base, step: 5, lo: 10, hi: 90, tol: 5, ok: 'SHOW' }; },
     draw(g, r) { R(g, 0, 9, 180, 101, '#f4ecd8'); paper(g, 6, 12, 92, 72); const s = Math.round(r.v * .55); box(g, 12, 18, s, s, '#e8c06a'); T(g, 'D', 12 + s / 2, 18 + s / 2 - 2, INK, { align: 'c' }); if (18 + s < 74) { R(g, 12, Math.max(22 + s, 58), 80, 2, '#b8b0a0'); R(g, 12, Math.max(27 + s, 63), 62, 2, '#b8b0a0'); R(g, 12, Math.max(32 + s, 68), 74, 2, '#b8b0a0'); } if (s > 46) T(g, 'NO ROOM FOR WORDS', 52, 76, BAD, { align: 'c' });
       K.face(g, 124, 14, 77, r.v >= r.target ? 1 : -1); T(g, 'DUNMORE', 140, 16, INK); K.para(g, '"' + r.pct + '% BIGGER."', 104, 30, 18, RED); T(g, 'WAS ' + r.base, 104, 46, '#8a8272'); T(g, 'NOW ' + r.v, 104, 56, INK, { s: 2 }); },
     good: r => r.target + '. HE IS HAPPY. SO IS THE PAGE.', bad: r => r.base + ' PLUS ' + r.pct + '% IS ' + r.target });
@@ -85,6 +93,7 @@ const SPEC = {
     fit: { title: 'The Headline', hint: 'Names the product and fits the box.', tier: 1, teach: { by: 'otis_clear', lines: ['The box holds so many letters. No more.', 'The number on each line is its length.', 'Pick the one that fits and names the product.'] }, make: fit },
     typo: { title: 'The Proof', hint: 'Tap the word that is spelled wrong.', tier: 1, teach: { by: 'pim_account', lines: ['It goes to the printer tonight.', 'Read every word, letter by letter.', 'Tap the one that is wrong. Please. I beg you.'] }, make: typo },
     tone: { title: 'Whose Voice?', hint: 'Tap the client the line was written for.', tier: 1, teach: { by: 'cleo_loud', lines: ['A BANK IS CALM. A TOY SHOP SHOUTS.', 'READ THE LINE OUT LOUD IN YOUR HEAD.', 'TAP THE CLIENT WHO WOULD SAY IT.'] }, make: tone },
+    setline: { title: 'Set the Line', hint: 'Drag the headline into the red box.', tier: 1, teach: { by: 'otis_clear', lines: ['The red box is where the headline goes.', 'Drag the dark strip with the words into it.', 'Let go when it sits square inside.'] }, make: setline },
     logo: { title: 'Make the Logo Bigger', hint: 'Bigger by exactly the percentage.', tier: 2, teach: { by: 'otis_clear', lines: ['He names a percentage. Work it out.', 'Use - and + to that size. No further.', 'Too big and there is no room for your words.'] }, make: logo },
     trim: { title: 'Thirty Seconds', hint: 'Tap the one line to cut.', tier: 2, teach: { by: 'pim_account', lines: ['Top right: how long it runs now.', 'One line is exactly the overrun. Cut that one.', 'Never the name. Never where to buy it.'] }, make: trim },
     rewrite: { title: 'More Punch', hint: 'Shorter, with the fact still in it.', tier: 3, teach: { by: 'cleo_loud', lines: ['SHUT THE DOOR. READ THE FACT AT THE TOP.', 'ONE REWRITE IS SHORT AND KEEPS THE FACT.', 'ONE SHOUTS AND SAYS NOTHING. NOT THAT ONE.'] }, make: rewrite },
@@ -93,6 +102,7 @@ const SPEC = {
   shift: (level, h) => officeShift(h, { piece: 'Mr. Dunmore is in reception. Unannounced.',
     ph: [['open', 'Coffee and briefs', 'Cleo: "GOOD MORNING. WHO HAS AN IDEA. ANYBODY. ANYTHING."'], ['morning', 'First drafts', 'Otis: "I have drawn the box. Now somebody has to fill it."'], ['midday', 'Before lunch', 'Pim: "The client rang. Then he rang again to check I got the first call."'], ['rush', 'The afternoon deadline', 'Cleo: "IT GOES TO THE PRINTER AT SIX. AS IT IS."'], ['close', 'Pens down', 'Otis: "Good lines today. I only crossed out two of them."']],
     g: { a: { task: 'write_headline', game: 'fit', titles: ['A headline for the quarter page', 'Otis has drawn a small box', 'The poster needs a line'] }, g: { task: 'proof_line', game: 'typo', any: 1, titles: ['Proof it before it prints', 'Pim cannot look at it again', 'The proof from the printer'] }, b: { task: 'find_voice', game: 'tone', titles: ['Whose voice is this?', 'Sort the drafts by client', 'The lines got mixed up'] },
+      h: { task: 'set_line', game: 'setline', titles: ['Set the line in Otis\'s layout', 'The headline needs placing', 'Paste-up for the quarter page'] },
       c: { task: 'bigger_logo', game: 'logo', any: 1, titles: ['Mr. Dunmore has a note', '"Make the logo bigger"', 'The mustard man, line one'] }, d: { task: 'radio_spot', game: 'trim', titles: ['The radio spot runs long', 'Thirty seconds, not thirty-four', 'Cut it to time'] },
       e: { task: 'rewrite_line', game: 'rewrite', titles: ['"More punch": shut your door'] }, f: { task: 'the_pitch', game: 'pitch', titles: ['The pitch: the pitch room is waiting'] } },
     fill: { task: 'file_proofs', titles: ['File the old proofs', 'Proofs to the plan chest', 'Tidy the reference shelf'] } }),
@@ -101,6 +111,7 @@ const SPEC = {
 };
 
 const BYE = {
+  setline: ['Otis: "Square in the box. I could not have placed it better."', 'Otis: "It is crooked. I will know. I always know."'],
   fit: ['Otis: "It fits my box. I did not have to redraw anything."', 'Otis: "Too long, or it sells nothing. The box does not stretch."'],
   typo: ['Pim: "Caught. I can breathe again. Thank you."', 'Pim: "It printed. Ten thousand copies. I need to sit down."'],
   tone: ['Cleo: "YES. YOU CAN HEAR WHO IS TALKING."', 'Cleo: "A BANK DOES NOT SAY WHEEE. LISTEN HARDER."'],

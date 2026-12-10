@@ -69,20 +69,22 @@ export function paper(g, x, y, w, h, title, col) { R(g, x + 1, y + 1, w, h, '#00
  *  c = { ph: [[id, name, say] x 5], g: { a..f: { task, game, any?, titles: [...] } }, fill: { task, name?, titles }, piece: title of the tier 1-2 set piece ticket }
  *  Tier 3 does its two games (e, f) at the desk of your own office and in the boardroom; the stream takes turns so that no game crowds the day. */
 export function officeShift(h, c) {
-  const s = h.s, t = h.tier, G2 = c.g, tk = (k, title) => ({ title: title || K.pick(G2[k].titles), steps: [s(G2[k].task, Object.assign({ game: G2[k].game }, G2[k].any ? { any: 1 } : null))] });
-  const pool = ['a', 'g', 'b'].concat(t >= 2 ? ['c', 'd'] : []); let n = K.irnd(0, 3); const turn = () => tk(pool[n++ % pool.length]);
-  const fill = id => ({ id, filler: 1, make: () => ({ title: K.pick(c.fill.titles), steps: [s(c.fill.task, Object.assign({ any: 1 }, c.fill.name ? { name: c.fill.name } : null))] }) });
+  const s = h.s, t = h.tier, G2 = c.g;   /* a, g, b, h: tier 1 (four different things in the first week); c, d: tier 2; e, f: tier 3 */
+  const tk = (k, title) => ({ title: title || K.pick(G2[k].titles), steps: [s(G2[k].task, Object.assign({ game: G2[k].game }, G2[k].any ? { any: 1 } : null))] });
+  const pool = K.shuffle(['a', 'g', 'b', 'h'].concat(t >= 2 ? ['c', 'd'] : [])); let n = 0; const turn = () => tk(pool[n++ % pool.length]);
+  /* REAL-PLAY (lane B): a quiet moment is mostly one more piece of real work (the games take turns); only every fourth is plain tidying */
+  let fq = K.irnd(0, 3); const fill = id => ({ id, filler: 1, make: () => (++fq % 4 ? turn() : { title: K.pick(c.fill.titles), steps: [s(c.fill.task, Object.assign({ any: 1 }, c.fill.name ? { name: c.fill.name } : null))] }) });
   const P = (k, must, stream) => ({ id: c.ph[k][0], name: c.ph[k][1], share: [.15, .23, .2, .27, .15][k], say: c.ph[k][2], must: must.filter(Boolean), stream: stream.filter(Boolean) });
   return [
     P(0, [{ id: 'a', make: () => tk('a') }, { id: 'g', make: () => tk('g') }], [fill('f0')]),
-    P(1, [{ id: 'm', par: true, make: () => tk(t >= 2 ? 'c' : 'b') }], [{ id: 'st', every: [30, 40], first: 8, make: turn }, fill('f1')]),
-    P(2, [t >= 3 ? { id: 'e', par: true, make: () => tk('e') } : { id: 'd', par: true, make: () => tk(t >= 2 ? 'd' : 'g') }, t >= 3 && { id: 'd', par: true, make: () => tk('d') }], [{ id: 'st', every: [44, 58], first: 26, make: turn }, fill('f2')]),
-    P(3, [t >= 3 ? { id: 'f', par: true, make: () => tk('f') } : { id: 'piece', par: true, make: () => ({ title: c.piece, steps: [s(G2.a.task, { game: G2.a.game, plus: 1 }), s(G2.b.task, Object.assign({ game: G2.b.game, plus: 1 }, G2.b.any ? { any: 1 } : null))] }) }], [{ id: 'st', every: [24, 32], first: 10, make: turn }, fill('f3')]),
-    P(4, [{ id: 'b', make: () => tk('b') }, { id: 'g', make: () => tk('g') }], [fill('f4')]),
+    P(1, [{ id: 'm', par: true, make: () => tk(t >= 2 ? 'c' : 'b') }], [{ id: 'st', every: [44, 56], first: 12, make: turn }, fill('f1')]),
+    P(2, [t >= 3 ? { id: 'e', par: true, make: () => tk('e') } : { id: 'd', par: true, make: () => tk(t >= 2 ? 'd' : 'h') }, t >= 3 && { id: 'd', par: true, make: () => tk('d') }], [{ id: 'st', every: [56, 70], first: 30, make: turn }, fill('f2')]),
+    P(3, [t >= 3 ? { id: 'f', par: true, make: () => tk('f') } : { id: 'piece', par: true, make: () => ({ title: c.piece, steps: [s(G2.a.task, { game: G2.a.game, plus: 1 }), s(G2.b.task, Object.assign({ game: G2.b.game, plus: 1 }, G2.b.any ? { any: 1 } : null))] }) }], [{ id: 'st', every: [36, 46], first: 12, make: turn }, fill('f3')]),
+    P(4, [{ id: 'b', make: () => tk('b') }, { id: 'g', make: () => tk('h') }], [fill('f4')]),
   ];
 }
 /** the common goals: g = { a..f: game id }, names = { a..f: goal text }, plus the two lists */
-export function officeGoals(ids, tx, open, close) {
+export function officeGoals(ids, tx, open, close, early) {
   const one = (k, tier, bonus, min) => ({ id: ids[k], tier, text: tx[k], bonus, test: s => s.count(ids[k]) > 0 && s.min(ids[k]) >= min });
   return [{ id: 'day', text: tx.day, bonus: 5, test: s => s.games >= 6 && s.mean >= .85 }, one('a', undefined, 3, .85), one('b', undefined, 3, .85),
     { id: 'lists', text: tx.lists, bonus: 3, test: s => s.phase(open).done >= s.phase(open).must && s.phase(close).must > 0 && s.phase(close).done >= s.phase(close).must },

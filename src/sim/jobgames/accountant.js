@@ -36,6 +36,14 @@ function tin(E, ctx) {
     good: r => '$' + r.target.toFixed(2) + '. TIN AND SLIP AGREE.', bad: r => 'THE TIN HOLDS $' + r.target.toFixed(2) });
 }
 
+const NUMW = { 12: 'TWELVE', 15: 'FIFTEEN', 30: 'THIRTY', 40: 'FORTY', 50: 'FIFTY', 60: 'SIXTY', 80: 'EIGHTY', 90: 'NINETY' };
+function cheques(E, ctx) {
+  return pick(E, { n: 4, time: 11, cap: 'Bank the cheques. One cannot be banked: its words and its figures disagree. Tap it.',
+    make() { const v = K.sample(Object.keys(NUMW).map(Number), 3), bad = K.irnd(0, 2), fig = v.map((x, k) => (k === bad ? x + K.pick(x >= 30 ? [10, -10, 5] : [1, 10]) : x)); return { v, fig, bad, opts: v.map((x, k) => ({ r: [8, 16 + k * 30, 164, 27], ok: k === bad })) }; },
+    draw(g, r, S) { R(g, 0, 9, 180, 101, '#2f5a4a'); r.opts.forEach((q, k) => { const [x, y] = q.r; box(g, x, y, 164, 27, S.fb > 0 && q.ok ? '#f4c8c0' : '#eef4e8'); T(g, 'PAY PENNY & CO.', x + 4, y + 3, '#8a8272'); T(g, NUMW[r.v[k]] + ' DOLLARS ONLY', x + 4, y + 12, INK); box(g, x + 118, y + 6, 42, 15, '#fff'); T(g, '$' + r.fig[k], x + 139, y + 11, INK, { align: 'c' }); }); },
+    good: () => 'CAUGHT. BACK TO THE CLIENT.', bad: r => NUMW[r.v[r.bad]] + ' IS NOT $' + r.fig[r.bad] });
+}
+
 function ledger(E, ctx) {
   const AC = ['RENT', 'FLOUR', 'WAGES', 'VAN', 'POSTAGE', 'INSURANCE', 'SALES', 'TILL FLOAT'];
   return pick(E, { n: 3, time: 16, cap: 'The books will not balance. Tap the line where the two sides disagree.',
@@ -89,6 +97,7 @@ const SPEC = {
     receipts: { title: 'The Shoebox', hint: 'Tap the column the receipt belongs in.', tier: 1, teach: { by: 'cordelia_penny', lines: ['Read who it is from and what it was for.', 'Taxi and train: TRAVEL. Food: MEALS. Things: OFFICE.', 'A toy or a pub round is NOT OURS. Back in the box.'] }, make: receipts },
     tape: { title: 'Add the Tape', hint: 'Add the column. Tap the right total.', tier: 1, teach: { by: 'nils_ledger', lines: ['Add the tape top to bottom, once.', 'Three totals are offered. Only one is yours.', 'Check the last digit first: it rarely lies.'] }, make: tape },
     tin: { title: 'The Petty Cash Tin', hint: 'Count the notes and coins. Set the total.', tier: 1, teach: { by: 'agatha_penny', lines: ['Count the tens, the fives, then the ones.', 'Use - and + until the total is what you counted.', 'Then SLIP. The tin and the slip must agree.'] }, make: tin },
+    cheques: { title: 'Bank the Cheques', hint: 'Tap the cheque whose words and figures disagree.', tier: 1, teach: { by: 'cordelia_penny', lines: ['Each cheque says the sum in words and in figures.', 'On two of them the words and the figures agree.', 'Tap the one where they do not. It goes back.'] }, make: cheques },
     ledger: { title: 'The Ledger', hint: 'Tap the line where debit and credit disagree.', tier: 2, teach: { by: 'nils_ledger', lines: ['Every line has a debit and a credit.', 'They must be the same number.', 'Tap the one line where they are not.'] }, make: ledger },
     invoice: { title: 'Invoice Against Order', hint: 'Tap the invoice line that does not match the order.', tier: 2, teach: { by: 'cordelia_penny', lines: ['The order is what we agreed. Left side.', 'The invoice is what they want. Right side.', 'One line was changed. Tap it.'] }, make: invoice },
     close: { title: 'The Month-End Close', hint: 'Bank, accruals, trial balance, review, lock.', tier: 3, teach: { by: 'agatha_penny', lines: ['Shut your door. The close wants quiet.', 'Bank first. Then accruals. Then the trial balance.', 'Review it. Only then lock the month.'] }, make: close },
@@ -98,6 +107,7 @@ const SPEC = {
     ph: [['open', 'Coats off', 'Agatha: "Good morning. The kettle, then the books."'], ['morning', 'The morning post', 'Cordelia: "Three envelopes and a shoebox. It is always a shoebox."'], ['midday', 'Before lunch', 'Nils: "A ledger does not balance itself. I have waited."'], ['rush', 'The afternoon pile', 'Agatha: "Everybody remembers their accountant at four o\'clock."'], ['close', 'Covers on', 'Nils: "Cover the machine. It has worked harder than you."']],
     g: { a: { task: 'sort_receipts', game: 'receipts', titles: ['Bruno\'s shoebox', 'A carrier bag of receipts', 'The florist\'s envelope'] }, b: { task: 'add_tape', game: 'tape', titles: ['Add up the petty cash', 'A tape for the fishmonger', 'Tot up the week'] },
       g: { task: 'count_tin', game: 'tin', titles: ['Agatha wants the tin counted', 'Petty cash, before anybody borrows', 'The tin and the slip'] },
+      h: { task: 'bank_cheques', game: 'cheques', any: 1, titles: ['Cheques for the bank', 'The morning cheques', 'Bruno has paid. Check it.'] },
       c: { task: 'balance_ledger', game: 'ledger', titles: ['The bakery ledger is out', 'Out by something, somewhere', 'Nils cannot find it either'] }, d: { task: 'check_invoice', game: 'invoice', any: 1, titles: ['An invoice from the mill', 'This invoice looks keen', 'Check it against the order'] },
       e: { task: 'month_close', game: 'close', titles: ['Month-end: shut your door'] }, f: { task: 'set_reserve', game: 'reserve', titles: ['The reserve, before they spend it'] } },
     fill: { task: 'file_papers', titles: ['File the morning', 'Papers to the cabinet', 'A quiet minute with the files'] } }),
@@ -106,6 +116,7 @@ const SPEC = {
 };
 
 const BYE = {
+  cheques: ['Cordelia: "Caught. The bank would have bounced it on Friday."', 'Cordelia: "That one was fine. The wrong one is in the bag."'],
   tin: ['Agatha: "Tin and slip agree. That is all I ever ask of a tin."', 'Agatha: "Count it again. Somebody owes that tin a fiver."'],
   receipts: ['Cordelia: "Every one in its column. Bruno will not believe it."', 'Cordelia: "The robot was not a business expense. Nice try, Bruno."'],
   tape: ['Nils: "Added once, and right. That is the whole art."', 'Nils: "Add it again. Slowly. The machine does not mind."'],

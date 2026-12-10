@@ -35,6 +35,14 @@ function seat(E, ctx) {
     good: () => 'EXACTLY THE SEAT THEY WANTED', bad: r => 'THEY ASKED FOR ' + r.ask });
 }
 
+function fare(E, ctx) {
+  return dial(E, { n: 3, time: 16, cap: 'Add up the fare. Adults pay full, children pay half. Set the total.',
+    make() { const full = K.pick([20, 30, 40, 60]), ad = K.irnd(1, 3), ch = K.irnd(ctx.level >= 2 ? 1 : 0, 3), target = ad * full + ch * full / 2; return { full, ad, ch, target, v: Math.max(0, target + K.pick([-30, -20, 10, 20])), step: 10, lo: 0, tol: 10, ok: 'TICKET' }; },
+    draw(g, r) { R(g, 0, 9, 180, 101, PUR); paper(g, 8, 13, 164, 70, 'FARE TABLE', '#3a2a5a'); T(g, 'ADULT', 14, 28, '#8a8272'); T(g, '$' + r.full, 166, 28, INK, { align: 'r' }); T(g, 'CHILD', 14, 37, '#8a8272'); T(g, 'HALF', 166, 37, INK, { align: 'r' }); R(g, 14, 45, 152, 1, INK);
+      for (let k = 0; k < r.ad; k++) K.face(g, 14 + k * 16, 49, 300 + k * 7, 0); for (let k = 0; k < r.ch; k++) { box(g, 70 + k * 14, 53, 9, 9, '#f2c230'); T(g, 'C', 74 + k * 14, 55, INK, { align: 'c' }); } T(g, r.ad + ' ADULT' + (r.ad > 1 ? 'S' : '') + (r.ch ? ', ' + r.ch + ' CHILD' + (r.ch > 1 ? 'REN' : '') : ''), 14, 68, INK); T(g, 'TOTAL', 8, 88, '#e8dcf4'); T(g, '$' + r.v, 40, 86, '#fff', { s: 2 }); },
+    good: r => '$' + r.target + '. TICKETS PRINTED.', bad: r => 'THE FARE IS $' + r.target });
+}
+
 function budget(E, ctx) {
   return dial(E, { n: 3, time: 18, cap: 'Take the fares off the budget. How many whole nights does the rest buy?',
     make() { const hotel = K.pick([60, 80, 90, 120]), fares = K.irnd(2, 6) * 50, nights = K.irnd(2, 7), budget2 = fares + hotel * nights + K.pick([0, 10, 30, hotel - 10]), target = Math.floor((budget2 - fares) / hotel); return { hotel, fares, budget: budget2, target, v: Math.max(1, target + K.pick([-2, -1, 1, 2])), step: 1, lo: 1, hi: 12, tol: 1, ok: 'BOOK' }; },
@@ -85,6 +93,7 @@ const SPEC = {
     connect: { title: 'The Connection', hint: 'Earliest departure they can make.', tier: 1, teach: { by: 'ansel_rail', lines: ['Add the changing time to the arrival.', 'A train before that leaves without them.', 'Tap the earliest one after it.'] }, make: connect },
     papers: { title: 'The Papers', hint: 'Zone on the rule card, then what to carry.', tier: 1, teach: { by: 'dotty_visa', lines: ['The yellow card says which zone, pet.', 'Find that zone on the rule card.', 'Tap what it says under it. That is all.'] }, make: papers },
     seat: { title: 'The Seat', hint: 'Drag the tag to the seat they asked for.', tier: 1, teach: { by: 'dotty_visa', lines: ['Front of the coach is at the top.', 'Windows are the outside seats: W.', 'Drag their tag onto the seat they asked for.'] }, make: seat },
+    fare: { title: 'The Fare', hint: 'Adults full, children half. Set the total.', tier: 1, teach: { by: 'ansel_rail', lines: ['The table gives the adult fare. A child pays half.', 'Count the adults and the children in the party.', 'Use - and + to the total. Then TICKET.'] }, make: fare },
     budget: { title: 'The Budget', hint: 'Budget less fares, divided by the nightly rate.', tier: 2, teach: { by: 'wren_faraway', lines: ['Take the fares off the budget first.', 'Use - and + until the cost turns green.', 'The MOST nights that stay green. Then BOOK.'] }, make: budget },
     route: { title: 'The Coast Route', hint: 'From the flag, along the coast, in order.', tier: 2, teach: { by: 'ansel_rail', lines: ['Find the flag: the trip starts there.', 'Tap the nearest town, then the next along.', 'Never go back past a town you have done.'] }, make: route },
     family: { title: 'Five Opinions', hint: 'Tap the plan that grants the most wishes.', tier: 3, teach: { by: 'wren_faraway', lines: ['Along the top: what each of them wants.', 'Each plan lists three things for the day.', 'Tap the plan with the most of their wishes.'] }, make: family },
@@ -93,6 +102,7 @@ const SPEC = {
   shift: (level, h) => officeShift(h, { piece: 'A school party of forty, all at once',
     ph: [['open', 'Brochures out', 'Wren: "Good morning! Somebody is going somewhere today because of us."'], ['morning', 'The morning walk-ins', 'Dotty: "Kettle\'s on, pet. Mr. Pemberton is here about his trip again."'], ['midday', 'Before lunch', 'Ansel: "The 12:10 is the 12:14 this week. Engineering works. I have a list."'], ['rush', 'The afternoon rush', 'Wren: "Everybody books their summer at four o\'clock on a wet Tuesday."'], ['close', 'Timetables shut', 'Dotty: "Brochures straight, pet. Then home."']],
     g: { a: { task: 'find_connection', game: 'connect', titles: ['Will they make the connection?', 'A change at Marlow Junction', 'The onward train'] }, g: { task: 'check_papers', game: 'papers', any: 1, titles: ['What must they carry?', 'Papers for the Okonkwos', 'Check it on the rule card'] }, b: { task: 'book_seat', game: 'seat', titles: ['A seat by the window, please', 'Seat the honeymooners', 'They asked for the front'] },
+      h: { task: 'work_fare', game: 'fare', titles: ['Tickets for a family', 'What is the fare?', 'A party for the coast line'] },
       c: { task: 'do_budget', game: 'budget', titles: ['How many nights will it buy?', 'A week on a weekend\'s money', 'The budget for the Hills'] }, d: { task: 'plan_route', game: 'route', any: 1, titles: ['Route the coast tour', 'Never the same mile twice', 'Ansel wants to check your route'] },
       e: { task: 'rescue_call', game: 'rescue', titles: ['A cancelled flight: shut your door'] }, f: { task: 'family_plan', game: 'family', titles: ['A family of five, at the big table'] } },
     fill: { task: 'stock_brochures', titles: ['Straighten the brochures', 'Brochures for the rack', 'The timetable shelf'] } }),
@@ -101,6 +111,7 @@ const SPEC = {
 };
 
 const BYE = {
+  fare: ['Ansel: "Right to the dollar. I checked it against the table."', 'Ansel: "Children are half. You charged the baby full fare."'],
   connect: ['Ansel: "They will make it with four minutes to spare."', 'Ansel: "They are on a platform, watching it leave."'],
   papers: ['Dotty: "Right papers, pet. Nobody turned back at the border."', 'Dotty: "Oh, pet. They will be stopped at the quay."'],
   seat: ['Dotty: "Exactly where they asked. They will remember that."', 'Dotty: "She wanted the window, pet. She said twice."'],

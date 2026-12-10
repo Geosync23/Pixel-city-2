@@ -35,6 +35,14 @@ function symbols(E, ctx) {
     good: r => 'A ' + SYM[r.k][0] + '. YES.', bad: r => 'THAT IS A ' + SYM[r.k][0] });
 }
 
+function dims(E, ctx) {
+  return dial(E, { n: 3, time: 16, cap: 'One dimension is missing. The parts must add up to the whole wall. Set it.',
+    make() { const a = K.irnd(8, 30) * 10, b = K.irnd(8, 30) * 10, c = K.irnd(8, 30) * 10, miss = K.irnd(0, 2), P = [a, b, c]; return { P, miss, tot: a + b + c, target: P[miss], v: Math.max(10, P[miss] + K.pick([-40, -20, 20, 30])), step: 10, lo: 10, tol: 10, ok: 'WRITE' }; },
+    draw(g, r) { grid(g); const x0 = 14, W = 152, sc = W / r.tot; let x = x0; R(g, x0, 40, W, 3, LINE); R(g, x0, 34, 1, 14, LINE); r.P.forEach((v, k) => { const w = v * sc; R(g, Math.round(x + w), 34, 1, 14, LINE); T(g, k === r.miss ? '?' : v, x + w / 2, 26, k === r.miss ? GOLD : LINE, { align: 'c' }); x += w; });
+      R(g, x0, 56, W, 1, LINE); R(g, x0, 53, 1, 7, LINE); R(g, x0 + W, 53, 1, 7, LINE); T(g, 'WHOLE WALL ' + r.tot + ' CM', 90, 62, '#fff', { align: 'c' }); T(g, 'MISSING', 8, 78, LINE); T(g, r.v + ' CM', 8, 86, '#fff', { s: 2 }); },
+    good: r => r.target + ' CM. THE CHAIN CLOSES.', bad: r => 'THE MISSING PART IS ' + r.target + ' CM' });
+}
+
 function stairs(E, ctx) {
   return dial(E, { n: 3, time: 18, cap: 'Add steps until no riser is higher than the limit. As few steps as will do.',
     make() { const H = K.pick([252, 270, 280, 300, 315]), max = ctx.level >= 3 ? K.pick([17, 18]) : 18, target = Math.ceil(H / max); return { H, max, target, v: target + K.pick([-4, -3, 2, 3]), step: 1, lo: 8, hi: 22, tol: 1, ok: 'BUILD' }; },
@@ -86,6 +94,7 @@ const SPEC = {
     trace: { title: 'The Wall', hint: 'Drag the wall\'s end to the gold point.', tier: 1, teach: { by: 'magda_plan', lines: ['The gold ring is where the brief wants the wall.', 'Drag the white end of the line onto it.', 'Let go when it sits on the point.'] }, make: trace },
     scale: { title: 'To Scale', hint: 'Metres x 1000, divided by the scale.', tier: 1, teach: { by: 'magda_plan', lines: ['At 1:50, one metre is 20 mm on paper.', 'At 1:100, one metre is 10 mm.', 'Use - and + to the right length, then DRAW.'] }, make: scale },
     symbols: { title: 'Read the Plan', hint: 'Name the symbol.', tier: 1, teach: { by: 'teo_lintel', lines: ['A quarter circle is a door and its swing.', 'Three thin lines in a wall: a window.', 'A row of bars with an arrow: stairs, going up.'] }, make: symbols },
+    dims: { title: 'The Missing Dimension', hint: 'The parts must add up to the whole. Set the missing one.', tier: 1, teach: { by: 'magda_plan', lines: ['A wall is drawn in three parts. One has no number.', 'The whole wall less the two you know is the third.', 'Use - and + to that number. Then WRITE.'] }, make: dims },
     stairs: { title: 'The Stair', hint: 'Fewest steps with no riser over the limit.', tier: 2, teach: { by: 'magda_plan', lines: ['Height divided by steps is the riser.', 'Add steps until the riser turns green.', 'Then stop: every extra step costs floor.'] }, make: stairs },
     clash: { title: 'Door Swings', hint: 'Tap the door that hits something.', tier: 2, teach: { by: 'teo_lintel', lines: ['The curve is where the door travels.', 'Nothing may stand inside that curve.', 'Tap the room where something does.'] }, make: clash },
     review: { title: 'The Review', hint: 'Brief and drawing: approve or send back.', tier: 3, teach: { by: 'iris_quoin', lines: ['Shut the door. Read the brief line by line.', 'Every number on the drawing must match.', 'One wrong: SEND BACK. All right: APPROVE.'] }, make: review },
@@ -94,6 +103,7 @@ const SPEC = {
   shift: (level, h) => officeShift(h, { piece: 'Mrs. Abernathy has had another idea',
     ph: [['open', 'Sharpen up', 'Magda: "Sharp pencil, clean hands. Then we draw."'], ['morning', 'On the board', 'Teo: "The model shop needs the walls by eleven. No pressure. Some pressure."'], ['midday', 'Before lunch', 'Iris: "Measure twice. Lunch once."'], ['rush', 'The afternoon issue', 'Iris: "The drawings go out at four. As they are."'], ['close', 'Pencils down', 'Magda: "Cover the board. Dust is the enemy of a line."']],
     g: { a: { task: 'draw_wall', game: 'trace', titles: ['A wall for the Abernathy house', 'Move the kitchen wall', 'The boundary line'] }, g: { task: 'to_scale', game: 'scale', titles: ['Scale the garden wall', 'How long on paper?', 'Teo needs it to scale'] }, b: { task: 'read_plan', game: 'symbols', any: 1, titles: ['Check the builder\'s copy', 'Label the survey', 'An old plan, no key'] },
+      h: { task: 'check_dims', game: 'dims', titles: ['A dimension is missing', 'Magda wants the chain closed', 'The survey has a gap'] },
       c: { task: 'fit_stair', game: 'stairs', titles: ['The stair will not fit', 'A grand staircase, she says', 'Stairs to the loft'] }, d: { task: 'door_swings', game: 'clash', any: 1, titles: ['Check the door swings', 'Something is in the way', 'The bathroom doors'] },
       e: { task: 'review_set', game: 'review', titles: ['Review: shut your door'] }, f: { task: 'client_walk', game: 'walk', titles: ['The client walk-through'] } },
     fill: { task: 'roll_plans', titles: ['Roll the old plans', 'Plans back in the tubes', 'Tidy the plan chest'] } }),
@@ -102,6 +112,7 @@ const SPEC = {
 };
 
 const BYE = {
+  dims: ['Magda: "The chain closes. A builder can trust that."', 'Magda: "It does not add up. A wall cannot be two lengths."'],
   trace: ['Magda: "On the point. A wall I can lean on."', 'Magda: "Off the point. Somebody\'s sofa will not fit."'],
   scale: ['Magda: "True to scale. The builder will thank you."', 'Magda: "Metres, a thousand, the scale. Again."'],
   symbols: ['Teo: "You read plans like a builder now."', 'Teo: "That was not a sink. Somebody will plumb a staircase."'],
