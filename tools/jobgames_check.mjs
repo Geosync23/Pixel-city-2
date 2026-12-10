@@ -61,9 +61,15 @@ async function demo(id, lvl, mode, shot) {
 }
 
 await boot();
-const info = await pg.evaluate(j => { const s = G.jobGames.spec(j); if (!s) return null; return { games: Object.keys(s.games).map(k => ({ id: k, tier: s.games[k].tier || 1, title: s.games[k].title, tall: !!s.games[k].tall })), tiers: s.tiers.map(t => t.name), goals: (s.goals || []).length, live: !!G.jobGames.live(j) }; }, job);
+const info = await pg.evaluate(j => { const s = G.jobGames.spec(j); if (!s) return null; return { games: Object.keys(s.games).map(k => ({ id: k, tier: s.games[k].tier || 1, title: s.games[k].title, tall: !!s.games[k].tall })), tiers: s.tiers.map(t => t.name), goals: (s.goals || []).length, live: !!G.jobGames.live(j),
+  /* ROUND 2 (docs/JOBS_OVERHAUL.md 9.1): the tutorial content */
+  noTeach: Object.keys(s.games).filter(k => { const t = s.games[k].teach; return !t || !t.by || !Array.isArray(t.lines) || t.lines.length < 2 || t.lines.length > 4 || t.lines.some(l => l.length > 64); }),
+  firstDay: !!(s.firstDay && s.firstDay.by && s.firstDay.hello && s.firstDay.phases), noWelcome: s.tiers.slice(1).filter(t => !t.welcome || !t.welcome.text).map(t => t.name) }; }, job);
 if (!info) { console.log(`no SPEC registered for "${job}" (registered: ${await pg.evaluate(() => G.jobGames.list().join(', '))})`); if (errs.length) console.log(errs.slice(0, 5).join('\n')); await br.close(); srv.close(); process.exit(1); }
 console.log(`${job}: ${info.games.length} games · tiers ${info.tiers.join(' / ')} · ${info.goals} goals`);
+const R2 = [info.noTeach.length ? 'games without a valid teach (by + 2-4 lines of at most 64 characters): ' + info.noTeach.join(', ') : '', info.firstDay ? '' : 'no SPEC.firstDay { by, hello, phases }', info.noWelcome.length ? 'no tier welcome: ' + info.noWelcome.join(', ') : ''].filter(Boolean);
+if (R2.length) console.log('  ROUND 2 tutorial content missing: ' + R2.join(' · ') + (process.argv.includes('--strict') ? '' : '   (a warning for now; --strict makes it a failure)'));
+if (R2.length && process.argv.includes('--strict')) FAIL('round 2 tutorial content: ' + R2.join(' · '));
 { const t = [1, 2, 3].map(n => info.games.filter(g => g.tier === n).length); if (info.games.length < 6) FAIL(`only ${info.games.length} games (6-8 wanted)`); if (t[0] < 3) FAIL(`tier 1 has ${t[0]} games (3+ wanted)`); if (t[1] < 2) FAIL(`tier 2 adds ${t[1]} games (2+ wanted)`); if (t[2] < 2) FAIL(`tier 3 adds ${t[2]} games (2+ wanted)`); if (info.goals < 5) FAIL(`${info.goals} goals (5+ wanted)`); }
 const only = val('game'), L = val('level') ? [+val('level')] : null;
 if (!has('nogames')) for (const g of info.games) {

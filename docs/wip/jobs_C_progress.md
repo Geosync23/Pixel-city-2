@@ -87,3 +87,9 @@
 - Rebalance (lane B, docs/wip/realplay_findings.md): reporter telephone tickets take turns (picture, brief, fact check) and come more often, the last must is a picture: headline 4 of 15 games at L3 (was 8 to 10); software_developer every second bug ticket is a check or a review: bug 4 of 19 at L2 (was 11 of 23); city_clerk every third window customer asks for a folder: counter 7, file 7, checkform 6 of 25; observatory_guide has late-arrival tickets: 17 games at L2 (was 15) and its shift now passes the check tool.
 - Closing lines: `withBye(SPEC, BYE)` in `_librarian_base.js`; every one of the 82 games has a good and a poor line from the cast (under 80 characters), written to the caption when the game is done. Seen in the browser for nurse chart, librarian returns, cinema thread.
 - Checks: `--noshift` ALL PASS for the 11 jobs (after the closing lines); bot shifts ALL PASS: nurse L3, librarian L3, teacher L3, city_clerk L3, reporter L2 + L3, software_developer L2, observatory_guide L2.
+
+## ROUND 2 (2026-12-10): the office building + five office jobs
+
+- Building: MERIDIAN TWIN TOWERS (218 5th Ave, downtown, `lobby:7`). Every downtown tower already has a lobby and nothing else (G.lobbies.census: none skipped), so the tower keeps its lobby (directory, reception, security gates, lifts) and its lifts now go somewhere: `meridian_open` (9th floor, the open floor: five small firms share it) and `meridian_top` (21st floor, the corner offices).
+- The five jobs (five firms, one floor): `accountant` (Pennywhistle & Daughters), `drafter` (Quoin & Lintel, architects), `claims_adjuster` (Osprey Mutual), `copywriter` (Loud & Clear), `trip_planner` (Far & Wide Travel).
+- The move: tiers 1-2 work at YOUR CUBICLE on 9; tier 3 (levels 3-4) at YOUR OFFICE on 21 (name on the door, one thing you choose, kept in the save).

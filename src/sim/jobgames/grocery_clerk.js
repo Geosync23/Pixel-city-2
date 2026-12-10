@@ -271,9 +271,9 @@ const SPEC = {
   tiers: [
     { name: 'Shelf Stocker', does: 'Fill the gaps, keep the produce honest, bring the carts home',
       tease: [{ who: 'bex', text: 'Lane two is mine. Lane one is waiting for somebody. Could be you.' }, { who: 'hollis', text: 'Scanner is not hard. Bagging is hard. Heavy to light. You will see.' }, { who: 'priya', text: 'Learn the floor first. You cannot ring up what you cannot find.' }, { who: 'bex', text: 'And the crowd goes wild: a perfect bag. One day you will know the feeling.' }] },
-    { name: 'Cashier', does: 'Lane one: scan, weigh, bag heavy to light, count the change back',
+    { name: 'Cashier', does: 'Lane one: scan, weigh, bag heavy to light, count the change back', welcome: { by: 'bex', text: 'Lane one is yours. I will talk you through the scanner, the bags and the change. First ones are practice.' },
       tease: [{ who: 'hollis', text: 'The truck order was in my head for thirty-one years. It wants a new head.' }, { who: 'priya', text: 'The service desk is all judgment. I am watching how you handle a queue.' }, { who: 'hollis', text: 'Order too much bread, you eat bread all week. Ask me how I know.' }, { who: 'priya', text: 'One day you write the order and I get a lunch break. Imagine.' }] },
-    { name: 'Department Lead', does: 'The truck order and the service desk: your arithmetic, your call' } ],
+    { name: 'Department Lead', does: 'The truck order and the service desk: your arithmetic, your call', welcome: { by: 'hollis', text: 'Thirty-one years the order sheet lived in my head. Today it moves into yours. I will show you once.' } } ],
   tasks: [
     { id: 'cull_produce', name: 'Check the Produce', station: 'produce_stand', minutes: 4, anim: 'work', bonus: .75 },
     { id: 'bag_up', name: 'Bag It', station: 'till', minutes: 2, anim: 'work', bonus: .75, tier: 2 },
@@ -283,15 +283,20 @@ const SPEC = {
     { id: 'service_desk', name: 'Service Desk', station: 'till', minutes: 5, anim: 'talk', bonus: 1.5, tier: 3 },
   ],
   games: {
-    restock: { title: 'Fill the Gaps', hint: 'Drag each thing from the crate into its own gap. Strays go in the blue tote.', tier: 1, tall: true, icon: 'ui.star', make: restock },
-    produce: { title: 'Produce Check', hint: 'Tap out what has wilted. Then hold and sweep the mister over the rest.', tier: 1, make: produce },
-    carts: { title: 'Cart Train', hint: 'Tap a lane to steer. Pick up the stray carts, miss everything else.', tier: 1, make: carts },
-    scan: { title: 'Lane One', hint: 'Drag each thing over the scanner into the bags. Loose produce goes on the scale.', tier: 2, tall: true, make: scan },
-    bag: { title: 'Heavy to Light', hint: 'Drag into the bags: heavy low, soft on top, cold in the blue bag.', tier: 2, tall: true, make: bag },
-    change: { title: 'Count It Back', hint: 'Tap notes and coins until the change is exact.', tier: 2, tall: true, make: change },
-    order: { title: 'The Truck Order', hint: 'Order = sells per day x days to the truck, minus what we have. Then send.', tier: 3, tall: true, make: truckOrder },
-    refund: { title: 'Service Desk', hint: 'Read the receipt and the item. Make the call the policy asks for.', tier: 3, make: refund },
+    restock: { teach: { by: 'hollis', lines: ['Every thing in the crate has one gap on the shelf.', 'Drag it into its own gap: match the picture.', 'Not ours? Blue tote. Somebody always leaves a stray.'] }, title: 'Fill the Gaps', hint: 'Drag each thing from the crate into its own gap. Strays go in the blue tote.', tier: 1, tall: true, icon: 'ui.star', make: restock },
+    produce: { teach: { by: 'hollis', lines: ['Look for brown, limp or spotted. Tap those out.', 'Then hold and sweep the mister over what is left.', 'Never throw out a good one. Priya counts.'] }, title: 'Produce Check', hint: 'Tap out what has wilted. Then hold and sweep the mister over the rest.', tier: 1, make: produce },
+    carts: { teach: { by: 'bex', lines: ['Tap a lane to steer your train of carts.', 'Run over stray carts to hook them on.', 'Miss everything that is not a cart.'] }, title: 'Cart Train', hint: 'Tap a lane to steer. Pick up the stray carts, miss everything else.', tier: 1, make: carts },
+    scan: { teach: { by: 'bex', lines: ['Drag each thing over the scanner.', 'Loose fruit and veg has no code: put it on the scale.', 'Then it goes on into the bags.'] }, title: 'Lane One', hint: 'Drag each thing over the scanner into the bags. Loose produce goes on the scale.', tier: 2, tall: true, make: scan },
+    bag: { teach: { by: 'hollis', lines: ['Heavy things at the bottom of the bag.', 'Soft things on top: bread, eggs, berries.', 'Anything cold goes in the blue bag.'] }, title: 'Heavy to Light', hint: 'Drag into the bags: heavy low, soft on top, cold in the blue bag.', tier: 2, tall: true, make: bag },
+    change: { teach: { by: 'bex', lines: ['The till shows what they are owed.', 'Tap notes and coins until it matches to the cent.', 'Fewest pieces is kindest. Then hand it over.'] }, title: 'Count It Back', hint: 'Tap notes and coins until the change is exact.', tier: 2, tall: true, make: change },
+    order: { teach: { by: 'hollis', lines: ['For each line: sells a day, times the days until the truck.', 'Take away what is on the shelf now. That is the order.', 'Too much bread goes stale. Too little and Priya hears about it.'] }, title: 'The Truck Order', hint: 'Order = sells per day x days to the truck, minus what we have. Then send.', tier: 3, tall: true, make: truckOrder },
+    refund: { teach: { by: 'priya', lines: ['Read the receipt, then look at what they brought back.', 'The policy card says which call is right. Read it every time.', 'Make the call it asks for. Stay kind either way.'] }, title: 'Service Desk', hint: 'Read the receipt and the item. Make the call the policy asks for.', tier: 3, make: refund },
   },
+  /* ROUND 2: the training day (first shift ever) and the words at the first clock-in of a new tier */
+  firstDay: { by: 'priya', hello: 'First day. Hollis shows you the shelves, Bex shows you the lot. I only watch. Mostly.',
+    phases: { open: 'Before the doors we face the shelves. Take the crate, find each gap. No hurry today.', morning: 'Doors are open. Same work, with people in the way. Smile, keep going.',
+      rush: 'Lunch crowd. The lanes are Bex and Hollis today: you keep the floor full for them.', lull: 'The quiet hour. Check the produce properly now, while nobody is watching you do it.', close: 'Nearly done. Carts home, shelves faced, and that is a day. A good one.' },
+    bye: 'That was a real first day.' },
   shift(level, h) {
     const t = h.tier, s = h.s, d = (level - 1) / 3;
     const gap = () => ({ title: 'Empty shelf', steps: [s('fetch_crate', { any: 1, carry: 'box' }), s('restock_shelf', { any: 1, game: 'restock' })] });

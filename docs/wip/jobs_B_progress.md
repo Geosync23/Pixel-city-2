@@ -142,3 +142,14 @@ stays the filler of the small hours), radio_dj, fitness_trainer. courier unchang
   arena_usher, florist, barista, hotel_bell, each with one or two new stream tickets of under-used games (pest / wash + mirror / gate count + spill / cooler / pastry + for-here / spare key).
 - Fillers of lighthouse_keeper (six in turn), dock_worker (four in turn), gate_agent (four in turn, desk questions less often) rebalanced.
 - Re-run: jobgames_check --noshift ALL PASS for the nine; real-play numbers in the report to the lead.
+
+# ROUND 2 (2026-12-10): five quiet jobs, new enterable buildings, hiring requirements
+Final list (told to the lead here first). Every building below CANNOT be entered today (checked in the running city: no door or stall poi near it); nothing is moved or redrawn.
+| job | building repurposed | requirement kind |
+|---|---|---|
+| clockmaker (clockmaker's apprentice) | the kiosk at Downtown 240,212 -> a clock repair kiosk | TEST: a bench test at the interview |
+| bookbinder | the kiosk at Downtown 212,274 (by Lantern Row) -> a book mender's kiosk | DONE: books owned or finished |
+| park_ranger | the kiosk in the park at 168,148 -> the ranger post | CERTIFICATE: a swim badge from the Natatorium (level 2) |
+| weather_observer | the Hillcrest water tower 36,12 -> the weather station at its foot | ITEM: your own raincoat or umbrella |
+| piano_tuner (tuner's apprentice) | the Hillcrest house at 117,64 -> a piano workshop | REFERENCE: somebody who knows the tuner |
+No ferry exists and Old Town has no building left without a door, so no ferry deckhand and the two workshops are downtown kiosks. No city expansion was needed.

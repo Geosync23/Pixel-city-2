@@ -29,3 +29,10 @@ Each job file is 35-45 KB of source. The single-file build must stay under the a
 - Clock cost of a station game step: must ticket `t.minutes + GAME_MIN (6)`, stream ticket `t.minutes + GAME_MIN_STREAM (14)`. `MUST_ROOM = 22` game minutes are kept per checklist ticket when the phase lengths are worked out; a phase may run over by `OVERRUN = 25` minutes while its list is open. Full marks for pace at 2.2 steps an hour.
 - `ctx.play(id)` inside a `run` step records under the game id (goals can count it); a step may pass `hint`.
 - Rooms (worker B's lesson): a room's w / d must be integers; furniture must not overlap a wall item's box (y < .2) or it sorts behind the wall; a seated Char sorts correctly only on a small seat asset.
+
+## Round 2: tutorials (2026-12-10, owner msg 289; contract in docs/JOBS_OVERHAUL.md 9.1)
+- `teach: { by: castId, lines: [2-4 lines, each at most 64 characters] }` on every game. `playGame` shows the TEACH CARD (`src/ui/jobteach.js`, `G.jobTeach.show`) the first time a game is met in a job; that play is PRACTICE (quality floor .62). After a later poor result (< .34) the card comes back once ('Once more, slowly'). State: `G.state.jobs.taught['<job>:<game>']` = 1 | 'again' | 2.
+- TRAINING DAY = the first shift ever at level 1 (`isTraining`): stream tickets have no patience and come 1.4x slower; `SPEC.firstDay = { by, hello, phases: { phaseId: line }, bye }` replaces the phase toasts with the boss's walk-through; the clock-in card says so (`hud().plan.training / coach`).
+- `SPEC.tiers[1|2].welcome = { by, text }` is said at the first clock-in of a new tier (`G.state.jobs.welcomed[job]`).
+- Test browsers skip all of this unless `window.__jobTeach = true` (set it with addInitScript), so bot scores and shift pacing stay comparable. `tools/jobgames_check.mjs` prints what tutorial content a job lacks; `--strict` makes it a failure.
+- Reference content: `src/sim/jobgames/grocery_clerk.js`.

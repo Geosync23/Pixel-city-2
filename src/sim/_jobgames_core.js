@@ -17,6 +17,7 @@
 //   pace?: tasks per hour for a full task score (default: the job row's targetTasksPerHour)
 // }
 // A template step: h.s(taskId, { game: 'scan', data?: any, ... })  -> the step opens that station game;  h.s(taskId, { run: async ctx => q }) -> a scripted set piece.
+import { SPEAKERS } from '../story/jobs_arcs.js';
 import { G } from '../core/game.js';
 import { K } from './_jobkit.js';
 import { toast } from '../ui/kit.js';
@@ -69,7 +70,13 @@ export function begin(W, h) {
   W.plan = P.map((p, i) => { const from = acc; acc += len[i] / sum; return { id: p.id || 'p' + i, name: p.name || 'Shift', say: p.say || '', from, to: acc, must: (p.must || []).filter(ok), stream: (p.stream || []).filter(ok) }; });
   W.pi = -1; W.tier = tier; W.gs = W.sh.g = W.sh.g || { games: {}, phases: {}, must: 0, mustDone: 0 };
   if (!W.sh.goals) W.sh.goals = K.sample((spec.goals || []).filter(q => !(q.tier > tier)), 2).map(q => q.id);
-  enter(W, 0, true); return true;
+  W.training = isTraining(W.job, W.level); W.gs.training = W.training;
+  enter(W, 0, true);
+  const fd = spec.firstDay, wl = st().welcomed || (st().welcomed = {});
+  if (W.training && fd && fd.hello) say(fd.by, fd.hello, 6000);
+  else if (tier > 1 && (wl[spec.job] || 1) < tier) { const w = spec.tiers[tier - 1].welcome; if (w) say(w.by, w.text, 6500); }
+  wl[spec.job] = Math.max(wl[spec.job] || 1, tier);
+  return true;
 }
 function enter(W, i, first) {
   const p = W.plan[i]; if (!p) return; const now = G.state.t; W.pi = i; W.mustDone = 0; W.mustOpen = 0;
@@ -77,10 +84,14 @@ function enter(W, i, first) {
   if (!first) for (const o of W.orders.slice()) if (o.must && W.active !== o) { const k = W.orders.indexOf(o); if (k >= 0) W.orders.splice(k, 1); }
   const pre = p.id + ':';
   const must = p.must.map((t, k) => Object.assign({}, t, { id: pre + (t.id || 'm' + k), must: true, limit: 1, every: null, at: null, filler: 0, when: w => (t.par ? true : w.mustDone >= k && !w.mustOpen) && (!t.when || t.when(w)) }));
-  const stream = p.stream.map((t, k) => Object.assign({}, t, { id: pre + (t.id || 's' + k) }));
+  /* TRAINING DAY: nobody gives up waiting, and the stream comes slower */
+  const slow = ev => (typeof ev === 'function' ? () => { const r = ev(); return Array.isArray(r) ? r.map(x => x * 1.4) : r; } : Array.isArray(ev) ? ev.map(x => x * 1.4) : ev);
+  const stream = p.stream.map((t, k) => Object.assign({}, t, { id: pre + (t.id || 's' + k) }, W.training ? { patience: 0, every: slow(t.every) } : null));
   W.tpl = [...must, ...stream]; W.gs.must += must.length; W.gs.phases[p.id] = { must: must.length, done: 0 };
   for (const t of W.tpl) if (t.every) W.next[t.id] = now + (t.first || 0);
-  if (!first || p.say) toast(first ? p.say : `${p.name}${p.say ? ': ' + p.say : ''}`, 'info', 4200);
+  const fdl = W.training && W.spec.firstDay && W.spec.firstDay.phases && W.spec.firstDay.phases[p.id];
+  if (fdl) { if (!first) toast(p.name, 'info', 2600); say(W.spec.firstDay.by, fdl, 6500); }
+  else if (!first || p.say) toast(first ? p.say : `${p.name}${p.say ? ': ' + p.say : ''}`, 'info', 4200);
   G.emit('job:phase', W.job.id, p.id, i);
 }
 /** called every frame by the work engine (before it spawns tickets) */
@@ -93,21 +104,33 @@ export function update(W) {
 }
 export function onSpawn(W, o, t) { if (t.must) { o.must = true; W.mustOpen++; } }
 export function onFinish(W, o) { if (o.must) { W.mustDone++; W.mustOpen = Math.max(0, W.mustOpen - 1); W.gs.mustDone++; const ph = W.gs.phases[W.plan[W.pi].id]; if (ph) ph.done++; } }
-export function hud(W) { if (!W.plan) return null; const p = W.plan[W.pi]; return { name: p.name, i: W.pi, n: W.plan.length, names: W.plan.map(x => x.name), tier: W.tier, tierName: W.spec.tiers[W.tier - 1].name, left: p.must.length ? p.must.length - W.mustDone : null }; }
+export function hud(W) { if (!W.plan) return null; const p = W.plan[W.pi]; return { name: p.name, i: W.pi, n: W.plan.length, names: W.plan.map(x => x.name), tier: W.tier, tierName: W.spec.tiers[W.tier - 1].name, training: !!W.training, coach: W.training && W.spec.firstDay ? nameOf(W.spec.firstDay.by) : '', left: p.must.length ? p.must.length - W.mustDone : null }; }
 
 /* ---------- station games ---------- */
 const autoOn = () => { try { return !!(G.skillplay && G.skillplay.auto && G.skillplay.auto()); } catch (e) { return false; } };
 const AUTO_Q = .6;
+/* ---------- ROUND 2: tutorials (owner msg 289; docs/JOBS_OVERHAUL.md 9.1) ---------- */
+export const nameOf = id => { const x = id && SPEAKERS[id]; return (x && (x.short || x.name)) || (id ? String(id).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : ''); };
+/* test browsers skip the teach card (and the practice floor) unless window.__jobTeach is true, so the bots stay fast and their scores stay real */
+const teachOn = () => { try { return !!G.jobTeach && (!navigator.webdriver || window.__jobTeach === true); } catch (e) { return false; } };
+const TAUGHT = () => { const s = st(); return s.taught || (s.taught = {}); };
+/** the first shift ever worked in a job at level 1 is the TRAINING DAY */
+export const isTraining = (job, level) => { try { const j = st().job; return teachOn() && level === 1 && !!j && j.id === job.id && !(j.shifts > 0); } catch (e) { return false; } };
+const say = (by, text, ms) => { if (text) toast((by ? nameOf(by) + ': "' : '') + text + (by ? '"' : ''), 'info', ms || 5200); };
+
 /** run one station game; -> quality 0..1, or null when the player closed it (the ticket stays) */
 export async function playGame(spec, id, o = {}) {
   const gm = spec.games[id]; if (!gm) return AUTO_Q; const level = Math.max(1, Math.min(4, o.level || 1)), tier = tierOf(level);
   if (autoOn() || !G.minigame || !G.minigame.play) return AUTO_Q;
   const lvl = Math.max(1, Math.min(10, LEVEL10[level - 1] + (o.rush ? 1 : 0) + (o.plus || 0)));
   const ctx = { job: spec.job, game: id, level, tier, data: o.data === undefined ? null : o.data, phase: o.phase || '', rush: !!o.rush, K, shift: o.shift || null };
-  G.clockHold = (G.clockHold || 0) + 1; let res;
+  G.clockHold = (G.clockHold || 0) + 1; let res, practice = false; const tk = spec.job + ':' + id, T = TAUGHT(), tch = gm.teach && teachOn() && !o.noTeach ? gm.teach : null;
+  /* the TEACH CARD: the first time this game is met in this job (then the play is practice), and once more after a poor result */
+  if (tch && (!T[tk] || T[tk] === 'again')) { practice = !T[tk]; try { await G.jobTeach.show({ kick: practice ? 'New: how it works' : 'Once more, slowly', title: gm.title, by: nameOf(tch.by), lines: tch.lines || [], note: practice ? 'This first one is practice: it cannot go badly.' : null, button: practice ? 'Show me' : 'Got it' }); } catch (e) { console.error(e); } }
   try { res = await G.minigame.play({ kind: 'custom', title: gm.title, sub: o.sub || spec.tiers[tier - 1].name, hint: o.hint || gm.hint, icon: gm.icon || 'ui.star', level: lvl, size: gm.tall ? [180, 160] : null, verdicts: gm.verdicts, resultMs: 600, jobGame: spec.job + ':' + id, custom: E => gm.make(E, ctx) }); }
   catch (e) { console.error(e); res = { auto: true, score: -1 }; } finally { G.clockHold = Math.max(0, (G.clockHold || 1) - 1); }
-  if (!res || res.quit) return null; const q = res.auto || res.score < 0 ? AUTO_Q : Math.max(0, Math.min(1, res.score));
+  if (!res || res.quit) return null; let q = res.auto || res.score < 0 ? AUTO_Q : Math.max(0, Math.min(1, res.score));
+  if (tch) { if (practice) { T[tk] = 1; q = Math.max(q, .62); } else if (T[tk] === 'again') T[tk] = 2; else if (T[tk] === 1 && !res.auto && q < .34) T[tk] = 'again'; }
   try { const s = st(); s.games = s.games || {}; const r = s.games[spec.job + ':' + id] || (s.games[spec.job + ':' + id] = { n: 0, best: 0 }); r.n++; if (!res.auto) r.best = Math.max(r.best, Math.round(q * 100) / 100); } catch (e) { /* stats only */ }
   G.emit('job:game', spec.job, id, q, !!res.auto); return q;
 }
