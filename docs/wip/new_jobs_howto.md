@@ -51,3 +51,25 @@ The last one must show the venue's real name, the right room, `onShift: true` an
 - The build is close to its size limit: keep the data file near 10 KB (short beats, 20-25 lines).
 - Text ids, beat keys and choice ids are global: prefix them with something of the job (`postal_`, `guard_`, `stage_`, `light_`).
 - A room that needs several rooms for one shift (the lighthouse lamp is one ladder above the watch room): keep ONE work room in `row.room`, list the others in `SPEC.rooms`, and go there inside a `run` set piece.
+
+## 6. Hiring requirements beyond skills (round 2, worker B): `row.hire`
+A job row may carry `hire: [{ kind, label, hint, ... }]` next to `requires`. Code: `src/sim/jobs.js` (`hireMet`, `hires`, `interview`, and three lines in `listing` / `apply`).
+The listing gets `hire: [{ kind, label, hint, met, test, have, need }]` and `eligible` is false while one is unmet. The job board (`src/ui/jobs.js`) shows a second row of chips:
+a tick (green), a cross (red, with "you: 1 of 3" for counts) or a pencil (yellow) for a test, and under them the `hint` of whatever is not met yet. The phone's Jobs app shows the same as lines.
+`apply(jobId)` refuses with the first unmet `hint` as the toast. Use ONLY state the game already keeps.
+
+| kind | fields | met when | example |
+|---|---|---|---|
+| `test` | `game` (a game id of the job's SPEC), `pass` (0..1, default .5), `data?`, `intro?`, `passed?`, `failed?` (toasts) | always "met" on the listing (it is a pencil chip); `apply()` INSIDE the job's room opens the game as "The interview": score >= pass hires; below it sets `history.reapply = tomorrow` ("Re-apply in 1 day"); closing the game costs nothing. Applied for elsewhere it answers with a toast and a nav pin to the room. `apply()` returns `'test'`. | clockmaker: `beat` at Mr. Halloran's bench |
+| `item` | `item`: an id or a list (any one) | `G.inv.has(id)` or `G.wardrobe.owns(id)` | weather_observer: `['outfit_raincoat', 'umbrella']` |
+| `ref` | `who` (a cast id of story/cast.js), `rel` (default 30), and / or `flag` | `G.social.rel(who) >= rel` or `G.state.flags[flag]` (a flag another job's story or a chapter sets) | piano_tuner: Kit at 35, or `stage_arc_done` |
+| `done` | `count(G) -> number`, `n` | `count(G) >= n`; the chip shows "you: have of n" | bookbinder: 3 different books owned or begun |
+| `cert` | `has(G) -> bool`, or `flag` | the function, or the flag | park_ranger: `G.natatorium.level() >= 2` (a swim badge) |
+
+`label` is the chip (short, a noun phrase); `hint` is one or two plain sentences that say HOW to get it and where. A job whose SPEC is not registered skips the test (hired as before).
+Check a job both ways: `node tools/hire_check.mjs <jobId> [--meet "js that makes the requirement true"]` (listing before / after, apply before / after, the door in and out; for a test: pass path and fail path).
+
+## 7. A new building for a job (round 2): `src/sim/quiet_places.js`
+A building that cannot be entered becomes a workplace without being touched: add a row to `QUIET` (`id` = room = venue id, `job`, `name`, `asset` + `at` = which existing building, district, hours, blurb).
+The module registers the venue (`VENUE_BY_ID`), finds a free spot by the building's door side, adds the poi `door:<id>` and the city interactable, and `enterRoom(id, 'door:<id>')` does the rest.
+The room is a normal `room({...})` in `src/scenes/rooms/quiet_rooms.js` with `exits: [{ x, y, label: 'Exit', to: 'city' }]`; furniture in `src/art/jobs/quiet.js` (`furn.job.quiet.*`, each with a `use` spot so a station can stand at it).

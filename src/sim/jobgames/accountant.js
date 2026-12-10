@@ -1,6 +1,6 @@
-// accountant.js — the ACCOUNTANT at Penny & Co. (Meridian Twin Towers, 9th floor; data: story/newjobs/_accountant.js). Worker C, round 2.
+// accountant.js — the ACCOUNTANT at Penny & Co. (421 Park St, first floor; data: story/newjobs/_accountant.js). Worker C, round 2.
 //
-// DESIGN. The fantasy: other people's shoeboxes become books that balance. Core loop at your cubicle: the shoebox (every receipt to its column, and the ones that are
+// DESIGN. The fantasy: other people's shoeboxes become books that balance. Core loop at your desk: the shoebox (every receipt to its column, and the ones that are
 // not the client's back in the box) and the tape (add it once, add it right). Tier 2 (Bookkeeper) is the craft: the ledger that will not balance (find the one line
 // where debit and credit disagree) and the invoice against the order (the one field somebody changed). Tier 3 (Senior accountant) happens in YOUR OWN OFFICE with the
 // door shut: the month-end close, step by step in the only order that works, and the reserve (how much of a good year must be put aside before anybody spends it).
@@ -79,11 +79,11 @@ const SPEC = {
       tease: [{ who: 'nils_ledger', text: 'One day you will find the line that is wrong by looking at it. It itches.' }, { who: 'cordelia_penny', text: 'Bookkeepers check invoices against orders. People change one number and hope.' },
         { who: 'agatha_penny', text: 'When you can add a tape once and trust it, I will give you a ledger.' }, { who: 'bruno_baker', text: 'Next year you do my whole book, eh? Not only the box.' }] },
     { name: 'Bookkeeper', does: 'Balance the ledger and check invoices against the orders', welcome: { by: 'nils_ledger', text: 'A ledger has two sides and one truth. I will show you where the lies hide.' },
-      tease: [{ who: 'agatha_penny', text: 'The month-end close is done behind a door. I have a door in mind for you.' }, { who: 'cordelia_penny', text: 'Upstairs they have windows. And doors. With names on them.' },
-        { who: 'nils_ledger', text: 'A senior decides the reserve. It is the one number a client argues with.' }, { who: 'agatha_penny', text: 'There is an empty office on 21. Third door on the left. I only mention it.' }] },
-    { name: 'Senior accountant', does: 'In your own office: the month-end close and the reserve', welcome: { by: 'agatha_penny', text: 'Your own office: 21st floor, third door on the left. Shut the door for the close. Everybody does.' } },
+      tease: [{ who: 'agatha_penny', text: 'The month-end close is done behind a door. I have a door in mind for you.' }, { who: 'cordelia_penny', text: 'The back office has a window. And a door. With a name on it.' },
+        { who: 'nils_ledger', text: 'A senior decides the reserve. It is the one number a client argues with.' }, { who: 'agatha_penny', text: 'The back office is empty. The brass plate has no name on it. I only mention it.' }] },
+    { name: 'Senior accountant', does: 'In your own office: the month-end close and the reserve', welcome: { by: 'agatha_penny', text: 'Your own office: the back office, the door with the brass plate. Shut the door for the close. Everybody does.' } },
   ],
-  firstDay: { by: 'agatha_penny', hello: 'This is your cubicle. Your name is on it, so it is true. Today nobody hurries you.', phases: { open: 'Start with Bruno\'s shoebox. Every receipt has a column.', morning: 'Now the tape. Add it once, slowly, and believe it.', midday: 'Eat something. Numbers swim after one o\'clock.', rush: 'The afternoon pile. Box first, then the tape.', close: 'Last look, then cover the machine. Well done.' }, bye: 'A whole day and nothing lost. Tomorrow we do it again, faster.' },
+  firstDay: { by: 'agatha_penny', hello: 'This is your desk. Your name is on it, so it is true. Today nobody hurries you.', phases: { open: 'Start with Bruno\'s shoebox. Every receipt has a column.', morning: 'Now the tape. Add it once, slowly, and believe it.', midday: 'Eat something. Numbers swim after one o\'clock.', rush: 'The afternoon pile. Box first, then the tape.', close: 'Last look, then cover the machine. Well done.' }, bye: 'A whole day and nothing lost. Tomorrow we do it again, faster.' },
   tasks: [],
   games: {
     receipts: { title: 'The Shoebox', hint: 'Tap the column the receipt belongs in.', tier: 1, teach: { by: 'cordelia_penny', lines: ['Read who it is from and what it was for.', 'Taxi and train: TRAVEL. Food: MEALS. Things: OFFICE.', 'A toy or a pub round is NOT OURS. Back in the box.'] }, make: receipts },

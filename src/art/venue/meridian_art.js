@@ -40,6 +40,18 @@ export default [
   F('mer.sign', ['mer', 'sign', 'decor'], p => [p.w || 2.6, .1, .45], p => { const w = p.w || 2.6, c = p.c || '#3a4a6a'; signY(up(p.t), 0, w, .05, 0, .42, c, p.ink || '#f8f4ea'); lw([0, .05, 0], [w, .05, 0], dk(c, .4)); },
     { wall: true, mount: 2.05, solid: false }),
 
+  /* signature furniture of the five firms */
+  F('mer.board', ['mer', 'drafting', 'desk'], [1.7, 1.3, 1.3], p => { const c = p.c || '#c8b890'; for (const [x, y] of [[.12, .3], [1.5, .3], [.12, 1.05], [1.5, 1.05]]) lw([x, y, 0], [x, y, .8], '#5a6272'); box(.05, .2, .8, 1.6, .95, .06, c, { t: '#f4f0e4' });
+    qz(.2, 1.5, .3, 1.05, .87, '#eaf2fa'); for (let k = 0; k < 4; k++) lw([.3, .4 + k * .16, .871], [1.4, .4 + k * .16, .871], '#7aa0d0'); lw([.5, .34, .871], [.5, 1, .871], '#24467a'); lw([1.1, .34, .871], [1.1, .8, .871], '#24467a'); lw([.2, .62, .9], [1.5, .62, .9], '#8a6a3a'); lamp(1.5, .32, .86, .45, '#c0563a'); },
+    { use: { x: .85, y: 1.6 }, staff: { x: .85, y: 1.45, dir: 3 } }),
+  F('mer.model', ['mer', 'model', 'decor'], [1.1, 1.1, 1.5], p => { box(.1, .1, 0, .9, .9, .8, '#f4f0e8', { t: '#ffffff' }); box(.25, .3, .8, .6, .45, .3, '#fbf7ea'); box(.22, .27, 1.1, .66, .51, .05, '#c0563a'); box(.4, .42, 1.15, .3, .22, .08, '#c0563a'); qy(.32, .42, .76, .82, .98, '#9fd4ee'); qy(.52, .62, .76, .82, .98, '#9fd4ee'); plant(.9, .9, .8, .3); }, {}),
+  F('mer.map', ['mer', 'map', 'decor'], p => [p.w || 3, .1, 1.5], p => { const w = p.w || 3; qy(0, w, .04, 0, 1.5, '#6a4028'); qy(.06, w - .06, .05, .06, 1.44, '#9fd4ee'); const L = [[.2, .5, .5, 1.1], [.9, .3, .8, .7], [1.5, .8, .9, 1.3], [2.2, .25, .6, .9], [.5, .15, .3, .35]];
+    for (const q of L) if (q[0] + q[2] - q[0] < w) qy(Math.min(w - .2, q[0]), Math.min(w - .1, q[0] + (q[2] - (q[2] > 1 ? q[0] : 0)) * .6 + .2), .055, q[1], q[3], '#bfdc9a'); lit(() => { for (const [x, z, c] of [[.45, .9, '#ff5a4a'], [1.2, .55, '#ffd84a'], [1.9, 1.1, '#ff5a4a'], [2.5, .6, '#7a55b0'], [.6, .25, '#ffd84a']]) if (x < w - .1) qy(x, x + .07, .06, z, z + .07, c); }); },
+    { wall: true, mount: .8, solid: false }),
+  F('mer.story', ['mer', 'storyboard', 'decor'], p => [p.w || 2.4, .1, 1.3], p => { const w = p.w || 2.4; qy(0, w, .04, 0, 1.3, '#b88a58'); const n = Math.floor(w / .75); for (let r = 0; r < 2; r++) for (let k = 0; k < n; k++) { const x = .12 + k * .75, z = .12 + r * .6; qy(x, x + .6, .05, z, z + .46, '#fbf7ea'); qy(x + .06, x + .54, .055, z + .14, z + .4, ['#e8c06a', '#c0563a', '#9fd4ee', '#3f8f8a'][(k + r * 2 + (p.seed || 0)) % 4]); lw([x + .06, .055, z + .07], [x + .45, .055, z + .07], '#2a2733'); } },
+    { wall: true, mount: 1, solid: false }),
+  F('mer.ledger', ['mer', 'ledgers', 'shelf'], [2, .5, 2], p => { const c = p.c || '#6a4028'; box(0, 0, 0, 2, .5, 2, c, { l: dk(c, .2) }); for (let r = 0; r < 4; r++) { qy(.08, 1.92, .51, .12 + r * .47, .52 + r * .47, dk(c, .45)); for (let k = 0; k < 11; k++) { const x = .12 + k * .165; qy(x, x + .14, .515, .14 + r * .47, .46 + r * .47 - ((k * 7 + r) % 3) * .04, ['#5a2f3f', '#2f5a4a', '#3a4a6a', '#8a6a3a'][(k + r) % 4]); qy(x + .03, x + .11, .52, .34 + r * .47, .37 + r * .47, '#e8c06a'); } } }, {}),
+
   F('mer.thing', ['mer_thing', 'decor'], [.7, .7, 1.7], p => {
     const k = p.kind;
     if (k === 'plant') plant(.35, .35, 0, 1.5, { pot: '#f1ede4' });

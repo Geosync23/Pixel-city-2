@@ -1,4 +1,4 @@
-// ADVERTISING COPYWRITER — Loud & Clear, Meridian Twin Towers (9th floor: your cubicle; from tier 3 the 21st floor: your own office). One self-contained NEW JOB file
+// ADVERTISING COPYWRITER — Loud & Clear, Meridian Twin Towers (14th floor: rooms meridian_ad / loud_own). One self-contained NEW JOB file
 // (docs/wip/new_jobs_howto.md). The shift: src/sim/jobgames/copywriter.js. The building and the cubicle-to-office move: src/sim/meridian.js.
 import { bundle, who, n, o, pick, B, L, P } from '../_jobs_kit.js';
 import { L4, T } from './_kit.js';
@@ -6,7 +6,7 @@ import { MER_STATIONS } from './_accountant.js';
 
 const ID = 'copywriter', [CL, OT, PM, DU] = who('cleo_loud', 'otis_clear', 'pim_account', 'dunmore');
 export const JOB = {
-  row: { id: ID, name: 'Advertising Copywriter', venue: 'lobby:7', venueLabel: 'Loud & Clear, Meridian Towers', room: 'meridian_open', boss: 'cleo_loud', listedOn: 'computer',
+  row: { id: ID, name: 'Advertising Copywriter', venue: 'lobby:7', venueLabel: 'Loud & Clear, Meridian Towers', room: 'meridian_ad', boss: 'cleo_loud', listedOn: 'computer',
     blurb: 'Loud & Clear write the words on half the buses in Maple Bay. They need somebody who can say it in nine. Mustard experience welcome.',
     hoursNote: 'Monday to Friday, nine to five. The printer wants it at six.',
     requires: { writing: 2 }, shifts: { days: [0, 1, 2, 3, 4], start: 9, end: 17 },
@@ -19,23 +19,23 @@ export const JOB = {
         T('write_headline', 'Write the Headline', 'desk', 5, 'work', 1, 'It names the thing. It fits the box.'),
         T('proof_line', 'Proof the Line', 'copier', 4, 'work', 1, 'Letter by letter. Ten thousand copies.'),
         T('find_voice', 'Find the Voice', 'desk', 4, 'work', 1, 'A bank does not giggle.'),
-        T('bigger_logo', 'Make the Logo Bigger', 'boss', 6, 'work', 1.5, 'By exactly what he asked.', { unlockLevel: 2 }),
+        T('bigger_logo', 'Make the Logo Bigger', 'meet', 6, 'work', 1.5, 'By exactly what he asked.', { unlockLevel: 2 }),
         T('radio_spot', 'Cut the Radio Spot', 'desk', 6, 'work', 1.5, 'Thirty seconds. Not thirty-one.', { unlockLevel: 2 }),
         T('rewrite_line', 'Rewrite with Punch', 'desk', 8, 'work', 2.5, 'Shorter, and the fact still in it.', { unlockLevel: 3 }),
         T('the_pitch', 'The Pitch', 'meet', 10, 'work', 3, 'The pause is everything.', { unlockLevel: 3 }),
         T('file_proofs', 'File the Proofs', 'files', 3, 'work', 0.5, 'Every ad we ever ran, in order.'),
       ],
       flow: 'Coffee and briefs, first drafts, the client before lunch, the printer\'s deadline, pens down.', special: 'Pitch day. Cleo wears the red jacket.' },
-    texts: { offer: 'CLEO LOUD. LOUD & CLEAR. YOUR APPLICATION WAS ONE SENTENCE LONG AND I REMEMBER IT. MONDAY. NINE. MERIDIAN TOWERS, NINTH FLOOR. BRING A PENCIL.',
-      firstDay: 'FIRST DAY. NINTH FLOOR, THE RED SIGN. YOUR NAME IS ON YOUR CUBICLE. OTIS HAS DRAWN YOU A BOX. FILL IT.',
+    texts: { offer: 'CLEO LOUD. LOUD & CLEAR. YOUR APPLICATION WAS ONE SENTENCE LONG AND I REMEMBER IT. MONDAY. NINE. MERIDIAN TOWERS, FOURTEENTH FLOOR. BRING A PENCIL.',
+      firstDay: 'FIRST DAY. FOURTEENTH FLOOR, THE RED WALL. YOUR NAME IS ON YOUR CUBICLE. OTIS HAS DRAWN YOU A BOX. FILL IT.',
       goodShift: 'EVERY LINE FIT, NOTHING MISSPELLED, AND OTIS SMILED AT A HEADLINE. HE DENIES IT. I HAVE A WITNESS.',
-      promotion: ['{level}. YOU MEET CLIENTS NOW. MR. DUNMORE WILL SAY FIVE WORDS. YOU KNOW THE FIVE.', '{level}. YOUR OWN OFFICE: 21ST FLOOR, THIRD DOOR ON THE LEFT. YOUR NAME IS ON THE DOOR. SHUT IT TO WRITE.', '{level}. CREATIVE DIRECTOR. I AM KEEPING THE RED JACKET. EVERYTHING ELSE IS YOURS TO RUIN.'],
+      promotion: ['{level}. YOU MEET CLIENTS NOW. MR. DUNMORE WILL SAY FIVE WORDS. YOU KNOW THE FIVE.', '{level}. YOUR OWN OFFICE: THE CORNER OFFICE AT THE END OF THE STUDIO. YOUR NAME IS ON THE DOOR. SHUT IT TO WRITE.', '{level}. CREATIVE DIRECTOR. I AM KEEPING THE RED JACKET. EVERYTHING ELSE IS YOURS TO RUIN.'],
       warning: 'THE WORD "DELIVRY" IS ON FOUR HUNDRED BUS SHELTERS. I HAVE COUNTED THEM. I DROVE.',
       lastWarning: 'TWICE NOW A CLIENT HAS RUNG ME ABOUT SPELLING. I DO NOT ENJOY THOSE CALLS.',
       letGo: 'I AM GIVING YOUR BOX TO SOMEBODY ELSE. YOU HAVE GOOD IDEAS AND NO BRAKES. COME BACK WHEN YOU HAVE BRAKES.' } },
   stations: MER_STATIONS,
   story: bundle(ID, {
-    cast: { boss: 'cleo_loud', place: 'meridian_open', people: [
+    cast: { boss: 'cleo_loud', place: 'meridian_ad', people: [
       P('cleo_loud', 'Cleo Loud', 'Cleo', 'Creative director, Loud & Clear', 'Fifty, enormous voice, enormous heart, speaks only in capitals. Has sold mustard, ferries and a mayor.', { look: 'Red blazer, huge red glasses, cropped silver hair, bangles to the elbow, a marker pen in each hand.' }),
       P('otis_clear', 'Otis Clear', 'Otis', 'Art director, the quiet half of the name', 'Forty-five, soft-spoken, draws while he listens. Crosses out bad lines so gently that it takes a moment to notice.', { look: 'Black turtleneck, round wire glasses, ink on his cuffs, a sketchbook under one arm.' }),
       P('pim_account', 'Pim Halloway', 'Pim', 'Account manager', 'Thirty, anxious, devoted, lives between the client and a deadline. Apologises to furniture.', { look: 'Neat side parting, pale blue shirt, lanyard, a phone in each hand and a third ringing somewhere.' }),
@@ -62,15 +62,15 @@ export const JOB = {
         pick('copy_line', o('bites', '"Dunmore mustard bites back."', [OT('...That fits. I am not going to say anything else. It fits.'), CL('IT BITES BACK. IT. BITES. BACK. WHO SAID THAT FIRST?'), PM('He did. Mr. Dunmore did. On the first day. Oh, that is clever. That is his own voice.')], { rel: { otis_clear: 2, cleo_loud: 2 }, flag: 'copy_his_voice' }),
           o('ask', 'Pim, what does he say about it when he is not being a client?', [PM('That it bites back. He says it to everyone. I stopped hearing it years ago. Sorry.'), OT('Then that is the line. We only have to give it back to him.')], { rel: { pim_account: 3 } })),
       ], { rel: { cleo_loud: 1 }, mood: 'job_belong', text: 'copy_otis_box' }),
-      B('copy_room', 'The Boardroom', { promoted: 2, orShifts: 10 }, 'clockin', [
-        CL('HE IS IN THE BOARDROOM. I WILL DO THE PAUSE. WATCH THE PAUSE.'),
+      B('copy_room', 'The Pitch Room', { promoted: 2, orShifts: 10 }, 'clockin', [
+        CL('HE IS IN THE PITCH ROOM. I WILL DO THE PAUSE. WATCH THE PAUSE.'),
         n('Cleo holds up the board. She says nothing for a very long time. Mr. Dunmore leans forward. So does his moustache.'),
         CL('DUNMORE MUSTARD. ... BITES BACK.'),
         DU('...That is what I say. That is what my grandfather said. How did you... Well. Well!'),
         DU('And the logo?'), OT('The same size, Mr. Dunmore.'), DU('Hm. Yes. Leave it. One does not shout over one\'s grandfather.'),
       ], { rel: { dunmore: 2, cleo_loud: 2 }, mood: 'job_proud' }),
       B('copy_door', 'Shut It to Write', { promoted: 3, orShifts: 22 }, 'clockin', [
-        CL('TWENTY-ONE. THIRD DOOR ON THE LEFT. GO. LOOK. I WILL WAIT. I WILL NOT WAIT QUIETLY.'),
+        CL('THE CORNER OFFICE. END OF THE STUDIO. GO. LOOK. I WILL WAIT. I WILL NOT WAIT QUIETLY.'),
         n('Your name on the door, in a font she chose. On the desk: one jar of mustard with a bow on it, and a very small empty box drawn on a card.'),
         OT('The box is for the next one. Take your time. A day, perhaps.'),
         PM('You get a door! You can shut it! I am so happy for you. Sorry. Am I shouting? Cleo is contagious.'),

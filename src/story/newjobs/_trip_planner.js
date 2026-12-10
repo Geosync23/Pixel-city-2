@@ -1,12 +1,12 @@
-// TRIP PLANNER — Far & Wide Travel, Meridian Twin Towers (9th floor: your cubicle; from tier 3 the 21st floor: your own office). One self-contained NEW JOB file
-// (docs/wip/new_jobs_howto.md). The shift: src/sim/jobgames/trip_planner.js. The building and the cubicle-to-office move: src/sim/meridian.js.
+// TRIP PLANNER — Far & Wide Travel, Copper Kettle Court, 423 Market St (rooms farwide_shop / farwide_own). One self-contained NEW JOB file
+// (docs/wip/new_jobs_howto.md). The shift: src/sim/jobgames/trip_planner.js. The building and the desk-to-office move: src/sim/meridian.js.
 import { bundle, who, n, o, pick, B, L, P } from '../_jobs_kit.js';
 import { L4, T } from './_kit.js';
 import { MER_STATIONS } from './_accountant.js';
 
 const ID = 'trip_planner', [WR, AN, DT, PE] = who('wren_faraway', 'ansel_rail', 'dotty_visa', 'pemberton');
 export const JOB = {
-  row: { id: ID, name: 'Trip Planner', venue: 'lobby:7', venueLabel: 'Far & Wide Travel, Meridian Towers', room: 'meridian_open', boss: 'wren_faraway', listedOn: 'computer',
+  row: { id: ID, name: 'Trip Planner', venue: 'lobby:29', venueLabel: 'Far & Wide Travel, Market Street', room: 'farwide_shop', boss: 'wren_faraway', listedOn: 'computer',
     blurb: 'Far & Wide Travel send Maple Bay everywhere else. Timetables, visas, a wall of brochures, and a man who has been about to go to Saint Oda for eleven years.',
     hoursNote: 'Monday to Friday, nine to five. The phones never quite stop.',
     requires: { charisma: 2 }, shifts: { days: [0, 1, 2, 3, 4], start: 9, end: 17 },
@@ -26,16 +26,16 @@ export const JOB = {
         T('stock_brochures', 'Straighten the Brochures', 'files', 3, 'carry', 0.5, 'Islands at the top. Deserts at the bottom.'),
       ],
       flow: 'Brochures out, the morning walk-ins, the timetable changes before lunch, the afternoon rush, timetables shut.', special: 'The first wet Tuesday of spring. Everybody books at once.' },
-    texts: { offer: 'Wren Faraway, Far & Wide! You asked where I would go, in your interview. Nobody asks. Monday, nine, Meridian Towers, ninth floor. Bring curiosity.',
-      firstDay: 'First day! Ninth floor, the purple sign. Your cubicle has your name on and a map of everywhere. Start with a connection.',
+    texts: { offer: 'Wren Faraway, Far & Wide! You asked where I would go, in your interview. Nobody asks. Monday, nine, Copper Kettle Court on Market Street, the shop with the purple sign. Bring curiosity.',
+      firstDay: 'First day! Market Street, the purple sign. Your desk has your name on and a map of everywhere. Start with a connection.',
       goodShift: 'Nobody stranded, nobody at the wrong quay, and a postcard came for you already. Gull Isle. "Wish you were here." That is the job.',
-      promotion: ['{level}. Whole trips are yours now. Ansel will check your routes. Let him: it makes his day.', '{level}. Your own office: 21st floor, third door on the left. Your name is on the door. I have put a globe in it.', '{level}. Senior Planner. The hard ones come to you. Send them somewhere they will talk about for thirty years.'],
+      promotion: ['{level}. Whole trips are yours now. Ansel will check your routes. Let him: it makes his day.', '{level}. Your own office: the room upstairs, over the shop. Your name is on the door. I have put a globe in it.', '{level}. Senior Planner. The hard ones come to you. Send them somewhere they will talk about for thirty years.'],
       warning: 'The Okonkwos reached Kesh without a visa and came straight back. They were very nice about it. That made it worse.',
       lastWarning: 'A second family turned round at a border. I cannot send people to the wrong side of a counter.',
       letGo: 'I am giving your desk to somebody who checks the rule card. Go somewhere yourself, a long way. It teaches what I could not.' } },
   stations: MER_STATIONS,
   story: bundle(ID, {
-    cast: { boss: 'wren_faraway', place: 'meridian_open', people: [
+    cast: { boss: 'wren_faraway', place: 'farwide_shop', people: [
       P('wren_faraway', 'Wren Faraway', 'Wren', 'Owner, Far & Wide Travel', 'Fifty-eight, warm, restless, has been everywhere once and wants everybody else to go. Starts stories with "When I was in".', { look: 'Sun-browned, linen jacket, a scarf from somewhere far, silver bangles, reading glasses on her head.' }),
       P('ansel_rail', 'Ansel Brandt', 'Ansel', 'Timetables', 'Forty, precise, shy, in love with railways. Knows every connection on the coast line and has never left the county.', { look: 'Thin, neat brown waistcoat, a pocket timetable in every pocket, a guard\'s whistle on his key ring.' }),
       P('dotty_visa', 'Dotty Okafor', 'Dotty', 'Visas and paperwork', 'Sixty-three, motherly, unflappable. Calls everybody pet. Has never lost a passport that was not later found in a coat.', { look: 'Round, bright floral blouse, glasses on a beaded chain, a rubber stamp in her cardigan pocket.' }),
@@ -43,7 +43,7 @@ export const JOB = {
     ] },
     arc: { title: 'Saint Oda', premise: 'Mr. Pemberton has planned a trip to Saint Oda every spring for eleven years. It was his wife\'s trip. He has never booked it.', beats: [
       B('trip_first', 'A Map of Everywhere', { shifts: 1 }, 'clockin', [
-        WR('Your cubicle! Your name! That map is yours too: put a pin in it for everyone you send somewhere. I am on my third map.'),
+        WR('Your desk! Your name! That map is yours too: put a pin in it for everyone you send somewhere. I am on my third map.'),
         AN('Ansel. Timetables. If you ever need to know whether the 14:10 meets the 14:25 at Marlow Junction: it does. By four minutes.'),
         DT('I\'m Dotty, pet. Papers. If in doubt, ask me. If not in doubt, ask me anyway.'),
         PE('Good morning. Pemberton. I come in about Saint Oda. Each spring. Do not trouble yourself: I am only looking.'),
@@ -70,7 +70,7 @@ export const JOB = {
         WR('Put a pin in your map. Saint Oda. That one counts double.'),
       ], { rel: { pemberton: 2, dotty_visa: 1 }, mood: 'job_proud' }),
       B('trip_door', 'A Globe in the Corner', { promoted: 3, orShifts: 22 }, 'clockin', [
-        WR('Twenty-one! Third door on the left! I have put a globe in it. Spin it when you are stuck. It always stops on somewhere.'),
+        WR('Upstairs! The room over the shop! I have put a globe in it. Spin it when you are stuck. It always stops on somewhere.'),
         n('Your name on the door. On the desk, a postcard: a harbour, a bakery, a window above it with the shutters open.'),
         PE('I wrote it at her table. The bread comes up through the floor at five in the morning. I am going back in the autumn.'),
         AN('I went too. To Marlow Junction. I watched his train make the connection. Four minutes. I waved.'),

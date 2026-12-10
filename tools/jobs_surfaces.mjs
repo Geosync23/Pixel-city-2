@@ -209,16 +209,20 @@ S.office = async () => {
   const use = async re => { const ok = await ev(src => { const r = new RegExp(src), i = G.scene.interactables.find(q => r.test(q.label || '')); if (!i) return false; i.use(); return true; }, re.source); if (!ok) BAD('no interactable ' + re + ' in ' + await ev(() => G.scene.roomId)); return ok; };
   const at = async want => { const r = await ev(() => G.scene.roomId || G.scene.id); (r === want ? OK : BAD)(`   now in ${r}` + (r === want ? '' : ' (wanted ' + want + ')')); };
   await ev(() => G.go('int:lobby:7', { poi: 'door:lobby:7' })); await sleep(1500); await at('lobby:7'); await shot('office_lobby');
-  if (await use(/^Lifts/)) { await sleep(400); await shot('office_liftmenu'); await menu('9 '); await at('meridian_open'); await shot('office_open_visitor'); }
-  if (await use(/^Lift$/)) { await menu('21 '); await at('meridian_top'); await shot('office_top_visitor'); }
-  if (await use(/^Lift$/)) { await menu('G '); await at('lobby:7'); }
-  if (await use(/^Exit/)) { await sleep(1500); OK('   out on the street: ' + await ev(() => G.scene.id)); }
-  for (const id of JOBS) { const r = await ev(j => { G.state.jobs.job = null; const ok = G.jobs.apply(j), c = G.jobs.current(); return { ok, venue: c && c.venueName, room: G.jobs.job(j).room }; }, id); (r.ok && r.room === 'meridian_open' ? OK : BAD)(`apply ${id}: ${JSON.stringify(r)}`); }
-  await ev(() => { G.state.jobs.job = null; G.jobs.apply('accountant'); G.go('int:meridian_open'); }); await sleep(1500); OK('   open floor as a junior: ' + (await ev(() => G.scene.interactables.map(i => i.label).filter(l => /cubicle|office/i.test(l || '')).join(' | ')))); await shot('office_open_mine');
-  await ev(() => { G.state.jobs.job.level = 3; }); OK('   level 3 work room: ' + await ev(() => G.jobs.job('accountant').room)); await ev(() => G.go('int:meridian_top')); await sleep(1500);
-  if (await use(/corner/)) { await sleep(400); await shot('office_thing_menu'); await menu('A tall plant'); } await sleep(600); OK('   top floor at level 3: ' + (await ev(() => G.scene.interactables.map(i => i.label).filter(l => /cubicle|office|corner/i.test(l || '')).join(' | '))) + ' · thing ' + await ev(() => G.meridian.thing()));
-  await shot('office_top_mine'); await ev(() => { G.save(); }); const kept = await ev(() => { const raw = localStorage.getItem('maplebay.save.v1') || ''; return /"meridian":\{"thing":"plant"\}/.test(raw) || raw.includes('"thing":"plant"'); }); (kept ? OK : BAD)('   the chosen thing is in the save: ' + kept);
-  await pg.setViewportSize({ width: 1500, height: 1000 }); await ev(() => G.setZoom(2)); await sleep(700); await shot('office_top_mine_wide'); await ev(() => G.go('int:meridian_open')); await sleep(1500); await ev(() => G.setZoom(2)); await sleep(500); await shot('office_open_wide');
+  if (await use(/^Lifts/)) { await sleep(400); await shot('office_liftmenu'); await menu('9 '); await at('meridian_open'); }
+  if (await use(/^Lift$/)) { await menu('14 '); await at('meridian_ad'); } if (await use(/^Lift$/)) { await menu('21 '); await at('meridian_top'); }
+  if (await use(/^Lift$/)) { await menu('G '); await at('lobby:7'); } if (await use(/^Exit/)) { await sleep(1500); OK('   out on the street: ' + await ev(() => G.scene.id)); }
+  const F = await ev(() => G.meridian.firms);
+  for (const id of JOBS) { const f = F[id], r = await ev(j => { G.state.jobs.job = null; const ok = G.jobs.apply(j), c = G.jobs.current(); return { ok, venue: c && c.venueName, room: G.jobs.job(j).room, st: null }; }, id); (r.ok && r.room === f.open ? OK : BAD)(`apply ${id}: ${JSON.stringify(r)}`);
+    /* in from the street: the lobby, its stairs / lift, the shared room with your name on the desk */
+    await ev(l => G.go('int:' + l, { poi: 'door:' + l }), f.lobby); await sleep(1300); await at(f.lobby); if (f.lobby === 'lobby:7') { if (await use(/^Lifts/)) await menu(f.open === 'meridian_open' ? '9 ' : '14 '); } else { await shot('office_lobby_' + id); if (await use(/Stairs up|shop door/)) await sleep(1500); } await at(f.open);
+    OK(`   ${id} shared room: ` + await ev(() => G.scene.interactables.map(i => i.label).filter(l => /desk|office|corner/i.test(l || '')).join(' | ')) + ' · stations ' + JSON.stringify(await ev(j => { try { return G.jobStory.debug.stations(j); } catch (e) { return String(e); } }, id))); await shot('office_' + id + '_open');
+    await ev(() => { G.state.jobs.job.level = 3; }); const wr = await ev(j => G.jobs.job(j).room, id); (wr === f.own ? OK : BAD)(`   level 3 work room: ${wr}`);
+    if (f.lobby === 'lobby:7' && f.own === 'meridian_top') { if (await use(/^Lift$/)) await menu('21 '); } else if (await use(/back office|mezzanine|Upstairs|corner office/)) await sleep(1500); await at(f.own);
+    if (await use(/corner/)) { await sleep(400); await menu(id === 'accountant' ? 'A tall plant' : id === 'drafter' ? 'A warm lamp' : 'A picture'); } await sleep(500);
+    OK(`   ${id} own room: ` + await ev(() => G.scene.interactables.map(i => i.label).filter(l => /desk|office|corner/i.test(l || '')).join(' | ')) + ' · thing ' + await ev(() => G.meridian.thing()) + ' · stations ' + JSON.stringify(await ev(j => { try { return G.jobStory.debug.stations(j); } catch (e) { return String(e); } }, id))); await shot('office_' + id + '_own');
+    if (await use(/Back to|Down to|^Lift$/)) { if (f.own === 'meridian_top') await menu('9 '); else await sleep(1400); } OK('   and back: ' + await ev(() => G.scene.roomId)); await shot('office_' + id + '_open_senior'); }
+  await ev(() => { G.save(); }); const kept = await ev(() => (localStorage.getItem('maplebay.save.v1') || '').includes('"meridian":{"thing":"')); (kept ? OK : BAD)('   the chosen thing is in the save: ' + kept);
 };
 /* ------------------------------------------------------------------ 5. the classic switch */
 S.classic = async () => {

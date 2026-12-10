@@ -3,7 +3,7 @@
 // DESIGN. The fantasy: nine words that a whole town repeats without knowing who wrote them. Core loop at your cubicle: the fit (which headline both names the
 // thing and fits the space), the proof (one wrong word in a line that is about to be printed ten thousand times) and the voice (the same sentence cannot sell a
 // bank and a toy shop). Tier 2 (Copywriter) meets the client: "make the logo bigger" (to the size he asked for, by the percentage, without wrecking the page) and
-// the thirty-second radio spot (which line goes so that it runs to time). Tier 3 (Senior copywriter) has an office and a boardroom: the rewrite with the door shut
+// the thirty-second radio spot (which line goes so that it runs to time). Tier 3 (Senior copywriter) has an office and a pitch room: the rewrite with the door shut
 // (shorter, and the fact still in it), and the pitch, where the whole room waits on how long you can hold the pause.
 import { pick, dial, hold, meter, paper, officeShift, officeGoals, K, R, box, INK, GOOD, BAD, GOLD, T } from './_office_kit.js';
 import { withBye } from './_librarian_base.js';
@@ -75,9 +75,9 @@ const SPEC = {
       tease: [{ who: 'otis_clear', text: 'One day you will meet a client. He will say five words. You know the five.' }, { who: 'pim_account', text: 'Copywriters do the radio spots. Thirty seconds. Not thirty-one. I have nightmares.' },
         { who: 'cleo_loud', text: 'WHEN YOU CAN FIT A THOUGHT IN A BOX, I WILL LET YOU NEAR MR. DUNMORE.' }, { who: 'dunmore', text: 'Are you the one who will make my logo bigger? Somebody must.' }] },
     { name: 'Copywriter', does: 'The client\'s logo, bigger by exactly what he asked; the radio spot cut to thirty seconds', welcome: { by: 'pim_account', text: 'You meet clients now. Breathe. He will say "bigger". We give him exactly bigger. I will be beside you.' },
-      tease: [{ who: 'cleo_loud', text: 'SENIORS PITCH. IN THE BOARDROOM. THE PAUSE IS EVERYTHING.' }, { who: 'otis_clear', text: 'There is an empty office upstairs. Cleo measured you for the door with her eyes.' },
-        { who: 'pim_account', text: 'A senior rewrites with the door shut. I can hear the typing through it. Soothing.' }, { who: 'cleo_loud', text: 'THIRD DOOR ON THE LEFT. I SAY NO MORE.' }] },
-    { name: 'Senior copywriter', does: 'In your own office: the rewrite that keeps the fact; in the boardroom: the pitch', welcome: { by: 'cleo_loud', text: 'YOUR OWN OFFICE: 21ST FLOOR, THIRD DOOR ON THE LEFT. SHUT IT TO WRITE. OPEN IT TO BRAG.' } },
+      tease: [{ who: 'cleo_loud', text: 'SENIORS PITCH. IN THE PITCH ROOM. THE PAUSE IS EVERYTHING.' }, { who: 'otis_clear', text: 'There is an empty corner office. Cleo measured you for the door with her eyes.' },
+        { who: 'pim_account', text: 'A senior rewrites with the door shut. I can hear the typing through it. Soothing.' }, { who: 'cleo_loud', text: 'THE CORNER OFFICE IS EMPTY. I SAY NO MORE.' }] },
+    { name: 'Senior copywriter', does: 'In your own office: the rewrite that keeps the fact; in the pitch room: the pitch', welcome: { by: 'cleo_loud', text: 'YOUR OWN OFFICE: THE CORNER OFFICE AT THE END OF THE STUDIO. SHUT IT TO WRITE. OPEN IT TO BRAG.' } },
   ],
   firstDay: { by: 'cleo_loud', hello: 'THIS IS YOUR CUBICLE. YOUR NAME IS ON IT IN A FONT I CHOSE. TODAY NOBODY RUSHES YOU.', phases: { open: 'A HEADLINE FIRST. IT MUST NAME THE THING AND FIT THE BOX.', morning: 'NOW PROOF IT. ONE WRONG WORD, TEN THOUSAND COPIES.', midday: 'VOICES AFTER LUNCH. A BANK DOES NOT GIGGLE.', rush: 'TWO TOGETHER: THE HEADLINE, THEN WHOSE VOICE IT IS.', close: 'PENS DOWN. GOOD. YOU DID NOT USE THE WORD "SOLUTIONS".' }, bye: 'A WHOLE DAY AND NOT ONE CLICHE. COME BACK TOMORROW.' },
   tasks: [],
@@ -94,7 +94,7 @@ const SPEC = {
     ph: [['open', 'Coffee and briefs', 'Cleo: "GOOD MORNING. WHO HAS AN IDEA. ANYBODY. ANYTHING."'], ['morning', 'First drafts', 'Otis: "I have drawn the box. Now somebody has to fill it."'], ['midday', 'Before lunch', 'Pim: "The client rang. Then he rang again to check I got the first call."'], ['rush', 'The afternoon deadline', 'Cleo: "IT GOES TO THE PRINTER AT SIX. AS IT IS."'], ['close', 'Pens down', 'Otis: "Good lines today. I only crossed out two of them."']],
     g: { a: { task: 'write_headline', game: 'fit', titles: ['A headline for the quarter page', 'Otis has drawn a small box', 'The poster needs a line'] }, g: { task: 'proof_line', game: 'typo', any: 1, titles: ['Proof it before it prints', 'Pim cannot look at it again', 'The proof from the printer'] }, b: { task: 'find_voice', game: 'tone', titles: ['Whose voice is this?', 'Sort the drafts by client', 'The lines got mixed up'] },
       c: { task: 'bigger_logo', game: 'logo', any: 1, titles: ['Mr. Dunmore has a note', '"Make the logo bigger"', 'The mustard man, line one'] }, d: { task: 'radio_spot', game: 'trim', titles: ['The radio spot runs long', 'Thirty seconds, not thirty-four', 'Cut it to time'] },
-      e: { task: 'rewrite_line', game: 'rewrite', titles: ['"More punch": shut your door'] }, f: { task: 'the_pitch', game: 'pitch', titles: ['The pitch: the boardroom is waiting'] } },
+      e: { task: 'rewrite_line', game: 'rewrite', titles: ['"More punch": shut your door'] }, f: { task: 'the_pitch', game: 'pitch', titles: ['The pitch: the pitch room is waiting'] } },
     fill: { task: 'file_proofs', titles: ['File the old proofs', 'Proofs to the plan chest', 'Tidy the reference shelf'] } }),
   goals: officeGoals({ a: 'fit', b: 'tone', c: 'logo', d: 'trim', e: 'rewrite', f: 'pitch' }, { day: 'A day without a cliche: 3 stars overall', a: 'Every headline fits and sells', b: 'Every line in the right voice', lists: 'Coffee and briefs to pens down: both lists done', c: 'The logo exactly as big as he asked', d: 'The spot on thirty seconds', e: 'Punchier, and the fact survived', f: 'The pause landed every time' }, 'open', 'close'),
   pace: 2.5,

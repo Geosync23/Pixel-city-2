@@ -1166,3 +1166,6 @@ Another thing I want to look at is to make sues the jobs are like little games o
 
 ## 290 (2026-12-10)
 Each office job shoild have its own office. Or maybe not one for each but several offices for office jobs
+
+## 291 (2026-12-10)
+Create a list of prisposed fun activities to add. Cool new places and things to do. New mechanics  new systems etc. Pitch dont build

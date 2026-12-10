@@ -1,9 +1,9 @@
-// drafter.js — the ARCHITECT'S DRAFTER at Quoin & Lintel (Meridian Twin Towers; data: story/newjobs/_drafter.js). Worker C, round 2.
+// drafter.js — the ARCHITECT'S DRAFTER at Quoin & Lintel (the Net Loft, Dock St; data: story/newjobs/_drafter.js). Worker C, round 2.
 //
 // DESIGN. The fantasy: a line you draw today is a wall somebody leans on in two years. Core loop at your cubicle's drawing board: the wall (drag its end to the
 // point the brief gives), the scale (how long is 4 m on a 1:50 sheet) and the symbols (read a plan as a builder reads it). Tier 2 (Drafter) is where drawings meet
 // bodies: the stair that must fit (enough steps that no riser is too high) and the door that swings into something. Tier 3 (Project architect) has an office of
-// its own: the review against the brief with the door shut (approve it or send it back), and the client walk-through in the boardroom, room by room in their order.
+// its own: the review against the brief with the door shut (approve it or send it back), and the client walk-through at the big table, room by room in their order.
 import { pick, dial, order as inOrder, drag, paper, officeShift, officeGoals, K, R, box, INK, GOOD, BAD, GOLD, T } from './_office_kit.js';
 import { withBye } from './_librarian_base.js';
 
@@ -76,11 +76,11 @@ const SPEC = {
       tease: [{ who: 'magda_plan', text: 'A stair is arithmetic you climb. You will draw them when I trust your sums.' }, { who: 'teo_lintel', text: 'Wait till you draw a door that opens into a toilet. Everybody does one.' },
         { who: 'iris_quoin', text: 'Drafters check where doors swing. Juniors draw the walls the doors hang in.' }, { who: 'abernathy', text: 'Will you be the one who draws my staircase, dear? I want it grand.' }] },
     { name: 'Drafter', does: 'Stairs that fit and doors that do not clash', welcome: { by: 'magda_plan', text: 'Stairs and doors: where a drawing meets knees and elbows. Watch me do one, then you.' },
-      tease: [{ who: 'iris_quoin', text: 'A project architect signs drawings off. Behind a door. I have one spare.' }, { who: 'teo_lintel', text: 'Twenty-first floor has a room with nobody in it. Third on the left. Just saying.' },
+      tease: [{ who: 'iris_quoin', text: 'A project architect signs drawings off. Behind a door. I have one spare.' }, { who: 'teo_lintel', text: 'The mezzanine has a room with nobody in it. Just saying.' },
         { who: 'magda_plan', text: 'Walking a client through a plan is theatre. You will learn it upstairs.' }, { who: 'iris_quoin', text: 'Soon you say yes or no to other people\'s lines. It is harder than drawing.' }] },
-    { name: 'Project architect', does: 'In your own office: review drawings against the brief, walk the client through', welcome: { by: 'iris_quoin', text: 'Your own office: 21st floor, third door on the left. Reviews happen with the door shut.' } },
+    { name: 'Project architect', does: 'In your own office: review drawings against the brief, walk the client through', welcome: { by: 'iris_quoin', text: 'Your own office: the mezzanine room, up the little stair. Reviews happen with the door shut.' } },
   ],
-  firstDay: { by: 'iris_quoin', hello: 'This cubicle is yours: the board tilts, the lamp bends. Today we go slowly.', phases: { open: 'A wall first. Drag its end onto the gold point.', morning: 'Now scale. Metres become millimetres. Take your time.', midday: 'Symbols after lunch. Read the plan like a builder.', rush: 'Two in a row now: a wall, then its symbols.', close: 'Pencils down. A clean board tonight is a clear head tomorrow.' }, bye: 'Straight lines and no smudges. You may come back.' },
+  firstDay: { by: 'iris_quoin', hello: 'This board is yours: the board tilts, the lamp bends. Today we go slowly.', phases: { open: 'A wall first. Drag its end onto the gold point.', morning: 'Now scale. Metres become millimetres. Take your time.', midday: 'Symbols after lunch. Read the plan like a builder.', rush: 'Two in a row now: a wall, then its symbols.', close: 'Pencils down. A clean board tonight is a clear head tomorrow.' }, bye: 'Straight lines and no smudges. You may come back.' },
   tasks: [],
   games: {
     trace: { title: 'The Wall', hint: 'Drag the wall\'s end to the gold point.', tier: 1, teach: { by: 'magda_plan', lines: ['The gold ring is where the brief wants the wall.', 'Drag the white end of the line onto it.', 'Let go when it sits on the point.'] }, make: trace },

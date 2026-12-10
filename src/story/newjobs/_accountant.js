@@ -1,13 +1,14 @@
-// ACCOUNTANT — Penny & Co., Meridian Twin Towers (9th floor: your cubicle; from tier 3 the 21st floor: your own office). One self-contained NEW JOB file
-// (docs/wip/new_jobs_howto.md). The shift: src/sim/jobgames/accountant.js. The building and the cubicle-to-office move: src/sim/meridian.js.
+// ACCOUNTANT — Penny & Co., Meridian Twin Towers (9th floor: your desk; from tier 3 the 21st floor: your own office). One self-contained NEW JOB file
+// (docs/wip/new_jobs_howto.md). The shift: src/sim/jobgames/accountant.js. The building and the desk-to-office move: src/sim/meridian.js.
 import { bundle, who, n, o, pick, B, L, P } from '../_jobs_kit.js';
 import { L4, T } from './_kit.js';
 
 const ID = 'accountant', [AG, CO, NI, BR] = who('agatha_penny', 'cordelia_penny', 'nils_ledger', 'bruno_baker');
-export const MER_STATIONS = { desk: [/mer\.mydesk/], copier: [/office\.copier/], files: [/office\.filing/], meet: [/office\.meeting/], kitchen: [/office\.coffee/], boss: [/office\.bossdesk/] };
+/* the same six station tags in every firm's rooms (the shared room and the room of your own): see scenes/rooms/meridian.js */
+export const MER_STATIONS = { desk: [/mer\.mydesk/], copier: [/office\.(copier|printer)/], files: [/office\.filing/], meet: [/office\.meeting|generic\.sofa/], kitchen: [/office\.coffee|generic\.cooler/], boss: [/office\.bossdesk|generic\.picture/] };
 export const JOB = {
-  row: { id: ID, name: 'Accountant', venue: 'lobby:7', venueLabel: 'Penny & Co., Meridian Towers', room: 'meridian_open', boss: 'agatha_penny', listedOn: 'computer',
-    blurb: 'Penny & Co. keep the books of half the small shops in town. A cubicle, an adding machine, and a baker who brings his year in a shoebox.',
+  row: { id: ID, name: 'Accountant', venue: 'lobby:27', venueLabel: 'Penny & Co., Park Street', room: 'penny_office', boss: 'agatha_penny', listedOn: 'computer',
+    blurb: 'Penny & Co. keep the books of half the small shops in town. A desk, an adding machine, and a baker who brings his year in a shoebox.',
     hoursNote: 'Monday to Friday, nine to five. Longer in April.',
     requires: { logic: 2 }, shifts: { days: [0, 1, 2, 3, 4], start: 9, end: 17 },
     levels: L4(['Junior Accountant', 15, { logic: 2 }], ['Bookkeeper', 18, { logic: 3 }], ['Senior Accountant', 23, { logic: 5 }], ['Partner', 30, { logic: 7, charisma: 3 }]),
@@ -18,7 +19,7 @@ export const JOB = {
       tasks: [
         T('sort_receipts', 'Sort the Shoebox', 'desk', 5, 'work', 1, 'Every receipt to its column. The robot goes back in the box.'),
         T('add_tape', 'Add the Tape', 'desk', 4, 'work', 1, 'Once. Slowly. Then believe it.'),
-        T('count_tin', 'Count the Petty Cash', 'boss', 4, 'work', 1, 'The tin and the slip must tell the same story.'),
+        T('count_tin', 'Count the Petty Cash', 'files', 4, 'work', 1, 'The tin and the slip must tell the same story.'),
         T('balance_ledger', 'Balance the Ledger', 'files', 6, 'work', 1.5, 'Two sides, one truth.', { unlockLevel: 2 }),
         T('check_invoice', 'Check the Invoice', 'copier', 5, 'work', 1.25, 'Against the order. They always change one number.', { unlockLevel: 2 }),
         T('month_close', 'Close the Month', 'desk', 10, 'work', 3, 'Bank, accruals, trial balance, review, lock.', { unlockLevel: 3 }),
@@ -26,16 +27,16 @@ export const JOB = {
         T('file_papers', 'File the Papers', 'files', 3, 'work', 0.5, 'A paper filed is a paper found.'),
       ],
       flow: 'Coats off and the shoebox, the morning post, the ledger before lunch, the afternoon pile, covers on.', special: 'April. Nobody speaks of April.' },
-    texts: { offer: 'Agatha Penny, Penny & Co. Your sums were right and you showed your working. Monday, nine, Meridian Towers, ninth floor. There is a cubicle with your name on it.',
-      firstDay: 'First day. The lift is past the gates: say Penny & Co. Your cubicle is the one with your name on. Start with the shoebox.',
+    texts: { offer: 'Agatha Penny, Penny & Co. Your sums were right and you showed your working. Monday, nine, 421 Park Street, up one flight. There is a desk with your name on it.',
+      firstDay: 'First day. The Gablewright building on Park Street: up the stairs, the green door. Your desk is the one with your name on. Start with the shoebox.',
       goodShift: 'Every column right and nothing carried over. Nils looked at your tape and did not sigh. I have known him twenty years.',
-      promotion: ['{level}. The ledgers are yours. Nils will stand behind you and breathe, at first.', '{level}. Your own office: 21st floor, third door on the left. Your name is on the door. Shut it for the close.', '{level}. Partner. The name on the glass stays Penny. The chair at the table is yours.'],
+      promotion: ['{level}. The ledgers are yours. Nils will stand behind you and breathe, at first.', '{level}. Your own office: the back office, the door with the brass plate. Your name is on the door. Shut it for the close.', '{level}. Partner. The name on the glass stays Penny. The chair at the table is yours.'],
       warning: 'The bakery ledger was out by ninety. Bruno does not have ninety. Slower, please.',
       lastWarning: 'Twice now a wrong total has left this floor with our name on it. I cannot have a third.',
-      letGo: 'I am giving your cubicle to somebody who adds things twice. Leave the adding machine. Come back when you have missed it.' } },
+      letGo: 'I am giving your desk to somebody who adds things twice. Leave the adding machine. Come back when you have missed it.' } },
   stations: MER_STATIONS,
   story: bundle(ID, {
-    cast: { boss: 'agatha_penny', place: 'meridian_open', people: [
+    cast: { boss: 'agatha_penny', place: 'penny_office', people: [
       P('agatha_penny', 'Agatha Penny', 'Agatha', 'Founder, Penny & Co.', 'Sixties, exact, dry, kinder than she sounds. Has done the town\'s books for forty years and knows who is in trouble before they do.', { look: 'Silver bob, navy cardigan, half-moon glasses on a chain, a sharpened pencil behind one ear.' }),
       P('cordelia_penny', 'Cordelia Penny', 'Cordelia', 'Bookkeeper, the younger daughter', 'Twenty-eight, fast, funny, impatient with paper. Wants the firm on spreadsheets and loses the argument weekly.', { look: 'Curly dark hair tied up, mustard jumper, headphones round her neck, a mug that says FY.' }),
       P('nils_ledger', 'Nils Aaberg', 'Nils', 'Senior bookkeeper', 'Seventy, Norwegian, unhurried. Trusts an adding machine and a ruler. Sighs at wrong totals as other men pray.', { look: 'Tall, thin, gray waistcoat, sleeve protectors, a green eyeshade he denies owning.' }),
@@ -43,7 +44,7 @@ export const JOB = {
     ] },
     arc: { title: 'The Shoebox', premise: 'Bruno\'s bakery is out by a sum nobody can find, and the bank wants his books by the end of the quarter.', beats: [
       B('acc_first', 'Your Name on a Partition', { shifts: 1 }, 'clockin', [
-        AG('This is your cubicle. Your name is on it, which makes it legally yours until I say otherwise.'),
+        AG('This is your desk. Your name is on it, which makes it legally yours until I say otherwise.'),
         CO('I\'m Cordelia. That is Nils. He will sigh at you. It is not personal, it is arithmetic.'),
         NI('I sigh at totals. Never at people. Add slowly and we shall be friends.'),
         BR('Is this the new one? Good, good. I brought the box. It is... a full box, this year.'),
@@ -70,8 +71,8 @@ export const JOB = {
         CO('I am not going to say anything about spreadsheets. I am going to make tea.'),
         BR('So I am not out? I am IN? I am in! Croissants! For the whole floor!'),
       ], { rel: { nils_ledger: 2, bruno_baker: 2 }, mood: 'job_proud' }),
-      B('acc_door', 'The Third Door on the Left', { promoted: 3, orShifts: 22 }, 'clockin', [
-        AG('Come up to 21 with me. Third door on the left. Read the name.'),
+      B('acc_door', 'The Brass Plate', { promoted: 3, orShifts: 22 }, 'clockin', [
+        AG('Come through to the back with me. The door with the brass plate. Read the name.'),
         n('It is your name. In brass. The desk is too big and the window has the whole harbour in it.'),
         NI('I have brought you my ruler. I shall want it back in thirty years.'),
         CO('You get a door. I asked for a door for six years. Enjoy your door.'),
