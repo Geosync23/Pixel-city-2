@@ -181,20 +181,22 @@ const SPEC = {
     { name: 'Bucket hand', does: 'Condition the stems, rotate the cooler, wrap and tie what Pet has made', tease: [
       { who: 'pet', text: 'Three kinds and no more. One day I shall hand you a card and say nothing. Not today.' }, { who: 'hank', text: 'When you load Petunia yourself, remember: tall at the back. I will only tell you nine more times.' },
       { who: 'babbage', text: 'Will it be you who makes my bouquet one day? I shall try to deserve a different flower.' }, { who: 'pet', text: 'You wrap well. Wrapping is not arranging. Arranging is knowing what a tulip means.' }] },
-    { name: 'Florist\'s assistant', does: 'Make the orders to the card, load Petunia by Hank\'s rules', tease: [
+    { name: 'Florist\'s assistant', welcome: { by: "pet", text: "Assistant. You arrange now: three kinds and no more. And you load Petunia. Hank is particular." }, does: 'Make the orders to the card, load Petunia by Hank\'s rules', tease: [
       { who: 'pet', text: 'Nobody touches the white bucket. One Saturday you will, and it will be a wedding.' }, { who: 'hank', text: 'Pet decides what rides on which run. Get it wrong and I am at City Hall with a retirement bouquet.' },
       { who: 'odile', text: 'Every table in my dining room has the same arrangement. The same. Somebody at your bench does that from memory.' }, { who: 'pet', text: 'The order book is the job. The flowers are only what it is written in.' }] },
-    { name: 'Florist', does: 'Run the order book across both van runs, build the wedding centerpieces' }],
+    { name: 'Florist', welcome: { by: "pet", text: "Florist. The centerpieces and the order book are yours. A wedding does not get a second try." }, does: 'Run the order book across both van runs, build the wedding centerpieces' }],
   tasks: [
     { id: 'centerpieces', name: 'Build the Centerpieces', station: 'florist_bench', minutes: 8, anim: 'work', bonus: 1.5, tier: 3 }, { id: 'order_book', name: 'The Order Book', station: 'conservatory_shop_till', minutes: 5, anim: 'work', bonus: 1.5, tier: 3 }],
+  firstDay: { by: "pet", hello: "First morning. Cold hands, cold water. I show you the stems. Hank shows you the van. On the slant, under water.",
+    phases: { open: "The morning boxes. Strip the low leaves. Cut on the slant.", build: "The shop opens. Wrap what I make. Corners to the middle.", rush: "The ten o'clock van. Hank does not like to idle.", lull: "A quiet bench. Change the water.", close: "Second van, then close the cooler. Oldest to the front." }, bye: "Nothing wilted. Good. Take a stem home. Not the lilies." },
   games: {
-    condition: { title: 'Condition the Stems', hint: 'Tap off every leaf below the water line. Then drag SNIP to the gold mark and let go.', tier: 1, make: gCondition },
-    cooler: { title: 'Rotate the Cooler', hint: 'Tap two buckets to swap them. Oldest at the front.', tier: 1, make: gCooler },
-    wrap: { title: 'Wrap and Tie', hint: 'Fold the corners to the middle, pick the ribbon on the card, loop the knot.', tier: 1, make: gWrap },
-    arrange: { title: 'Three Kinds and No More', hint: 'Pick a focal that says it, a filler in an allowed color, and a green. Stay in budget.', tier: 2, tall: true, make: gArrange },
-    van: { title: 'Load Petunia', hint: 'Drag each pot into the van. Tall ones in the gold back row. No lilies on a wheel.', tier: 2, make: gVan },
-    centerpiece: { title: 'The Centerpieces', hint: 'Study the sample. Then pick a flower and tap its place, until yours matches.', tier: 3, make: gCenter },
-    orders: { title: 'The Order Book', hint: 'Early orders must ride on run 1. Neither run may carry more than 6 crates.', tier: 3, tall: true, make: gOrders },
+    condition: { teach: { by: "pet", lines: ["Any leaf under the water line rots. Tap those off.", "Leave every leaf above the line.", "Then drag SNIP to the gold mark and let go."] }, title: 'Condition the Stems', hint: 'Tap off every leaf below the water line. Then drag SNIP to the gold mark and let go.', tier: 1, make: gCondition },
+    cooler: { teach: { by: "pet", lines: ["Each bucket has its day on it.", "Tap two buckets to swap them.", "Oldest at the front, so they sell first."] }, title: 'Rotate the Cooler', hint: 'Tap two buckets to swap them. Oldest at the front.', tier: 1, make: gCooler },
+    wrap: { teach: { by: "pet", lines: ["Fold the corners to the middle: left, then right.", "Pick the ribbon the card names.", "Then loop the knot. Tail up."] }, title: 'Wrap and Tie', hint: 'Fold the corners to the middle, pick the ribbon on the card, loop the knot.', tier: 1, make: gWrap },
+    arrange: { teach: { by: "pet", lines: ["Three kinds, no more: a focal, a filler, a green.", "The focal must say what the card asks.", "Filler in an allowed color. Stay in the budget."] }, title: 'Three Kinds and No More', hint: 'Pick a focal that says it, a filler in an allowed color, and a green. Stay in budget.', tier: 2, tall: true, make: gArrange },
+    van: { teach: { by: "hank", lines: ["Drag each pot into Petunia.", "Tall ones in the gold back row.", "No lilies over a wheel. They bruise."] }, title: 'Load Petunia', hint: 'Drag each pot into the van. Tall ones in the gold back row. No lilies on a wheel.', tier: 2, make: gVan },
+    centerpiece: { teach: { by: "pet", lines: ["Study the sample. It goes away.", "Pick a flower, tap its place.", "Until yours matches the sample."] }, title: 'The Centerpieces', hint: 'Study the sample. Then pick a flower and tap its place, until yours matches.', tier: 3, make: gCenter },
+    orders: { teach: { by: "pet", lines: ["Each order has a time. Early ones ride on run 1.", "Neither run may carry more than 6 crates.", "Give each order a run so that both rules hold."] }, title: 'The Order Book', hint: 'Early orders must ride on run 1. Neither run may carry more than 6 crates.', tier: 3, tall: true, make: gOrders },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier, TILL = { tag: 'conservatory_shop_till' };

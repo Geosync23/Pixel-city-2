@@ -141,19 +141,21 @@ const SPEC = {
     { name: 'Ice hand', does: 'Lay the slab by species, weigh to the gram, call the catch', tease: [
       { who: 'brannock', text: 'One day you get a knife. Ione chooses it. Until then you watch my hands, not the fish.' }, { who: 'ione', text: 'When the queue is yours, you serve the one who is about to leave, not the one who is loudest.' },
       { who: 'oskar', text: 'Ione can take a fillet off in four strokes. I counted. I get to nine and then it is soup.' }, { who: 'cuthbert', text: 'One day you will be the one who hands me my kipper. I shall be watching how you hold it.' }] },
-    { name: 'Counter hand', does: 'Fillet to order, and run the queue at the counter', tease: [
+    { name: 'Counter hand', welcome: { by: "ione", text: "Counter hand. You get a knife, and the queue. I show you the fillet: four strokes, in order, every fish." }, does: 'Fillet to order, and run the queue at the counter', tease: [
       { who: 'brannock', text: 'The auction is at half past five. The clock runs DOWN. One day you stop it for me. Not yet.' }, { who: 'ione', text: 'Somebody decides how many crates. Too few and we say sorry. Too many and Oskar eats crab for a week.' },
       { who: 'brannock', text: 'Read the board, read the lot, read the room. Then you may spend my name.' }, { who: 'oskar', text: 'Nell came back from the auction grinning. She paid six a kilo for nine-a-kilo cod. She will not say how.' }] },
-    { name: 'Fishmonger', does: 'Bid at the dawn auction, and buy the day\'s stock for the crowd that is coming' }],
+    { name: 'Fishmonger', welcome: { by: "brannock", text: "Fishmonger! You come to the dawn auction and you buy tomorrow's stock. Watch my thumb. Do not sneeze." }, does: 'Bid at the dawn auction, and buy the day\'s stock for the crowd that is coming' }],
   tasks: [{ id: 'buy_stock', name: 'Buy Tomorrow\'s Stock', station: 'fm_board', minutes: 5, anim: 'read', bonus: 1.5, tier: 3 }, { id: 'serve_queue', name: 'Work the Queue', station: 'fm_slab', minutes: 6, anim: 'work', bonus: 1.5, tier: 2 }],
+  firstDay: { by: "brannock", hello: "First morning! Two pairs of socks? Good. Ione has the slab, Oskar has the ice. I sell fish. You watch, then you do.",
+    phases: { open: "Before the doors. Ice, then the slab. Species in columns.", build: "Doors open! Weigh it exact and wrap it tight.", rush: "The queue. It reaches the stamp board on a Friday. Keep them moving.", lull: "The slack tide. Mr. Fry inspects forty kippers. Let him.", close: "Wash down. Hose, brush, and the slab like a mirror." }, bye: "Sold out by noon and no thumbs on the scale. That is a morning!" },
   games: {
-    slab: { title: 'Lay the Slab', hint: 'Drag each fish to its own column. Today\'s in the front row, yesterday\'s behind.', tier: 1, make: gSlab },
-    weigh: { title: 'Weigh and Wrap', hint: 'Tap pieces on and off the scale until it shows exactly what they asked for. Then wrap.', tier: 1, make: gWeigh },
-    call: { title: 'Call the Catch', hint: 'Watch the order Nell calls. Then tap the same fish in the same order.', tier: 1, make: gCall },
-    fillet: { title: 'Fillet', hint: 'Swipe in the direction of each cut: gill down, back along, under, lift.', tier: 2, make: gFillet },
-    queue: { title: 'The Queue', hint: 'Tap the fish a customer wants. Serve the one about to give up first.', tier: 2, make: gQueue },
-    auction: { title: 'The Dawn Auction', hint: 'Worth = kilos x today\'s price for its grade. Bid once the clock is at or under that.', tier: 3, make: gAuction },
-    stock: { title: 'Tomorrow\'s Stock', hint: 'Work out the crates of each fish from the note. Load the van and buy.', tier: 3, tall: true, make: gStock },
+    slab: { teach: { by: "ione", lines: ["Each kind of fish has its own column.", "Drag each fish to its column.", "Today's in the front row. Yesterday's behind."] }, title: 'Lay the Slab', hint: 'Drag each fish to its own column. Today\'s in the front row, yesterday\'s behind.', tier: 1, make: gSlab },
+    weigh: { teach: { by: "brannock", lines: ["They ask for an exact weight.", "Tap pieces on and off until the scale shows it.", "Exactly. Then wrap. Thumb off the scale!"] }, title: 'Weigh and Wrap', hint: 'Tap pieces on and off the scale until it shows exactly what they asked for. Then wrap.', tier: 1, make: gWeigh },
+    call: { teach: { by: "brannock", lines: ["I sing out the catch. Watch the order.", "Then tap the same fish in the same order.", "Loud enough for the back!"] }, title: 'Call the Catch', hint: 'Watch the order Nell calls. Then tap the same fish in the same order.', tier: 1, make: gCall },
+    fillet: { teach: { by: "ione", lines: ["Arrows show each cut, one at a time.", "Swipe the way it points: gill, back, under, lift.", "A real stroke. Long. Do not dab."] }, title: 'Fillet', hint: 'Swipe in the direction of each cut: gill down, back along, under, lift.', tier: 2, make: gFillet },
+    queue: { teach: { by: "ione", lines: ["Three at the counter. Each wants a fish.", "Tap the fish a customer is asking for.", "Serve the one about to give up first."] }, title: 'The Queue', hint: 'Tap the fish a customer wants. Serve the one about to give up first.', tier: 2, make: gQueue },
+    auction: { teach: { by: "brannock", lines: ["Worth is kilos times today's price for its grade.", "The clock price falls. Wait.", "Bid once it is at or under what it is worth."] }, title: 'The Dawn Auction', hint: 'Worth = kilos x today\'s price for its grade. Bid once the clock is at or under that.', tier: 3, make: gAuction },
+    stock: { teach: { by: "brannock", lines: ["The note says who is coming tomorrow.", "Work out the crates of each fish from it.", "Load the van with that many, then buy."] }, title: 'Tomorrow\'s Stock', hint: 'Work out the crates of each fish from the note. Load the van and buy.', tier: 3, tall: true, make: gStock },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier, AT = { tag: 'fm_scale' };

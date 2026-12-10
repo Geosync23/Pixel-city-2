@@ -218,10 +218,10 @@ const SPEC = {
     { name: 'Runner', does: 'Plan the route, load the bag in drop order, find the right buzzer and get the signature', tease: [
       { who: 'rhonda', text: 'See the returns cage? Couriers sort that. Runners carry. For now, hon.' }, { who: 'dez', text: 'They gave me the cake run. A CAKE. You get those at the next grade. Do not run.' },
       { who: 'sal', text: 'When nobody answers, a courier decides. Safe place, neighbor, or a card. You will learn it.' }, { who: 'rhonda', text: 'Some parcels in that cage are not yours. One day you will have to spot them.' }] },
-    { name: 'Courier', does: 'Nobody home: safe place, neighbor or a card. Strays in the cage, the fragile cake, sorting the returns', tease: [
+    { name: 'Courier', welcome: { by: "sal", text: "Courier. Fragile runs and the returns cage are yours. I will show you the cake box. It is all in the wrists." }, does: 'Nobody home: safe place, neighbor or a card. Strays in the cage, the fragile cake, sorting the returns', tease: [
       { who: 'rhonda', text: 'Wrong-address claims land on my desk. One day they land on yours.' }, { who: 'rhonda', text: 'Somebody has to hand out tomorrow\'s runs. I am just saying, I take vacations.' },
       { who: 'dez', text: 'Express parcels. Red flag, one parcel, across town. Next grade. I hold the record.' }] },
-    { name: 'Express Courier', does: 'Hand out tomorrow\'s runs, settle wrong-address claims, cash on delivery and express parcels across town' }],
+    { name: 'Express Courier', welcome: { by: "rhonda", text: "Express, hon. You plan tomorrow's runs with me, and you answer the claims. Read both cards first." }, does: 'Hand out tomorrow\'s runs, settle wrong-address claims, cash on delivery and express parcels across town' }],
   tasks: [
     { id: 'plan_route', name: 'Plan the Route', station: 'route_board', minutes: 3, anim: 'read', bonus: .5, tier: 1 },
     { id: 'fragile_drop', name: 'Carry the Cake', station: 'marked_door', minutes: 3, anim: 'carry', bonus: 3, tier: 2 },
@@ -229,14 +229,16 @@ const SPEC = {
     { id: 'assign_runs', name: 'Hand Out Tomorrow\'s Runs', station: 'dispatch_desk', minutes: 4, anim: 'type', bonus: 1.5, tier: 3 },
     { id: 'wrong_address', name: 'Settle a Claim', station: 'dispatch_desk', minutes: 4, anim: 'talk', bonus: 1.5, tier: 3 }],
   stations: { route_board: ['manifest_board', 12.2, 1], dispatch_desk: ['dispatch'] },
+  firstDay: { by: "rhonda", hello: "First day, hon. Dez shows you the bag, Sal shows you the doors. I show you the scanner. Nobody runs. Running drops things.",
+    phases: { open: "Bag, vest, scanner. Plan the route before your feet move.", build: "Morning run. Read the label, find the buzzer.", rush: "The noon drop. Everything is due at once. Keep your order.", lull: "Quiet streets. Good legs, slow breath.", close: "Scan-in. Every return in its cage, then you are done." }, bye: "All delivered. Feet up, hon." },
   games: {
-    route: { title: 'Plan the Route', hint: 'Tap the stops in the order you will walk them. Shortest loop wins.', tier: 1, tall: true, make: routeGame, verdicts: ['A long walk', 'It gets there', 'A good loop', 'Sal would walk it so'] },
-    sort: { title: 'Load the Bag', hint: 'Tap the parcels LAST drop first, so the first drop ends up on top.', tier: 1, make: sortGame },
-    door: { title: 'At the Door', hint: 'Tap the buzzer that matches the label. Then follow what happens.', tier: 1, tall: true, make: doorGame },
-    cake: { title: 'Fragile: Cake', hint: 'Hold to tip right, let go to tip left. Keep the cake in the middle.', tier: 2, make: cakeGame, verdicts: ['It is a trifle now', 'A little leaned', 'It arrived a cake', 'Not a crumb moved'] },
-    scanin: { title: 'Scan In the Returns', hint: 'Read the sticker, then press the cage it belongs in.', tier: 2, make: scaninGame },
-    assign: { title: 'Tomorrow\'s Runs', hint: 'Tap a job, then a courier who can take it. Two jobs each.', tier: 3, tall: true, make: assignGame },
-    claim: { title: 'A Wrong-Address Claim', hint: 'Compare the label with the proof on file, then decide.', tier: 3, tall: true, make: claimGame },
+    route: { teach: { by: "dez", lines: ["Every dot is a drop. Tap them in walking order.", "Shortest loop wins: do not cross your own path.", "The doors come up in the order you choose."] }, title: 'Plan the Route', hint: 'Tap the stops in the order you will walk them. Shortest loop wins.', tier: 1, tall: true, make: routeGame, verdicts: ['A long walk', 'It gets there', 'A good loop', 'Sal would walk it so'] },
+    sort: { teach: { by: "sal", lines: ["The list is top to bottom: first drop first.", "So the LAST drop goes into the bag first.", "Tap parcels last drop first. First drop ends on top."] }, title: 'Load the Bag', hint: 'Tap the parcels LAST drop first, so the first drop ends up on top.', tier: 1, make: sortGame },
+    door: { teach: { by: "dez", lines: ["Read the name on the label.", "Tap the buzzer with exactly that name.", "Then do what the door asks: wait, leave it, or neighbor."] }, title: 'At the Door', hint: 'Tap the buzzer that matches the label. Then follow what happens.', tier: 1, tall: true, make: doorGame },
+    cake: { teach: { by: "sal", lines: ["Hold: the box tips right. Let go: it tips left.", "Keep the cake on the middle mark.", "Small touches. Do not fight it."] }, title: 'Fragile: Cake', hint: 'Hold to tip right, let go to tip left. Keep the cake in the middle.', tier: 2, make: cakeGame, verdicts: ['It is a trifle now', 'A little leaned', 'It arrived a cake', 'Not a crumb moved'] },
+    scanin: { teach: { by: "rhonda", lines: ["Read the sticker on the parcel.", "The card on the right says which cage it goes in.", "Press that cage. Returns get counted at night."] }, title: 'Scan In the Returns', hint: 'Read the sticker, then press the cage it belongs in.', tier: 2, make: scaninGame },
+    assign: { teach: { by: "rhonda", lines: ["Tap a job, then a courier who can take it.", "Dez rides: nothing heavy. Sal walks: no express, no hills.", "Two jobs each. Tap a placed job to take it back."] }, title: 'Tomorrow\'s Runs', hint: 'Tap a job, then a courier who can take it. Two jobs each.', tier: 3, tall: true, make: assignGame },
+    claim: { teach: { by: "rhonda", lines: ["Two cards: the label, and our proof on file.", "Same address on both: we delivered right.", "Different: it is ours to fix. Then choose the reply."] }, title: 'A Wrong-Address Claim', hint: 'Compare the label with the proof on file, then decide.', tier: 3, tall: true, make: claimGame },
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier, n0 = level >= 3 ? 4 : 3, nice = p => p.label || p.name;

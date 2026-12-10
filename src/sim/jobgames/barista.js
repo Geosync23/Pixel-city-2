@@ -239,23 +239,25 @@ const SPEC = {
     { name: 'Counter', does: 'Mark the cup, pull the shot, steam the milk, box the pastries', tease: [
       { who: 'marlow', text: 'When the queue is out the door, the hand-off is the whole job. You will see.' }, { who: 'tobi', text: 'Marlow lets me pour hearts now. Mine are more of a kidney.' },
       { who: 'lindgren', text: 'The one who draws the leaf in my cortado is on Thursdays. You will learn it.' }, { who: 'marlow', text: 'Get the milk right for a month. Then we talk about art.' }] },
-    { name: 'Bar', does: 'Latte art, the hand-off queue at the pickup counter, syrups', tease: [
+    { name: 'Bar', welcome: { by: "marlow", text: "Bar. You pour latte art now, and you run the hand-off. Start at the gold dot. Tobi will show you the names." }, does: 'Latte art, the hand-off queue at the pickup counter, syrups', tease: [
       { who: 'marlow', text: 'One day you dial her in yourself. Not today. Today I can hear the grind from here.' }, { who: 'marlow', text: 'The order sheet goes in on Thursday. Watch what I cross out.' },
       { who: 'tobi', text: 'Marlow tasted three test shots before opening. Three! Then nodded once.' }, { who: 'suki', text: 'Who decides how many almond croissants? I have notes for them.' }] },
-    { name: 'Shift lead', does: 'Dial in the grinder, send the order sheet, run the morning' }],
+    { name: 'Shift lead', welcome: { by: "marlow", text: "Shift lead. You dial in the grinder each morning and you write the order sheet. Do the sums twice." }, does: 'Dial in the grinder, send the order sheet, run the morning' }],
   tasks: [
     { id: 'steam_milk', name: 'Steam the Milk', station: 'espresso_machine', minutes: 2, anim: 'work', bonus: .75 }, { id: 'stock_case', name: 'Fill the Pastry Case', station: 'pastry_case', minutes: 4, anim: 'carry', bonus: .75 },
     { id: 'latte_art', name: 'Pour the Art', station: 'espresso_machine', minutes: 2, anim: 'work', bonus: 1, tier: 2 }, { id: 'hand_off', name: 'Hand Off the Cups', station: 'pickup_counter', minutes: 2, anim: 'wave', bonus: .75, tier: 2 },
     { id: 'dial_in', name: 'Dial In the Grinder', station: 'espresso_machine', minutes: 5, anim: 'work', bonus: 1.25, tier: 3 }, { id: 'order_sheet', name: 'Send the Order Sheet', station: 'till', minutes: 6, anim: 'work', bonus: 1.5, tier: 3 }],
+  firstDay: { by: "marlow", hello: "First day. Grinder, then the Duchess, then the case. In that order. Tobi shows you the cups. I show you the Duchess.",
+    phases: { open: "Opening. Wake the Duchess with a test shot. Fill the case.", build: "First regulars. Take the order, pull the shot, hand it over.", rush: "The 8:15. They are all looking at their watches. Do not look at yours.", lull: "The lull. Pastries, and the tables.", close: "Closing. Box the leftovers. The Duchess gets her bath." }, bye: "Good shots today. Go home. You smell of coffee. It suits you." },
   games: {
-    order: { title: 'Take the Order', hint: 'Listen, then mark the cup: one button in each row.', tier: 1, tall: true, make: gOrder },
-    pull: { title: 'Pull the Shot', hint: 'Hold to pull the lever. Keep the needle in the gold band.', tier: 1, make: gPull },
-    steam: { title: 'Steam the Milk', hint: 'Drag the pitcher: tip at the surface for foam, deep for heat. Stop in the green.', tier: 1, make: gSteam },
-    pastry: { title: 'Pastry Tongs', hint: 'Drag each pastry where it belongs.', tier: 1, make: gPastry },
-    art: { title: 'Latte Art', hint: 'Pour along the dots, from the gold one, before the milk runs out.', tier: 2, make: gArt },
-    handoff: { title: 'Hand Off', hint: 'Drag each cup to its owner. The names are a little wrong. Impatient ones first.', tier: 2, make: gHandoff },
-    dial: { title: 'Dial In the Grinder', hint: 'Test a shot. Too fast: finer. Too slow: coarser. Aim for 26 to 28 seconds.', tier: 3, make: gDial },
-    sheet: { title: 'The Order Sheet', hint: 'Order = use x days + note - have. Fix each line, then send.', tier: 3, tall: true, make: gSheet },
+    order: { teach: { by: "tobi", lines: ["Listen to the whole order first.", "Then mark the cup: one button in each row.", "Size, milk, shots. Miss a row and it is wrong."] }, title: 'Take the Order', hint: 'Listen, then mark the cup: one button in each row.', tier: 1, tall: true, make: gOrder },
+    pull: { teach: { by: "marlow", lines: ["Hold to pull the lever. Watch the needle.", "Keep it inside the gold band while you hold.", "Watch the needle, not the clock."] }, title: 'Pull the Shot', hint: 'Hold to pull the lever. Keep the needle in the gold band.', tier: 1, make: gPull },
+    steam: { teach: { by: "marlow", lines: ["Drag the pitcher up and down.", "Tip at the surface makes foam. Deep makes heat.", "Stop when the heat is in the green window."] }, title: 'Steam the Milk', hint: 'Drag the pitcher: tip at the surface for foam, deep for heat. Stop in the green.', tier: 1, make: gSteam },
+    pastry: { teach: { by: "tobi", lines: ["The ticket names the pastries. Read it first.", "Drag each one it names into the box.", "Filling the case: each pastry to its own tray."] }, title: 'Pastry Tongs', hint: 'Drag each pastry where it belongs.', tier: 1, make: gPastry },
+    art: { teach: { by: "marlow", lines: ["Start at the gold dot.", "Pour along the dots in one steady line.", "Finish before the milk runs out."] }, title: 'Latte Art', hint: 'Pour along the dots, from the gold one, before the milk runs out.', tier: 2, make: gArt },
+    handoff: { teach: { by: "tobi", lines: ["Drag each cup to the person it is for.", "The names on the cups are a little wrong.", "Serve the impatient ones first."] }, title: 'Hand Off', hint: 'Drag each cup to its owner. The names are a little wrong. Impatient ones first.', tier: 2, make: gHandoff },
+    dial: { teach: { by: "marlow", lines: ["Pull a test shot and read the seconds.", "Too fast: go finer. Too slow: go coarser.", "Aim for 26 to 28 seconds. Then leave it."] }, title: 'Dial In the Grinder', hint: 'Test a shot. Too fast: finer. Too slow: coarser. Aim for 26 to 28 seconds.', tier: 3, make: gDial },
+    sheet: { teach: { by: "marlow", lines: ["Each line: what we use a day, times the days.", "Add my note, take off what we have.", "Fix every line, then send it."] }, title: 'The Order Sheet', hint: 'Order = use x days + note - have. Fix each line, then send.', tier: 3, tall: true, make: gSheet },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier, PICK = { tag: 'pickup_counter' };

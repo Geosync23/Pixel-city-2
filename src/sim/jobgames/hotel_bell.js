@@ -170,22 +170,24 @@ const SPEC = {
     { name: 'Bellhop', does: 'Stack and balance the luggage cart, fetch the right key, answer the bell of 710', tease: [
       { who: 'odile', text: 'A suitcase tells you everything. One day you will stand at my desk and read the guest the same way.' }, { who: 'gus_door', text: 'The door is the first sentence of the hotel. The desk is the second. You will get to the second.' },
       { who: 'odile', text: 'Somebody will tell you their booking is not in the book. It always is. You will learn where to look.' }, { who: 'marisol', text: 'Front desk hears everything second. I hear it first. You will hear it second soon.' }] },
-    { name: 'Front desk', does: 'Check guests in by what they did not say, send them to the right door, rescue lost bookings', tease: [
+    { name: 'Front desk', welcome: { by: "odile", text: "Front desk. You welcome arrivals now, and you find lost bookings. Marisol shows you the book. I show you how to look." }, does: 'Check guests in by what they did not say, send them to the right door, rescue lost bookings', tease: [
       { who: 'odile', text: 'Anybody can name a restaurant. An evening has times that join up. That is my desk. For now.' }, { who: 'odile', text: 'On a full night somebody gets the suite and somebody is walked. I decide. One day I shall hand you the board.' },
       { who: 'gus_door', text: 'When the house is full, the board is the whole hotel on one card. I would not want it. You might.' }, { who: 'voss', text: 'Odile planned my evenings for nine years. I never went. One day, plan me one that I will.' }] },
-    { name: 'Concierge', does: 'Build whole evenings in the real city, and post the room board on a full night' }],
+    { name: 'Concierge', welcome: { by: "odile", text: "Concierge. My desk. You plan evenings and you post the room board. The times must join up. People trust us with their night." }, does: 'Build whole evenings in the real city, and post the room board on a full night' }],
   tasks: [
     { id: 'fetch_key', name: 'Fetch the Key', station: 'hotel_reception', minutes: 2, anim: 'work', bonus: .5 }, { id: 'lost_booking', name: 'Find the Booking', station: 'hotel_reception', minutes: 5, anim: 'talk', bonus: 1.5, tier: 2 },
     { id: 'plan_evening', name: 'Plan an Evening', station: 'hotel_concierge', minutes: 6, anim: 'talk', bonus: 1.5, tier: 3 }, { id: 'room_board', name: 'Post the Room Board', station: 'hotel_reception', minutes: 5, anim: 'work', bonus: 1.5, tier: 3 }],
+  firstDay: { by: "odile", hello: "First evening. Gus shows you the cart, Marisol the keys. The answer is never no. It is \"let me see what can be done\".",
+    phases: { open: "Before check-in. Bags to storage, keys pulled.", build: "Check-in time. Read the suitcase before you lift it.", rush: "The evening rush. The house is full. Nobody is told they look wet.", lull: "The brass bell. Room 710. Mrs. Voss.", close: "Night handover. The last key, the last cart." }, bye: "Every guest is where they should be. That is the job. Good night." },
   games: {
-    cart: { title: 'The Luggage Cart', hint: 'Drag each case to a side. Heavier ones underneath. Both sides within 1.', tier: 1, make: gCart },
-    keys: { title: 'The Key Rack', hint: 'Read the room number. Tap that key, and only that key.', tier: 1, make: gKeys },
-    bell: { title: 'The Brass Bell', hint: 'Tap the two things you can fetch. Then answer the third kindly: never no, never a lie.', tier: 1, make: gBell },
-    checkin: { title: 'Check In', hint: 'Ignore what they say. Read what you notice, and tap the right welcome.', tier: 2, make: gCheckin },
-    where: { title: 'Where Can I...?', hint: 'Tap the place in Maple Bay that answers the question.', tier: 2, make: gWhere },
-    lost: { title: 'Not in the Book', hint: 'It is under another name. Tap the booking whose day, nights and beds all match.', tier: 2, make: gLost },
-    evening: { title: 'Plan an Evening', hint: 'Pick dinner, a show and the ride so they make the door in time, in the right mood, and get home.', tier: 3, tall: true, make: gEvening },
-    board: { title: 'The Room Board', hint: 'Tap a card to change it: one guest gets the suite, one is walked. Follow the rules.', tier: 3, tall: true, make: gBoard },
+    cart: { teach: { by: "gus_door", lines: ["Drag each case to the left or right side.", "Heavier ones go underneath.", "Both sides within 1 of each other, or she tips."] }, title: 'The Luggage Cart', hint: 'Drag each case to a side. Heavier ones underneath. Both sides within 1.', tier: 1, make: gCart },
+    keys: { teach: { by: "marisol", lines: ["Read the room number on the slip.", "Many keys look alike. Tap exactly that number.", "And only that key."] }, title: 'The Key Rack', hint: 'Read the room number. Tap that key, and only that key.', tier: 1, make: gKeys },
+    bell: { teach: { by: "odile", lines: ["Mrs. Voss wants three things.", "Tap the two you can fetch.", "Answer the third kindly: never no, never a lie."] }, title: 'The Brass Bell', hint: 'Tap the two things you can fetch. Then answer the third kindly: never no, never a lie.', tier: 1, make: gBell },
+    checkin: { teach: { by: "odile", lines: ["Ignore what they say. Look at what you notice.", "The suitcase, the shoes, the hour.", "Tap the welcome that fits what you saw."] }, title: 'Check In', hint: 'Ignore what they say. Read what you notice, and tap the right welcome.', tier: 2, make: gCheckin },
+    where: { teach: { by: "odile", lines: ["A guest asks where they can do something.", "Tap the place in Maple Bay that answers it.", "A real place. They will walk there."] }, title: 'Where Can I...?', hint: 'Tap the place in Maple Bay that answers the question.', tier: 2, make: gWhere },
+    lost: { teach: { by: "marisol", lines: ["It is in the book under another name.", "Day, nights and beds must all match.", "Tap the booking where all three do."] }, title: 'Not in the Book', hint: 'It is under another name. Tap the booking whose day, nights and beds all match.', tier: 2, make: gLost },
+    evening: { teach: { by: "odile", lines: ["Pick dinner, a show, and the ride.", "The times must join up: they make the door.", "The mood they asked for, and a way home."] }, title: 'Plan an Evening', hint: 'Pick dinner, a show and the ride so they make the door in time, in the right mood, and get home.', tier: 3, tall: true, make: gEvening },
+    board: { teach: { by: "odile", lines: ["A full house. Tap a card to change it.", "One guest gets the suite. One is walked.", "The rules on the card decide who. Kindly."] }, title: 'The Room Board', hint: 'Tap a card to change it: one guest gets the suite, one is walked. Follow the rules.', tier: 3, tall: true, make: gBoard },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier, DESK = { tag: 'hotel_reception' };

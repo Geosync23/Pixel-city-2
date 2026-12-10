@@ -163,23 +163,25 @@ const SPEC = {
     { name: 'Pool Attendant', does: 'Scan the pool for the quiet swimmer, whistle the runner and the bomber, test the water', tease: [
       { who: 'zeke', text: 'I throw the ring in the drill. Four seconds. You get the ring at the next grade. It is heavier than it looks.' }, { who: 'renata', text: 'The lane ropes change every session. Zeke sets them. Watch which lanes stay open, and why.' },
       { who: 'renata', text: 'Somebody writes the rota so that nobody sits up there too long. Me, for now.' }, { who: 'una', text: 'One day you will judge the little ones their width, dear. Be kind. Be honest. It is the same thing.' }] },
-    { name: 'Lifeguard', does: 'Set the lane ropes to the plan and throw the ring in the rescue drill', tease: [
+    { name: 'Lifeguard', welcome: { by: "zeke", text: "Lifeguard! You set the lane ropes and you throw the ring in the drill. I will show you the ring. Four seconds, my best." }, does: 'Set the lane ropes to the plan and throw the ring in the rescue drill', tease: [
       { who: 'renata', text: 'A Senior writes the rota. Four guards, three chairs, and everybody has a reason. Start noticing the reasons.' }, { who: 'zeke', text: 'Renata does the swim tests. She fails people SO gently. I could never.' },
       { who: 'renata', text: 'A width is a width. No rope, no feet. Soon you will be the one who says pass.' }] },
-    { name: 'Senior Lifeguard', does: 'Write the rota under everybody\'s constraints, and judge the swim test' }],
+    { name: 'Senior Lifeguard', welcome: { by: "renata", text: "Senior Lifeguard. You write the rota and you judge the swim tests. Kind and honest. It is the same thing." }, does: 'Write the rota under everybody\'s constraints, and judge the swim test' }],
   tasks: [
     { id: 'family_hour', name: 'Guard Family Hour', station: 'guard_chair', minutes: 12, anim: 'stand', bonus: 2.5, tier: 1, countsAs: 3 },
     { id: 'ring_drill', name: 'The Ring Drill', station: 'pool_edge', minutes: 3, anim: 'work', bonus: 1, tier: 2 },
     { id: 'swim_test', name: 'Judge a Swim Test', station: 'pool_edge', minutes: 4, anim: 'stand', bonus: 1.5, tier: 3 }],
   sets: { family: 'Family Hour' },
+  firstDay: { by: "renata", hello: "First day. Zeke shows you the chair. I show you the water. A good day is one where nothing happens. Count heads.",
+    phases: { open: "Opening. Test the water before anybody is in it.", build: "Lane swim. Up in the chair. Watch the quiet ones.", rush: "Family hour. Forty heads. Count them every ten seconds.", lull: "The quiet afternoon. Water test, wet deck.", close: "Closing. Last swimmers out. One more look at the bottom." }, bye: "Nothing happened today. Perfect. Do it again tomorrow." },
   games: {
-    scan: { title: 'Scan the Pool', hint: 'Somebody has gone quiet among the splashing. Tap them.', tier: 1, make: scanGame, verdicts: ['Look at the quiet ones', 'Found, slowly', 'Found', 'Nothing happened. Perfect.'] },
-    whistle: { title: 'The Whistle', hint: 'Tap the runner and the one about to bomb. Leave the walkers.', tier: 1, make: whistleGame },
-    test: { title: 'Test the Water', hint: 'Tap the chart square that matches the color in the vial.', tier: 1, make: testGame },
-    ropes: { title: 'The Lane Ropes', hint: 'Tap a line to add or remove a rope. Open water has none.', tier: 2, make: ropesGame },
-    ring: { title: 'The Ring', hint: 'Tap THROW when the red aim is level with the swimmer.', tier: 2, make: ringGame },
-    rota: { title: 'The Rota', hint: 'Tap who rests in each hour. Everybody once, and meet the notes.', tier: 3, tall: true, make: rotaGame },
-    swimtest: { title: 'The Swim Test', hint: 'Watch the whole width. Then: pass, or not yet?', tier: 3, make: swimtestGame },
+    scan: { teach: { by: "renata", lines: ["Everybody splashes. One has gone still.", "Find the quiet one. Tap them.", "Bottom first, then the surface. Do not stare."] }, title: 'Scan the Pool', hint: 'Somebody has gone quiet among the splashing. Tap them.', tier: 1, make: scanGame, verdicts: ['Look at the quiet ones', 'Found, slowly', 'Found', 'Nothing happened. Perfect.'] },
+    whistle: { teach: { by: "zeke", lines: ["Tap the one RUNNING and the one curling up to bomb.", "Before they do it. Leave the walkers.", "Whistle less than you want to."] }, title: 'The Whistle', hint: 'Tap the runner and the one about to bomb. Leave the walkers.', tier: 1, make: whistleGame },
+    test: { teach: { by: "renata", lines: ["The vial has turned a color.", "Hold it against the chart of five squares.", "Tap the square of the same color."] }, title: 'Test the Water', hint: 'Tap the chart square that matches the color in the vial.', tier: 1, make: testGame },
+    ropes: { teach: { by: "zeke", lines: ["The plan shows lanes and open water.", "A rope between every two lanes. Tap a line.", "No rope where both sides are OPEN water."] }, title: 'The Lane Ropes', hint: 'Tap a line to add or remove a rope. Open water has none.', tier: 2, make: ropesGame },
+    ring: { teach: { by: "zeke", lines: ["The red aim slides along the pool edge.", "Tap THROW when it is level with the swimmer.", "Early or late and the ring lands in empty water."] }, title: 'The Ring', hint: 'Tap THROW when the red aim is level with the swimmer.', tier: 2, make: ringGame },
+    rota: { teach: { by: "renata", lines: ["Four guards, three chairs: one rests each hour.", "Tap who rests when. Everybody rests once.", "Read the notes. Each guard has a reason."] }, title: 'The Rota', hint: 'Tap who rests in each hour. Everybody once, and meet the notes.', tier: 3, tall: true, make: rotaGame },
+    swimtest: { teach: { by: "una", lines: ["Watch the whole width before you decide.", "PASS: all the way, no rope, no feet down.", "A rest on the back is allowed, dear."] }, title: 'The Swim Test', hint: 'Watch the whole width. Then: pass, or not yet?', tier: 3, make: swimtestGame },
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier;

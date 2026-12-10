@@ -180,10 +180,10 @@ const SPEC = {
     { name: 'Dock Hand', does: 'Catch the crates off the truck, build the pallet heavy low and labels out, count and correct the manifest', tease: [
       { who: 'annie', text: 'BERTHA TO THE FLOOR! One day you will be my eyes down there. Not yet! Look up and love it!' }, { who: 'kip', text: 'There is a crate marked LIVE CRABS. They let the next grade chase them. I have seen it. It is a lot.' },
       { who: 'gus', text: 'Crane signals. Later.' }, { who: 'kip', text: 'I walked all the way round the forklift today. You will drive it before I do.' }] },
-    { name: 'Freight Handler', does: 'Signal Bertha the crane (step the trolley, call the drop) and round up the live crabs', tease: [
+    { name: 'Freight Handler', welcome: { by: "annie", text: "Freight Handler! You signal Bertha now. That is me, up top. I cannot see the floor, so you call the drop!" }, does: 'Signal Bertha the crane (step the trolley, call the drop) and round up the live crabs', tease: [
       { who: 'gus', text: 'Forklift. Next. Yellow line.' }, { who: 'annie', text: 'Somebody has to check the pallets before they sail. Gus does it with one eyebrow. You are next!' },
       { who: 'kip', text: 'When you are an operator, would you check mine first? I would rather it was you.' }] },
-    { name: 'Forklift Operator', does: 'Drive the forklift through the yard and check everybody\'s pallets before they sail' }],
+    { name: 'Forklift Operator', welcome: { by: "gus", text: "Forklift. Keys are on the hook. Kip shows you the horn. You check his pallets now. He knows." }, does: 'Drive the forklift through the yard and check everybody\'s pallets before they sail' }],
   tasks: [
     { id: 'truck_run', name: 'Work the Truck', station: 'truck_bay', minutes: 12, anim: 'lift', bonus: 2.5, tier: 1, countsAs: 3 },
     { id: 'osprey_run', name: 'Load the Osprey', station: 'ship_ramp', minutes: 10, anim: 'carry', bonus: 3, tier: 1, countsAs: 3 },
@@ -192,14 +192,16 @@ const SPEC = {
     { id: 'fork_run', name: 'Forklift Run', station: 'forklift', minutes: 5, anim: 'sit', bonus: 1.5, tier: 3 },
     { id: 'check_pallets', name: 'Check the Pallets', station: 'colour_pallet', minutes: 4, anim: 'read', bonus: 1.5, tier: 3 }],
   sets: { osprey: 'The Osprey Comes In', truck: 'Work a Truck' },
+  firstDay: { by: "gus", hello: "First day. Coffee is there. Kip shows you a pallet. Annie talks. Legs, not back.",
+    phases: { open: "First truck. Hand truck under every crate.", build: "Morning freight. Stack it. Count it.", rush: "The Osprey sails on the tide. Unload, stack, tick. No stopping.", lull: "Tea break. Pallets and paper.", close: "Last boat. Last truck. Then done." }, bye: "Good." },
   games: {
-    unload: { title: 'Off the Truck', hint: 'Drag the hand truck under each falling crate.', tier: 1, make: unloadGame },
-    stack: { title: 'Build the Pallet', hint: 'Tap a crate, tap again to turn it, then tap a place. Heavy low, labels out.', tier: 1, make: stackGame },
-    manifest: { title: 'Tick the Manifest', hint: 'Count each stripe. Fix the numbers with + and -, then tick.', tier: 1, make: manifestGame },
-    crane: { title: 'Signal Bertha', hint: 'Step the trolley over the matching stack. DROP as the load swings over it.', tier: 2, make: craneGame, verdicts: ['Annie is singing about it', 'It is down', 'Set down like eggs', 'Bertha purrs'] },
-    crabs: { title: 'LIVE CRABS', hint: 'Tap every crab before it reaches the edge.', tier: 2, make: crabsGame },
-    forklift: { title: 'The Forklift', hint: 'Tap the arrows to drive to the gold ramp. Touch nothing.', tier: 3, tall: true, make: forkGame },
-    check: { title: 'Kip\'s Pallets', hint: 'Tap the one crate that is wrong, or GOOD PALLET if none is.', tier: 3, make: checkGame },
+    unload: { teach: { by: "gus", lines: ["Crates come off the truck. Drag the hand truck under.", "Be under each one before it lands.", "Legs. Not back."] }, title: 'Off the Truck', hint: 'Drag the hand truck under each falling crate.', tier: 1, make: unloadGame },
+    stack: { teach: { by: "kip", lines: ["Tap a crate to pick it. Tap again to turn it.", "Then tap a place on the pallet.", "Heavy low, labels out. Always."] }, title: 'Build the Pallet', hint: 'Tap a crate, tap again to turn it, then tap a place. Heavy low, labels out.', tier: 1, make: stackGame },
+    manifest: { teach: { by: "annie", lines: ["Count the crates of each stripe color.", "Fix the numbers on the sheet with + and -.", "When every line matches, tick it."] }, title: 'Tick the Manifest', hint: 'Count each stripe. Fix the numbers with + and -, then tick.', tier: 1, make: manifestGame },
+    crane: { teach: { by: "annie", lines: ["Step the trolley over the stack of the same color.", "The load swings. Call DROP as it passes over.", "I cannot see the floor. You are my eyes!"] }, title: 'Signal Bertha', hint: 'Step the trolley over the matching stack. DROP as the load swings over it.', tier: 2, make: craneGame, verdicts: ['Annie is singing about it', 'It is down', 'Set down like eggs', 'Bertha purrs'] },
+    crabs: { teach: { by: "kip", lines: ["They are out. Tap every crab you see.", "Get each one before it reaches the edge.", "Do not name them. I named them. It made it worse."] }, title: 'LIVE CRABS', hint: 'Tap every crab before it reaches the edge.', tier: 2, make: crabsGame },
+    forklift: { teach: { by: "gus", lines: ["Tap the arrows. One square at a time.", "Drive the pallet to the gold ramp.", "Touch nothing. Not a crate. Never a cat."] }, title: 'The Forklift', hint: 'Tap the arrows to drive to the gold ramp. Touch nothing.', tier: 3, tall: true, make: forkGame },
+    check: { teach: { by: "kip", lines: ["I built these. One crate may be wrong.", "Heavy on top, or a label facing in: tap it.", "All fine? Then GOOD PALLET."] }, title: 'Kip\'s Pallets', hint: 'Tap the one crate that is wrong, or GOOD PALLET if none is.', tier: 3, make: checkGame },
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier;

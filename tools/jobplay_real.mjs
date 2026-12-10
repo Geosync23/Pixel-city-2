@@ -16,7 +16,8 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const srv = http.createServer((req, res) => { let u = decodeURIComponent(req.url.split('?')[0]); if (u === '/') u = '/index.html'; const f = path.join(ROOT, u); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });
 await new Promise(r => srv.listen(0, r)); const port = srv.address().port;
 const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-await pg.addInitScript(() => { window.__mgRealResult = true; });   /* the result of a station game as a player gets it (stars in the hint strip, held about 3 s) */
+await pg.addInitScript(() => { window.__mgRealResult = true; });
+const TEACH = process.argv.includes('--teach'); if (TEACH) await pg.addInitScript(() => { window.__jobTeach = true; });   /* --teach: the round-2 tutorial as a player gets it (teach cards, practice play, training day) */   /* the result of a station game as a player gets it (stars in the hint strip, held about 3 s) */
 const errs = []; pg.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 240)); }); pg.on('pageerror', e => errs.push(String(e.stack || e.message).slice(0, 300)));
 const sleep = ms => pg.waitForTimeout(ms), log = s => { if (!quietLog) console.log(s); };
 const boot = async t => { await pg.goto(`http://localhost:${port}/?scene=city&t=${t}&jobwip=1`); await pg.waitForFunction(() => !document.getElementById('load') && window.G && window.G.scene && window.G.jobGames, null, { timeout: 60000 }); };
@@ -61,6 +62,7 @@ async function gameTick() {
 const R = { job, level: lvl, secs: {}, games: {}, toasts: [], stalls: [], stuck: [], covered: [], cards: [], phases: [], errors: [] }, add = (k, dt) => { R.secs[k] = (R.secs[k] || 0) + dt; };
 const t0 = Date.now(); let home = '', away = {}, gameAt = 0, covChecked = true, lastTitle = '', gshot = 0, gshots = 0, prev = Date.now(), phase = '', gameOpen = '', stallAt = 0, stallWhat = '', stepKey = '', stepSince = Date.now(), hallAt = 0, lastTap = 0, taps = 0, ended = false, sawShift = false, cardClicks = 0;
 while ((Date.now() - t0) / 1000 < MAX) {
+  if (TEACH) { const jt = await pg.$('.jt-go'); if (jt) { R.teach = (R.teach || 0) + 1; (R.teachCards = R.teachCards || []).push(await pg.evaluate(() => (document.querySelector('.jt') || {}).innerText || '')); if (R.teach <= 3) await shot('teach'); await sleep(1200); await jt.click().catch(() => 0); await sleep(300); continue; } }
   const s = await look(), now = Date.now(), dt = (now - prev) / 1000; prev = now; let state = 'wait';
   if (HALL && s.on && !s.game && !s.modal && !s.story && !s.moving && s.scene !== await pg.evaluate(j => G.jobs.roomOf(G.jobs.job(j)), job) && now - hallAt > 4000) {   /* in the hall: note the guide, then take the way the pin shows */
     hallAt = now; const nav = await pg.evaluate(() => { const c = G.navGoals.current && G.navGoals.current(); return c ? { id: c.id, label: c.label, room: c.room } : null; }); (R.hall = R.hall || []).push([Math.round((now - t0) / 1000), s.scene, nav]); if (R.hall.length === 1) await shot('hall');

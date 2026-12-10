@@ -3,7 +3,7 @@
 import { bundle, who, n, o, pick, B, L, P } from '../_jobs_kit.js';
 import { L4, T } from './_kit.js';
 
-const ID = 'lifeguard', [RE, ZE, UN] = who('renata', 'zeke', 'una');
+const ID = 'lifeguard', [RE, ZE, UN, DA] = who('renata', 'zeke', 'una', 'dario');
 export const JOB = {
   row: { id: ID, name: 'Lifeguard', venue: 'natatorium', room: 'natatorium:pool', boss: 'renata', listedOn: 'phone',
     blurb: 'The Natatorium needs eyes on the water. Mostly you watch. Sometimes you blow a whistle. Very rarely, you get wet.',
@@ -36,6 +36,7 @@ export const JOB = {
       P('renata', 'Renata Sol', 'Renata', 'Head guard', 'Forties, calm, exact. Talks without taking her eyes off the water. Has pulled eleven people out and remembers every name.', { look: 'Tall, red guard jacket, whistle on a braided lanyard, sunglasses pushed up in cropped dark hair.' }),
       P('zeke', 'Zeke Halloran', 'Zeke', 'Junior guard', 'Nineteen, keen, restless. Wants a rescue. Is slowly learning to want no rescue.', { look: 'Wiry, bleached curls, red shorts, a rescue tube he carries everywhere like a guitar.' }),
       P('una', 'Una Pettibone', 'Mrs. Pettibone', 'The slow lane, every morning', 'Eighty-one, serene, unsinkable. Twenty lengths of breaststroke without wetting her hair. Notices everything.', { look: 'Small, flowered swimming cap, navy costume, goggles she never puts on, a towelling robe.' }),
+      P('dario', 'Dario Quist', 'Dario', 'Plant engineer', 'Fifties, mild, lives in the plant room. Talks about pumps the way other people talk about horses. Nobody notices him until the water is cold.', { look: 'Stocky, blue boiler suit, ear defenders round his neck, a rag in the back pocket, a clipboard of temperatures.' }),
     ] },
     arc: { title: 'Nothing Happened', premise: 'A good day at the pool is one where nothing happens. Learning to be proud of that.', beats: [
       B('chair', 'The High Chair', { shifts: 1 }, 'clockin', [
@@ -53,6 +54,22 @@ export const JOB = {
           o('ask', 'Zeke, cover my lanes. I am going to ask him.', [n('"I got tired," he says. You sit with him on the edge until his dad comes. Zeke counts heads the whole time.'), ZE('I counted forty-one. Twice. Is that... was that a rescue?')], { rel: { zeke: 2, renata: 2 } })),
         RE('Write it in the log. One line. "Assisted swimmer, lane three." That line is worth more than a medal.'),
       ], { rel: { una: 2 }, mood: 'job_tender', text: 'guard_una_card' }),
+      B('pump', 'Pump Two', { shifts: 8 }, 'mid', [
+        n('The water is a degree cold. Mrs. Pettibone has stopped at the shallow end and is looking at the ceiling, thoughtfully.'),
+        UN('Twenty-seven, dear. I do not complain. I merely report.'),
+        DA('Dario. Plant room. Pump two is sulking. Ten minutes. Keep everybody away from the inlet at the deep end.'),
+        pick('guard_pump', o('lane', 'I will close lane eight until you say.', [DA('Lane eight. Good. You are the first guard who ever asked which lane.')], { rel: { dario: 3 } }), o('una', 'Mrs. Pettibone, ten minutes. Will you wait?', [UN('I shall float, dear. Floating is not waiting.')], { rel: { una: 2 } })),
+        RE('You talked to the engineer. Good. The water is half the job, and it is his half.'),
+        DA('Twenty-eight. Tell the lady in the flowered cap.'),
+      ], { rel: { renata: 1 }, mood: 'job_belong' }),
+      B('drill', 'Four Seconds', { shifts: 11 }, 'mid', [
+        ZE('Ring drill. In front of family hour. Renata said I could lead it. I have not slept.'),
+        RE('He will rush. When he rushes, the ring goes long. Stand where he can see you. Breathe so he can see it.'),
+        n('Zeke looks at you. You breathe out, slowly. He breathes out. He throws.'),
+        n('The ring lands a hand from the dummy. Four seconds. Forty people clap. A small child shouts "AGAIN".'),
+        ZE('Four seconds. In public. Did you SEE.'),
+        UN('Very nice, dear. Your friend there did the breathing for you. I saw.'),
+      ], { rel: { zeke: 3 }, mood: 'job_proud' }),
       B('whistle', 'Your Own Whistle', { promoted: 2, orShifts: 14 }, 'clockin', [
         RE('Lifeguard. Here. It is a real one, not the plastic. It was mine when I had your chair.'),
         ZE('She never gave ME her old whistle. I am fine. I am happy for you. LOOK how happy.'),
@@ -63,6 +80,14 @@ export const JOB = {
       ], { rel: { renata: 2, zeke: 1 }, flag: 'guard_arc_done', mood: 'job_proud' }),
     ] },
     lines: [
+      L("dario", "Pump two is singing again. That is not a good song."),
+      L("dario", "I keep the water at twenty-eight. Mrs. Pettibone can tell if it is twenty-seven."),
+      L("dario", "Nobody thinks about the plant room until it is cold. Then everybody does."),
+      L("dario", "You test the water. I make the water. We should talk more."),
+      L("dario", "Snow on the glass roof. I turn the heat up a notch and nobody ever knows.", "weather:snow"),
+      L("zeke", "I did not whistle once this hour. Not once. Tell Renata."),
+      L("una", "The engineer waved at me. I have swum here forty years and never seen him before."),
+      L("renata", "Chairs change every hour. Fresh eyes. That is the whole reason for the rota.", "level:>=2"),
       L('renata', 'Bottom first. Then the surface. Then the people who are waving at you.'), L('renata', 'Count heads. I am at thirty-eight. What do you have?'), L('renata', 'Walk. I am not asking the children. I am asking you.'),
       L('renata', 'Nothing happened today. Good. Do it again tomorrow.'), L('renata', 'The quiet ones. Watch the quiet ones.'), L('renata', 'Rain on the roof. Full house by eleven. Drink some water yourself.', 'weather:rain'),
       L('renata', 'Chlorine is a little low. I can smell it. Test it and tell me I am right.'), L('renata', 'You held that chair like a guard today.', 'level:>=2'),

@@ -159,24 +159,26 @@ const SPEC = {
     { name: 'Runner', does: 'Set the stage from the plot, run the follow spot, strike in the interval', tease: [
       { who: 'kasper', text: 'That is the rail. Do not touch the rail. One day you will touch the rail. Not today.' }, { who: 'hester', text: 'The wings are dark on purpose. A Stagehand can find a bow in them by torch. You will learn where things live.' },
       { who: 'hester', text: 'Somebody says "go" and the whole building moves. Tonight that is me. Listen to how quietly.' }, { who: 'teodor', text: 'I may move the brass next season. Somebody will have to draw it. Not me! I cannot draw.' }] },
-    { name: 'Stagehand', does: 'The fly rail (hand over hand, lock on the mark) and the quick change in the dark wings', tease: [
+    { name: 'Stagehand', welcome: { by: "kasper", text: "Stagehand. You work the rail with me, and the quick change. Hand over hand. When I say stop, you stop." }, does: 'The fly rail (hand over hand, lock on the mark) and the quick change in the dark wings', tease: [
       { who: 'hester', text: 'The book. Four hundred cues. A Flyman can call it when I am ill. I am never ill. Read it anyway.' }, { who: 'teodor', text: 'I have had an idea about the drums. It affects everybody. Somebody clever must make a plot of it.' },
       { who: 'kasper', text: 'When you call it, say standby like you mean wait. Then go like you mean now.' }] },
-    { name: 'Flyman', does: 'Call the show from the book, and draw the plot when the Maestro changes his mind' }],
+    { name: 'Flyman', welcome: { by: "hester", text: "Flyman. You call the show from the book and you draw the plot. Standby in the amber. Go on the line." }, does: 'Call the show from the book, and draw the plot when the Maestro changes his mind' }],
   tasks: [
     { id: 'the_concert', name: 'Work the Concert', station: 'prompt_corner', minutes: 14, anim: 'work', bonus: 3, tier: 1, countsAs: 3 },
     { id: 'strike', name: 'Strike for the Next Piece', station: 'stage_chairs', minutes: 4, anim: 'carry', bonus: 1, tier: 1 },
     { id: 'quick_change', name: 'The Quick Change', station: 'prompt_corner', minutes: 3, anim: 'work', bonus: 1, tier: 2 },
     { id: 'draw_plot', name: 'Draw the Plot', station: 'podium', minutes: 5, anim: 'read', bonus: 1.5, tier: 3 }],
   sets: { concert: 'The Concert' },
+  firstDay: { by: "hester", hello: "First day. Blacks on. Kasper shows you the wings. I show you the plot. Nobody in the house must ever know you exist.",
+    phases: { open: "The get-in. Chairs and stands, to the plot.", build: "The half. Thirty-five minutes. Everything on its mark.", rush: "The concert. Follow spot. Do not breathe loudly.", lull: "The interval. Strike what the next piece does not need.", close: "The strike. Everything back where it lives." }, bye: "They clapped. Not for us. That is how you know it went well." },
   games: {
-    set: { title: 'Set the Stage', hint: 'Tap places on the stage until the chairs match the plot. Then SET.', tier: 1, make: setGame },
-    spot: { title: 'The Follow Spot', hint: 'Touch where the light should go. Keep the soloist in it.', tier: 1, make: spotGame },
-    strike: { title: 'The Strike', hint: 'Tap away what the next piece does not need. Keep what it does.', tier: 1, make: strikeGame },
-    fly: { title: 'The Rail', hint: 'Tap LEFT and RIGHT in turn to lower it. LOCK on the gold mark.', tier: 2, make: flyGame },
-    change: { title: 'The Quick Change', hint: 'Touch to point the torch. Tap the three things on the list.', tier: 2, make: changeGame },
-    call: { title: 'Call the Show', hint: 'STANDBY while the cue is in the amber. GO as it crosses the red line.', tier: 3, make: callGame, verdicts: ['The wrong light', 'It went, roughly', 'A clean show', 'Standby... go. Perfect.'] },
-    plot: { title: 'Draw the Plot', hint: 'Tap a section, then its place on the stage. Meet all three notes.', tier: 3, tall: true, make: plotGame },
+    set: { teach: { by: "hester", lines: ["The plot on the left shows where chairs go.", "Tap a place on the stage to add or take a chair.", "When stage and plot match, tap SET."] }, title: 'Set the Stage', hint: 'Tap places on the stage until the chairs match the plot. Then SET.', tier: 1, make: setGame },
+    spot: { teach: { by: "kasper", lines: ["Touch the stage where the light should be.", "It follows your finger, a little behind.", "Keep the soloist inside it. Lead them a little."] }, title: 'The Follow Spot', hint: 'Touch where the light should go. Keep the soloist in it.', tier: 1, make: spotGame },
+    strike: { teach: { by: "hester", lines: ["The card says what the next piece needs.", "Tap away everything that is not on it.", "Never the things it does need. Forty seconds."] }, title: 'The Strike', hint: 'Tap away what the next piece does not need. Keep what it does.', tier: 1, make: strikeGame },
+    fly: { teach: { by: "kasper", lines: ["Tap LEFT, then RIGHT, in turn. Hand over hand.", "The piece comes down toward the gold mark.", "On the mark: LOCK. Stop like the world ended."] }, title: 'The Rail', hint: 'Tap LEFT and RIGHT in turn to lower it. LOCK on the gold mark.', tier: 2, make: flyGame },
+    change: { teach: { by: "hester", lines: ["The wings are dark. Touch to point the torch.", "Find the three things on the list. Tap each.", "Only those three. The soloist is waiting."] }, title: 'The Quick Change', hint: 'Touch to point the torch. Tap the three things on the list.', tier: 2, make: changeGame },
+    call: { teach: { by: "hester", lines: ["A cue travels toward the red line.", "While it is in the amber: STANDBY.", "As it crosses the line: GO. Whisper both."] }, title: 'Call the Show', hint: 'STANDBY while the cue is in the amber. GO as it crosses the red line.', tier: 3, make: callGame, verdicts: ['The wrong light', 'It went, roughly', 'A clean show', 'Standby... go. Perfect.'] },
+    plot: { teach: { by: "hester", lines: ["The Maestro has three notes. Read them all.", "Tap a section, then where it sits.", "All three notes met: post the plot."] }, title: 'Draw the Plot', hint: 'Tap a section, then its place on the stage. Meet all three notes.', tier: 3, tall: true, make: plotGame },
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier;

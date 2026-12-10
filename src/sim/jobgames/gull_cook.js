@@ -183,22 +183,24 @@ const SPEC = {
     { name: 'Commis', does: 'Dice clean, fetch from the walk-in by memory, plate to the sketch, the four o\'clock sardine', tease: [
       { who: 'bastien', text: 'One day you will fire a table. You will count backwards from the pass. Not yet.' }, { who: 'mo', text: 'Taste this. No. Do not tell me what is in it. One day, tell me what is missing.' },
       { who: 'sol', text: 'Pastry is decided in the first ten minutes. A station of your own is the same. You will see.' }, { who: 'celeste', text: 'When you have a station, I shall tell you who is celebrating. It changes the salt.' }] },
-    { name: 'Chef de partie', does: 'Fire a table so it lands together, season the sauces', tease: [
+    { name: 'Chef de partie', welcome: { by: "sol", text: "Chef de partie. You fire tables and you season now. I will show you the spoons. They each do two things." }, does: 'Fire a table so it lands together, season the sauces', tease: [
       { who: 'bastien', text: 'At the pass you do not cook. You look. It is harder. You will stand there one day.' }, { who: 'celeste', text: 'Somebody decides which ticket goes first. Tonight it is Chef. He is watching how you count.' },
       { who: 'mo', text: 'The one at the pass sends plates back. Nobody thanks them. I thank them.' }, { who: 'bastien', text: 'A plate has one front. Soon you will be the one who says where it is.' }] },
-    { name: 'Sous chef', does: 'Check every plate against the sketch, call the order of the board' }],
+    { name: 'Sous chef', welcome: { by: "bastien", text: "Sous chef. You check every plate against my sketch, and you call the board. My rules. Read them." }, does: 'Check every plate against the sketch, call the order of the board' }],
   tasks: [
     { id: 'season', name: 'Season the Sauce', station: 'gull_stove', minutes: 5, anim: 'work', bonus: 1.25, tier: 2 }, { id: 'check_plate', name: 'Check the Plate', station: 'gull_pass', minutes: 3, anim: 'stand', bonus: 1.25, tier: 3 },
     { id: 'call_board', name: 'Call the Board', station: 'gull_pass', minutes: 4, anim: 'talk', bonus: 1.5, tier: 3 }],
+  firstDay: { by: "bastien", hello: "First service. Sol gives you a board. Mo shows you the walk-in. You say \"Oui, Chef.\" That is all you say.",
+    phases: { open: "Mise en place. Brunoise. Small, square, the same.", build: "First tables. Plate to my sketch. Clean the rim.", rush: "A full book. No talking. Plates.", lull: "Last tables. Do not relax. They can taste it.", close: "Close down. The walk-in, labelled, oldest in front." }, bye: "...Acceptable. Tomorrow, the same, but better." },
   games: {
-    brunoise: { title: 'Brunoise', hint: 'Drag one long straight stroke along each dotted line: across first, then down.', tier: 1, make: gBrunoise },
-    walkin: { title: 'The Walk-In', hint: 'Remember the list. Then tap each tub: where there are two, take the older day.', tier: 1, make: gWalkin },
-    plate: { title: 'At the Pass', hint: 'Drag each element onto the plate where the sketch has it. Then tap the rim clean.', tier: 1, make: gPlate },
-    sardine: { title: 'Four O\'Clock', hint: 'Tap the rail where the gull with the gold ring will be when it lands.', tier: 1, make: gSardine },
-    fire: { title: 'Fire the Table', hint: 'Set each start so start + cook = the pass time. Then fire.', tier: 2, make: gFire },
-    season: { title: 'What Is Missing', hint: 'Move all three bars to the red boxes. Each spoon moves more than one.', tier: 2, tall: true, make: gSeason },
-    check: { title: 'Check the Plate', hint: 'Compare with the sketch. Tap every fault on the right-hand plate.', tier: 3, make: gCheck },
-    board: { title: 'Call the Board', hint: 'Tap the tickets in the order they fire, by Chef\'s rules.', tier: 3, make: gBoard },
+    brunoise: { teach: { by: "sol", lines: ["Dotted lines on the board: across, then down.", "Drag one long straight stroke along each.", "End to end. Chef counts the wobbles."] }, title: 'Brunoise', hint: 'Drag one long straight stroke along each dotted line: across first, then down.', tier: 1, make: gBrunoise },
+    walkin: { teach: { by: "mo", lines: ["The list flashes up. Remember it.", "Then tap each tub on the list.", "Two of the same: take the OLDER date."] }, title: 'The Walk-In', hint: 'Remember the list. Then tap each tub: where there are two, take the older day.', tier: 1, make: gWalkin },
+    plate: { teach: { by: "bastien", lines: ["The sketch shows where each element sits.", "Drag each one onto the plate, just there.", "Then tap the rim clean. Always the rim."] }, title: 'At the Pass', hint: 'Drag each element onto the plate where the sketch has it. Then tap the rim clean.', tier: 1, make: gPlate },
+    sardine: { teach: { by: "celeste", lines: ["The gull with the gold ring circles the rail.", "Tap the rail where HE will land.", "He gets his sardine. Then he leaves the guests be."] }, title: 'Four O\'Clock', hint: 'Tap the rail where the gull with the gold ring will be when it lands.', tier: 1, make: gSardine },
+    fire: { teach: { by: "bastien", lines: ["Each dish has a cooking time. The pass has a time.", "Set each start so start plus cook is the pass.", "Then FIRE. A table eats together."] }, title: 'Fire the Table', hint: 'Set each start so start + cook = the pass time. Then fire.', tier: 2, make: gFire },
+    season: { teach: { by: "sol", lines: ["Three bars. Three red boxes to reach.", "Each spoon moves more than one bar.", "Think before you add. You cannot take it out."] }, title: 'What Is Missing', hint: 'Move all three bars to the red boxes. Each spoon moves more than one.', tier: 2, tall: true, make: gSeason },
+    check: { teach: { by: "bastien", lines: ["Left: my sketch. Right: the plate.", "Tap every fault on the right-hand plate.", "A smear, a gap, a wrong side. All of them."] }, title: 'Check the Plate', hint: 'Compare with the sketch. Tap every fault on the right-hand plate.', tier: 3, make: gCheck },
+    board: { teach: { by: "bastien", lines: ["Tickets on the board, each with a table and a time.", "Tap them in the order they must fire.", "My rules are on the card. Read them."] }, title: 'Call the Board', hint: 'Tap the tickets in the order they fire, by Chef\'s rules.', tier: 3, make: gBoard },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier;

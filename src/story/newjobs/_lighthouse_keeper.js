@@ -3,7 +3,7 @@
 import { bundle, who, n, o, pick, B, L, P } from '../_jobs_kit.js';
 import { L4, T } from './_kit.js';
 
-const ID = 'lighthouse_keeper', [SI, MO, SU] = who('silas', 'mose', 'sunniva');
+const ID = 'lighthouse_keeper', [SI, MO, SU, PI] = who('silas', 'mose', 'sunniva', 'pilarr');
 export const JOB = {
   row: { id: ID, name: 'Keeper\'s Assistant', venue: 'lighthouse', room: 'lighthouse_watch', boss: 'silas', listedOn: 'phone',
     blurb: 'Gull Point Light wants a second pair of hands at dusk. Wind the clockwork, trim the lamp, log the ships. Stairs: many.',
@@ -37,6 +37,7 @@ export const JOB = {
       P('silas', 'Silas Marrow', 'Silas', 'Keeper of the Gull Point Light', 'Spare, dry, watchful. Thirty years on the rock. Says little and means all of it.', { existing: 'data/lighthouse.js' }),
       P('mose', 'Mose Arkwright', 'Mose', 'Skipper of the supply boat', 'Sixties, loud, generous. Brings the oil, the post and every piece of news from the harbor, mostly true.', { look: 'Barrel-chested, yellow oilskin, white beard, a woolen cap, a crate under one arm.' }),
       P('sunniva', 'Captain Sunniva Dahl', 'Captain Dahl', 'Pilot boat Kittiwake', 'Forties, brisk, radio-voiced. Brings the big ships in past the point and trusts the light like a colleague.', { look: 'Navy pilot jacket, cropped blond hair, a handheld radio on the lapel, sea boots.' }),
+      P('pilarr', 'Pilar Reyes', 'Pilar', 'Harbor radio, the night watch', 'Fifties, warm, quick, never off the air. Counts the fleet in every night by name and knows each skipper by the way he clears his throat.', { look: 'Headset over cropped grey hair, a harbor authority fleece, reading glasses on a chain, a mug that says CHANNEL 4.' }),
     ] },
     arc: { title: 'Not One Night', premise: 'The light has not missed a night since 1889. Somebody has to be the reason it does not start now.', beats: [
       B('dusk', 'Dusk', { shifts: 1 }, 'clockin', [
@@ -55,6 +56,22 @@ export const JOB = {
         n('For forty minutes you sound the horn by the clock. Then two sets of lights slide past the point, close, slow, and safe.'),
         SU('Kittiwake, clear of the point. Thank you, Gull Point. Whoever you are.'),
       ], { rel: { sunniva: 1 }, mood: 'job_proud', text: 'light_dahl_thanks' }),
+      B('click', 'Two Clicks', { shifts: 7 }, 'mid', [
+        PI('Gull Point, harbor radio. Pilar. Radio check on four. Somebody new is on the set. I can hear the breathing.'),
+        SI('That is my assistant. Answer her. Say what you see, and nothing else.'),
+        pick('light_radio', o('plain', 'Harbor radio, Gull Point. Light is lit. Visibility four miles. Over.', [PI('Plain and short. Silas, you have trained this one already.'), SI('I have not. They arrived like that.')], { rel: { pilarr: 2, silas: 2 } }), o('hello', 'Harbor radio, Gull Point. Good evening, Pilar. Light is lit.', [PI('Good EVENING. Thirty years, and that is the first good evening I have had off that rock.')], { rel: { pilarr: 3 } })),
+        MO('Is that Pilar on four? Tell her Mose says the pie is for the light, not for the harbor office!'),
+        PI('I heard that. Good night, Gull Point.'),
+        n('Silas reaches past you and presses the key twice. Click, click. That is how he says good night.'),
+      ], { rel: { silas: 1 }, mood: 'job_belong' }),
+      B('gale', 'A Blow', { shifts: 10 }, 'mid', [
+        n('The glass has been falling since four. By nine the tower hums, and the lamp room windows are white with spray.'),
+        SI('The cone is hoisted. The fleet is in. Now we do the only thing there is to do. We keep her lit.'),
+        SU('Gull Point, Kittiwake. I have one trawler still outside. She can see nothing but you. Do not blink.'),
+        n('You trim the wick twice in an hour. The flame leans in the draught and you shield it with your own back.'),
+        PI('Harbor radio. Trawler is past the buoy. She is in. All boats in. Thank you, Gull Point.'),
+        SI('Log it. "Gale, force nine. Light maintained." Two words that matter. The rest is weather.'),
+      ], { rel: { silas: 3, sunniva: 2 }, mood: 'job_proud' }),
       B('key', 'The Key', { promoted: 2, orShifts: 12 }, 'clockin', [
         SI('Assistant Keeper. I have something for you. Hold out your hand.'),
         n('A brass key, worn smooth, on a loop of tarred string. It is warm, as if it has been in a pocket all day. It has.'),
@@ -65,6 +82,14 @@ export const JOB = {
       ], { rel: { silas: 3 }, flag: 'light_arc_done', mood: 'job_proud' }),
     ] },
     lines: [
+      L("pilarr", "Harbor radio, Pilar. I hear you every dusk. Nice to have a new voice on four."),
+      L("pilarr", "Gull Point, your light is my clock. When it comes on I put the kettle on."),
+      L("pilarr", "Eleven boats in tonight. I count them in. You light them in. Good system."),
+      L("pilarr", "Fog bank off the point. I have told the fleet. They are grumbling in three languages.", "weather:fog"),
+      L("pilarr", "Silas never says good night on the radio. He clicks twice. Now you click twice."),
+      L("mose", "Oil, post, pie. In that order of weight, not of importance."),
+      L("sunniva", "Kittiwake. Your light was honest tonight. I do not say that to every light."),
+      L("silas", "Forty turns. You did not skip thirty-one. People skip thirty-one.", "level:>=2"),
       L('silas', 'Forty turns. Not thirty-nine. The clockwork knows.'), L('silas', 'The light has not missed a night since 1889.'), L('silas', 'A clean wick. Trim it square. A ragged flame is a rumor.'),
       L('silas', 'Log it as you saw it, not as you expected it.'), L('silas', 'Fog by ten, I think. The gulls have gone quiet.', 'weather:fog'), L('silas', 'Cocoa at ten. It is not a reward. It is a procedure.'),
       L('silas', 'Red over white: fishing. White over red: pilot. You will dream of them.'), L('silas', 'A storm is only weather with ambitions. Check the shutters.', 'weather:storm'), L('silas', 'You count well. I have stopped listening for thirty-one.', 'level:>=2'),

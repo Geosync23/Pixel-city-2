@@ -205,25 +205,27 @@ const SPEC = {
     { name: 'Board Operator', does: 'Cue the next record, hit the post, pull the hour from the shelf, read the weather from the lighthouse', tease: [
       { who: 'hattie', text: 'The phone lines are not yours yet. You would play a march to a widow. Next grade.' }, { who: 'sunny', text: 'One day you ride the fader yourself. It sticks at four. Hattie says it builds character.' },
       { who: 'hattie', text: 'Somebody decides what goes where in the hour. Me. For now. Watch the wheel on the wall.' }, { who: 'sunny', text: 'When something breaks on the air, you have about three seconds. I usually use two of them panicking.' }] },
-    { name: 'Overnight Host', does: 'Take the callers and pick the dedication; ride the fader through loud and quiet', tease: [
+    { name: 'Overnight Host', welcome: { by: "manny", text: "Overnight Host. You ride the fader yourself now, and you take callers. I will sit in for your first loud one." }, does: 'Take the callers and pick the dedication; ride the fader through loud and quiet', tease: [
       { who: 'hattie', text: 'When a deck dies, an Evening Host does not look for me. They look for the other deck.' }, { who: 'hattie', text: 'The clock wheel. News on the hour, weather at ten past, and the rest is taste. You are getting some.' },
       { who: 'sunny', text: 'Hattie lets the evening hosts program their own hour. I got mine after four years. You are faster.' }] },
-    { name: 'Evening Host', does: 'Save the air when something breaks, and program the hour on the clock wheel' }],
+    { name: 'Evening Host', welcome: { by: "hattie", text: "Evening Host. When it breaks, you save it. And you build the clock wheel. Read my memo. Then read it again." }, does: 'Save the air when something breaks, and program the hour on the clock wheel' }],
   tasks: [
     { id: 'on_air', name: 'A Set on the Air', station: 'radio_board', minutes: 10, anim: 'talk', bonus: 2.5, tier: 1, countsAs: 3 },
     { id: 'cue_record', name: 'Cue the Next Record', station: 'radio_board', minutes: 3, anim: 'work', bonus: 1, tier: 1 },
     { id: 'save_air', name: 'Save the Air', station: 'radio_board', minutes: 2, anim: 'work', bonus: 1.5, tier: 3 },
     { id: 'clock_wheel', name: 'Program the Hour', station: 'record_shelf', minutes: 5, anim: 'read', bonus: 1.5, tier: 3 }],
   sets: { show: 'A Set on Air' },
+  firstDay: { by: "hattie", hello: "First night, sugar. Manny hands you the board. I sit behind the glass. Dead air is the only sin. Everything else is style.",
+    phases: { open: "Handover. Manny walks you round the board. Cue one up.", build: "The ten o'clock hour. Cue, post, breathe.", rush: "The request hour. Lines light up. Give them their song.", lull: "After midnight. Just you, the records and the truckers.", close: "Sign-off. Pull tomorrow's first hour before you go." }, bye: "You kept the town company. That is all radio is. Night, sugar." },
   games: {
-    cue: { title: 'Cue the Next Record', hint: 'Tap the NEXT UP sleeve, then its track. Press START on the last beat.', tier: 1, make: cueGame, verdicts: ['A funeral', 'A long pause', 'A clean change', 'Nobody heard the join'] },
-    post: { title: 'Hit the Post', hint: 'One tap starts your line. Make it end just before the VOCAL.', tier: 1, make: postGame },
-    pull: { title: 'Pull the Next Hour', hint: 'Tap records to fill the card: the right dots, no artist twice.', tier: 1, make: pullGame },
-    weather: { title: 'The Weather, from the Light', hint: 'Tap the words that finish each line the way the card says.', tier: 1, make: weatherGame },
-    fader: { title: 'Ride the Fader', hint: 'Tap the notch that keeps the needle in the green as the song changes.', tier: 2, make: faderGame },
-    caller: { title: 'A Line Is Lit', hint: 'Tap the record that fits the caller: speed AND feeling.', tier: 2, tall: true, make: callerGame },
-    save: { title: 'Save the Air', hint: 'Something broke. Tap the right fix before four seconds are up.', tier: 3, make: saveGame },
-    wheel: { title: 'The Clock Wheel', hint: 'Tap a kind, then its place on the clock, as the memo says. Then lock it.', tier: 3, tall: true, make: wheelGame },
+    cue: { teach: { by: "hattie", lines: ["NEXT UP names a sleeve. Tap that sleeve.", "Then tap the track the card says.", "Press START on the last beat of the song on air."] }, title: 'Cue the Next Record', hint: 'Tap the NEXT UP sleeve, then its track. Press START on the last beat.', tier: 1, make: cueGame, verdicts: ['A funeral', 'A long pause', 'A clean change', 'Nobody heard the join'] },
+    post: { teach: { by: "hattie", lines: ["One tap starts your talk. It runs a set length.", "It must END just before the VOCAL line.", "Never talk over the singer. Never."] }, title: 'Hit the Post', hint: 'One tap starts your line. Make it end just before the VOCAL.', tier: 1, make: postGame },
+    pull: { teach: { by: "manny", lines: ["Each slot on the hour card shows dots: its energy.", "Tap a record with that many dots into the slot.", "No artist twice. Tap a filled slot to take it back."] }, title: 'Pull the Next Hour', hint: 'Tap records to fill the card: the right dots, no artist twice.', tier: 1, make: pullGame },
+    weather: { teach: { by: "sunny", lines: ["Silas phones the weather in. It is on the card.", "Tap the words that finish each line as written.", "Keep going. Do not leave a silence."] }, title: 'The Weather, from the Light', hint: 'Tap the words that finish each line the way the card says.', tier: 1, make: weatherGame },
+    fader: { teach: { by: "manny", lines: ["The strip shows the song: loud parts, quiet parts.", "Tap the notch that keeps the needle in the green.", "Loud coming: go down early. Quiet: come up."] }, title: 'Ride the Fader', hint: 'Tap the notch that keeps the needle in the green as the song changes.', tier: 2, make: faderGame },
+    caller: { teach: { by: "hattie", lines: ["They ask for two things: fast or slow, and a feeling.", "Tap the record that fits BOTH.", "One out of two is the wrong record."] }, title: 'A Line Is Lit', hint: 'Tap the record that fits the caller: speed AND feeling.', tier: 2, tall: true, make: callerGame },
+    save: { teach: { by: "hattie", lines: ["Record trouble: the other deck. You froze: a jingle.", "Caller trouble: dump. All of it: the tape.", "You have four seconds. Three is only a pause."] }, title: 'Save the Air', hint: 'Something broke. Tap the right fix before four seconds are up.', tier: 3, make: saveGame },
+    wheel: { teach: { by: "hattie", lines: ["My memo says what goes where in the hour.", "Tap a kind, then its place on the clock.", "Twelve places, five minutes each. Then LOCK."] }, title: 'The Clock Wheel', hint: 'Tap a kind, then its place on the clock, as the memo says. Then lock it.', tier: 3, tall: true, make: wheelGame },
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier;

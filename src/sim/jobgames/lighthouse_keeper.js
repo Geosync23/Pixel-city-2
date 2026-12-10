@@ -182,25 +182,27 @@ const SPEC = {
     { name: 'Lamp Trimmer', does: 'Wind the clockwork (forty turns), trim and light the lamp, log the ships, talk the pilot boat in', tease: [
       { who: 'silas', text: 'The fog signal is not for a first-year. A ship counts the blasts. Next grade, you may count them too.' }, { who: 'sunniva', text: 'Gull Point, I hoisted a question last night and nobody answered. Teach the new one the flags.' },
       { who: 'silas', text: 'I read the glass every hour and decide what to hoist. One day you will decide. Watch the needle.' }, { who: 'mose', text: 'He orders the oil himself. To the can! One day he will let you. Order plenty. I like the trip.' }] },
-    { name: 'Assistant Keeper', does: 'Sound the fog signal on the minute, and answer ships with flags from the code book', tease: [
+    { name: 'Assistant Keeper', welcome: { by: "silas", text: "Assistant Keeper. The fog signal and the flags are yours. Mose will show you the code book. Read it twice." }, does: 'Sound the fog signal on the minute, and answer ships with flags from the code book', tease: [
       { who: 'silas', text: 'A Watch Keeper reads glass, wind and sight, and hoists the warning. Start reading over my shoulder.' }, { who: 'mose', text: 'Somebody will have to do the oil sum when he goes ashore. He has been ashore four times.' },
       { who: 'sunniva', text: 'Gull Point, your gale cone went up ten minutes before the harbor\'s. That was Silas. Soon it is you.' }] },
-    { name: 'Watch Keeper', does: 'Decide which warning to hoist from the instruments, and work out the oil order' }],
+    { name: 'Watch Keeper', welcome: { by: "silas", text: "Watch Keeper. You read the glass and hoist the warning, and you write the oil order. Mose brings only what you order." }, does: 'Decide which warning to hoist from the instruments, and work out the oil order' }],
   tasks: [
     { id: 'light_up', name: 'Climb and Light the Lamp', station: 'lh_lamp', minutes: 8, anim: 'work', bonus: 2, tier: 1, countsAs: 2 },
     { id: 'guide_in', name: 'Talk the Pilot Boat In', station: 'lh_radio', minutes: 12, anim: 'talk', bonus: 3, tier: 1, countsAs: 3 },
     { id: 'storm_watch', name: 'Read the Glass', station: 'lh_radio', minutes: 3, anim: 'read', bonus: 1.5, tier: 3 },
     { id: 'oil_order', name: 'Work Out the Oil Order', station: 'lh_board', minutes: 4, anim: 'read', bonus: 1.5, tier: 3 }],
   sets: { lighting: 'Light the Lamp', pilot: 'Bring Her In' },
+  firstDay: { by: "silas", hello: "First evening. Forty turns, then the lamp, then we watch. That is the whole of it, and it is enough.",
+    phases: { open: "Dusk. Wind the clockwork. Then up the ladder to light her.", build: "Evening traffic. Log every ship as you see her.", rush: "A boat in the dark. Kittiwake needs talking in.", lull: "The long watch. Cocoa at ten. It is a procedure.", close: "Midnight. Wind her for the small hours. Log the last ship." }, bye: "The light did not miss a night. Go home. I have her." },
   games: {
-    wind: { title: 'Forty Turns', hint: 'Hold to wind. Count the turns. Let go on forty exactly.', tier: 1, make: windGame, verdicts: ['The clockwork knows', 'Near enough to run', 'One out', 'Forty. Silas nods.'] },
-    lamp: { title: 'Trim and Light', hint: 'SNIP as the blades cross the white line. Then keep the flame in the gold.', tier: 1, make: lampGame },
-    ships: { title: 'Log a Ship', hint: 'Read her lights against the card. Tap what she is.', tier: 1, make: shipsGame },
-    guide: { title: 'Talk Her In', hint: 'Tap PORT or STARBOARD to keep the boat on the white line.', tier: 1, make: guideGame },
-    fog: { title: 'The Fog Signal', hint: 'When the hand reaches the top, tap tonight\'s LONG and SHORT in order.', tier: 2, make: fogGame },
-    flags: { title: 'Answer With Flags', hint: 'Find her flag in the book. Tap the answer flag in the locker.', tier: 2, tall: true, make: flagsGame },
-    storm: { title: 'Read the Glass', hint: 'Read the instruments against the card. Tap the warning to hoist.', tier: 3, make: stormGame },
-    oil: { title: 'The Oil Order', hint: 'Nights times cans, plus the spare, less the store. Tap the number.', tier: 3, make: oilGame },
+    wind: { teach: { by: "silas", lines: ["Hold to wind. Each turn clicks and is counted.", "Let go on forty exactly.", "The counter stops helping late on. Count yourself."] }, title: 'Forty Turns', hint: 'Hold to wind. Count the turns. Let go on forty exactly.', tier: 1, make: windGame, verdicts: ['The clockwork knows', 'Near enough to run', 'One out', 'Forty. Silas nods.'] },
+    lamp: { teach: { by: "silas", lines: ["First the wick: blades swing across a white line.", "SNIP as they cross it, so the cut is square.", "Then keep the flame inside the gold band."] }, title: 'Trim and Light', hint: 'SNIP as the blades cross the white line. Then keep the flame in the gold.', tier: 1, make: lampGame },
+    ships: { teach: { by: "silas", lines: ["She shows lights at the masthead, top to bottom.", "Find that pattern on the card.", "Tap what she is. As you saw it, not as you expect."] }, title: 'Log a Ship', hint: 'Read her lights against the card. Tap what she is.', tier: 1, make: shipsGame },
+    guide: { teach: { by: "sunniva", lines: ["My boat drifts off the white leading line.", "Call PORT or STARBOARD to bring her back.", "Small corrections. Rocks on both sides."] }, title: 'Talk Her In', hint: 'Tap PORT or STARBOARD to keep the boat on the white line.', tier: 1, make: guideGame },
+    fog: { teach: { by: "silas", lines: ["Tonight's signal is on the card: LONG and SHORT.", "When the hand reaches the top, sound it in order.", "Every time it comes round. Not before."] }, title: 'The Fog Signal', hint: 'When the hand reaches the top, tap tonight\'s LONG and SHORT in order.', tier: 2, make: fogGame },
+    flags: { teach: { by: "mose", lines: ["A ship has run up a flag. Find it in the book.", "The book says what she asks, and the answer flag.", "Tap that answer flag in the locker."] }, title: 'Answer With Flags', hint: 'Find her flag in the book. Tap the answer flag in the locker.', tier: 2, tall: true, make: flagsGame },
+    storm: { teach: { by: "silas", lines: ["Read the glass, the wind and the visibility.", "Go down the warning card from the top.", "The FIRST line that is true is the one to hoist."] }, title: 'Read the Glass', hint: 'Read the instruments against the card. Tap the warning to hoist.', tier: 3, make: stormGame },
+    oil: { teach: { by: "mose", lines: ["Nights until my next boat, times cans a night.", "Add the spare cans. Take off what is in the store.", "Tap that number. I bring what you order. No more."] }, title: 'The Oil Order', hint: 'Nights times cans, plus the spare, less the store. Tap the number.', tier: 3, make: oilGame },
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier;

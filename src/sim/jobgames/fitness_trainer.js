@@ -179,23 +179,25 @@ const SPEC = {
     { name: 'Floor Assistant', does: 'Spot lifts (count the reps, step in when the bar stops), re-rack by number, wipe down', tease: [
       { who: 'tasha', text: 'The noon class is mine. One day it is YOURS. Start learning the routine card NOW.' }, { who: 'winnie', text: 'You count very clearly. One day you should count for the whole room.' },
       { who: 'tasha', text: 'Watch their form when I teach. Somebody always needs a word. Soon you will say it.' }, { who: 'calder', text: 'Sorry. Tasha says a Senior Trainer writes the plans. I would like you to write mine. Sorry.' }] },
-    { name: 'Trainer', does: 'Lead the noon class: call the moves in time and correct the one whose form is off', tease: [
+    { name: 'Trainer', welcome: { by: "tasha", text: "Trainer! You call the class and you watch form now. I stand at the back the first time. Loud and kind." }, does: 'Lead the noon class: call the moves in time and correct the one whose form is off', tease: [
       { who: 'tasha', text: 'Plans! A plan is a promise with sets and reps. Senior Trainers write them. You are close.' }, { who: 'winnie', text: 'I should like my pull-up plan in your handwriting, when they let you.' },
       { who: 'tasha', text: 'Some days a member wants to quit. What you say next is the whole job. I will hand you one soon.' }] },
-    { name: 'Senior Trainer', does: 'Write a member\'s plan for their goal and limits, and have the difficult conversation' }],
+    { name: 'Senior Trainer', welcome: { by: "calder", text: "Senior. You write the plans, and you have the hard talks. Specific, true, on their side. I will show you one." }, does: 'Write a member\'s plan for their goal and limits, and have the difficult conversation' }],
   tasks: [
     { id: 'wipe_down', name: 'Wipe Down', station: 'weights', minutes: 3, anim: 'work', bonus: .5, tier: 1 },
     { id: 'build_plan', name: 'Write a Member\'s Plan', station: 'front_desk', minutes: 5, anim: 'read', bonus: 1.5, tier: 3 },
     { id: 'tough_talk', name: 'A Word With a Member', station: 'treadmill', minutes: 3, anim: 'talk', bonus: 1.5, tier: 3 }],
   sets: { class: 'The Noon Class' },
+  firstDay: { by: "tasha", hello: "First day! I show you the floor. Winnie shows you the rack. Form first, always. And we yell FOR people, never at them.",
+    phases: { open: "Open the floor. Weights home, benches wiped.", build: "Morning regulars. Spot them. Count for them.", rush: "The noon class. Eleven people. You lead it.", lull: "After the class. Wipe down. Breathe.", close: "Close the floor. Every weight on its peg." }, bye: "Good work today. Stretch before you go. I mean it." },
   games: {
-    spot: { title: 'Spot a Lift', hint: 'COUNT at the top of every rep. HELP only when the bar stops moving.', tier: 1, make: spotGame },
-    rerack: { title: 'Re-rack', hint: 'Read the number on the dumbbell. Tap the peg with the same number.', tier: 1, make: rerackGame },
-    wipe: { title: 'Wipe Down', hint: 'Rub each sweat patch twice. Drag across them or tap them.', tier: 1, make: wipeGame },
-    calls: { title: 'Call the Moves', hint: 'Tap the next move of the routine, once on every beat.', tier: 2, make: callsGame, verdicts: ['The room is confused', 'They followed, mostly', 'A good class', 'Tasha is yelling FOR you'] },
-    form: { title: 'Watch Their Form', hint: 'Tap the one member who is doing it wrong.', tier: 2, make: formGame },
-    plan: { title: 'Write the Plan', hint: 'Tap a warm-up, then two exercises that fit the goal and the knees.', tier: 3, tall: true, make: planGame },
-    coach: { title: 'A Word With a Member', hint: 'Tap the reply that is specific, true, and on their side.', tier: 3, make: coachGame },
+    spot: { teach: { by: "tasha", lines: ["Stand over the bar. Tap COUNT at the top of each rep.", "If the bar stops moving: HELP. Only then.", "Help too early and they learn nothing."] }, title: 'Spot a Lift', hint: 'COUNT at the top of every rep. HELP only when the bar stops moving.', tier: 1, make: spotGame },
+    rerack: { teach: { by: "winnie", lines: ["Read the number on the dumbbell. Not its size.", "Tap the peg with the same number.", "The pegs are numbered for a reason, hon."] }, title: 'Re-rack', hint: 'Read the number on the dumbbell. Tap the peg with the same number.', tier: 1, make: rerackGame },
+    wipe: { teach: { by: "winnie", lines: ["Every sweat patch needs two passes.", "Drag across them, or tap each one twice.", "Miss one and the next person finds it."] }, title: 'Wipe Down', hint: 'Rub each sweat patch twice. Drag across them or tap them.', tier: 1, make: wipeGame },
+    calls: { teach: { by: "tasha", lines: ["The card shows the routine. Follow it.", "Tap the next move once on every beat.", "Lose the beat and eleven people stand still."] }, title: 'Call the Moves', hint: 'Tap the next move of the routine, once on every beat.', tier: 2, make: callsGame, verdicts: ['The room is confused', 'They followed, mostly', 'A good class', 'Tasha is yelling FOR you'] },
+    form: { teach: { by: "tasha", lines: ["Walk the row. Everybody does the same move.", "One of them is doing it wrong. Tap that one.", "Hips and back first. That is where it hurts later."] }, title: 'Watch Their Form', hint: 'Tap the one member who is doing it wrong.', tier: 2, make: formGame },
+    plan: { teach: { by: "tasha", lines: ["Slot one is always a warm-up.", "Then two exercises for THEIR goal on the card.", "Gentle knees: nothing with a jump in it."] }, title: 'Write the Plan', hint: 'Tap a warm-up, then two exercises that fit the goal and the knees.', tier: 3, tall: true, make: planGame },
+    coach: { teach: { by: "calder", lines: ["They tell you something that is hard for them.", "Tap the reply that is specific and true.", "And on their side. We yell FOR people."] }, title: 'A Word With a Member', hint: 'Tap the reply that is specific, true, and on their side.', tier: 3, make: coachGame },
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier;

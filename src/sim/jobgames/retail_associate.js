@@ -153,21 +153,23 @@ const SPEC = {
     { name: 'Stock', does: 'Fold to the board, keep the rail in size order, returns at the till', tease: [
       { who: 'gwen', text: 'When you have the fitting room, count the hangers in. Out loud, in your head. I still do.' }, { who: 'imani', text: 'One day somebody will tell you three things and you will hand them the right jacket. I can see it coming.' },
       { who: 'saffron', text: 'I am only looking. If you worked the fitting room, would you make me try it on?' }, { who: 'gwen', text: '"Look as long as you like." You will say that soon, and you will have to mean it.' }] },
-    { name: 'Sales', does: 'The fitting room: count in and out, find the piece that suits', tease: [
+    { name: 'Sales', welcome: { by: "gwen", text: "Sales. The fitting room is yours: count hangers in and out. And you help people choose. Paolo will show you how he listens." }, does: 'The fitting room: count in and out, find the piece that suits', tease: [
       { who: 'paolo', text: 'The window is not for you. Yet. When it is, do NOT move Steve\'s arm.' }, { who: 'imani', text: 'Sale tags go on by hand. Whoever does it has to be able to take a quarter off in their head.' },
       { who: 'paolo', text: 'Lord Byron needs a hat. One day the budget will be yours, and you will remember I said so.' }, { who: 'price', text: 'Lap two! The window has not changed since Tuesday. I notice. I notice everything.' }] },
-    { name: 'Floor stylist', does: 'Reprice the sale, and dress the window to a theme and a budget' }],
+    { name: 'Floor stylist', welcome: { by: "paolo", text: "Floor stylist! You reprice the sale and you dress my window. MY window. With a hat for Lord Byron. Always." }, does: 'Reprice the sale, and dress the window to a theme and a budget' }],
   tasks: [
     { id: 'count_in', name: 'Mind the Fitting Room', station: 'fitting_room', minutes: 4, anim: 'stand', bonus: .75, tier: 2 }, { id: 'sale_tags', name: 'Reprice the Rail', station: 'clothes_rack', minutes: 5, anim: 'work', bonus: 1, tier: 3 },
     { id: 'wave', name: 'Wave on Lap Three', station: 'shop_window', minutes: 1, anim: 'wave', bonus: .25 }],
+  firstDay: { by: "imani", hello: "First day. Gwen has the floor and the folding board. Paolo has the window and opinions. Make people feel nobody is watching them look.",
+    phases: { open: "Opening the floor. Fold the table. Square the rails.", build: "The noon walkers. Wave on lap three. Keep the rail in order.", rush: "The sale afternoon. The table is a heap every ten minutes. Fold it again.", lull: "A quiet hour. Returns, and the stockroom.", close: "Closing. Every hanger one way. Count the drawer." }, bye: "The floor looks as it did at nine. That is the whole trick. Thank you." },
   games: {
-    fold: { title: 'The Folding Board', hint: 'Drag a dot to fold that part in. Follow the order on the board.', tier: 1, make: gFold },
-    rail: { title: 'The Size Rail', hint: 'Turn the wrong hangers, drag the sizes into order, then pick the missing size.', tier: 1, make: gRail },
-    till: { title: 'A Return', hint: 'Tap the line for what came back. Then count the refund out of the drawer.', tier: 1, make: gTill },
-    fitting: { title: 'The Fitting Room', hint: 'Count the hangers going in and coming back. Then say how many are still inside.', tier: 2, make: gFitting },
-    suit: { title: 'What Suits', hint: 'Three things they said. Only one piece fits all three: tap it.', tier: 2, make: gSuit },
-    tags: { title: 'Sale Tags', hint: 'Take the percentage off in your head. Tap the right new tag.', tier: 3, make: gTags },
-    window: { title: 'The Window', hint: 'Tap pieces in or out: on theme, with a hat for Lord Byron, inside the budget.', tier: 3, tall: true, make: gWindow },
+    fold: { teach: { by: "gwen", lines: ["My board shows the order: sleeve, sleeve, half, half.", "Drag a dot to fold that part in.", "Out of order and it will not lie flat."] }, title: 'The Folding Board', hint: 'Drag a dot to fold that part in. Follow the order on the board.', tier: 1, make: gFold },
+    rail: { teach: { by: "gwen", lines: ["Tap hangers that face the wrong way to turn them.", "Drag the sizes into order along the rail.", "One size is missing: pick it from the stockroom."] }, title: 'The Size Rail', hint: 'Turn the wrong hangers, drag the sizes into order, then pick the missing size.', tier: 1, make: gRail },
+    till: { teach: { by: "gwen", lines: ["Find the line on the receipt for what came back.", "Tap that line.", "Then count the refund out of the drawer, exactly."] }, title: 'A Return', hint: 'Tap the line for what came back. Then count the refund out of the drawer.', tier: 1, make: gTill },
+    fitting: { teach: { by: "gwen", lines: ["Count the hangers going in.", "Count the hangers coming back out.", "Tap how many are still inside."] }, title: 'The Fitting Room', hint: 'Count the hangers going in and coming back. Then say how many are still inside.', tier: 2, make: gFitting },
+    suit: { teach: { by: "paolo", lines: ["They say three things about what they want.", "Only one piece fits all three.", "Tap that one. Two out of three is a no."] }, title: 'What Suits', hint: 'Three things they said. Only one piece fits all three: tap it.', tier: 2, make: gSuit },
+    tags: { teach: { by: "imani", lines: ["The tag shows the price and the percent off.", "Work out the new price in your head.", "Tap the tag with that price."] }, title: 'Sale Tags', hint: 'Take the percentage off in your head. Tap the right new tag.', tier: 3, make: gTags },
+    window: { teach: { by: "paolo", lines: ["My theme is on the card. Imani's budget is beside it.", "Tap pieces in or out of the window.", "On theme, in budget, and a hat for Lord Byron."] }, title: 'The Window', hint: 'Tap pieces in or out: on theme, with a hat for Lord Byron, inside the budget.', tier: 3, tall: true, make: gWindow },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier, TILL = { tag: 'mallcounter' };

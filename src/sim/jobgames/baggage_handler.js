@@ -199,22 +199,24 @@ const SPEC = {
     { name: 'Ramp Hand', does: 'Lift bags off the cart with your legs, sort them at the curtain by the tag, match the last bag to its owner', tease: [
       { who: 'lena', text: 'Orange tags are transfers. I take those. You will, when you stop reading the bag.' }, { who: 'abdi', text: 'Packing the outbound hold is a puzzle. Heavy low, glass on top. They let me do it now.' },
       { who: 'lena', text: 'Somebody has to carry the cello. It is never the new one. Next grade.' }, { who: 'winston', text: 'One day a bag will go to the wrong city, and someone will have to find out why. Not you. Not yet.' }] },
-    { name: 'Baggage Handler', does: 'RUSH transfer tags at the curtain, packing the outbound hold, walking the oversize through the hall', tease: [
+    { name: 'Baggage Handler', welcome: { by: "lena", text: "Baggage Handler. You pack the hold now, and you walk the oversize. Heavy low. I will show you once." }, does: 'RUSH transfer tags at the curtain, packing the outbound hold, walking the oversize through the hall', tease: [
       { who: 'lena', text: 'One tug, four carts, four flights. I decide who goes first. Watch the clock when I do.' }, { who: 'winston', text: 'A misrouted bag leaves a trail. A Belt Lead reads it. I only keep the ledger.' },
       { who: 'abdi', text: 'Lena checks the trim on every hold. Left and right. I asked why. She said "physics".' }] },
-    { name: 'Belt Lead', does: 'The ramp plan (which cart runs first), trim on the hold, a fourth flight at the curtain, tracing a misrouted bag' }],
+    { name: 'Belt Lead', welcome: { by: "winston", text: "Belt Lead. The ramp plan and the misrouted bags are yours. Read the stub, then the log. I will sit with you." }, does: 'The ramp plan (which cart runs first), trim on the hold, a fourth flight at the curtain, tracing a misrouted bag' }],
   tasks: [
     { id: 'load_hold', name: 'Pack the Outbound Hold', station: 'bag_cart', minutes: 5, anim: 'lift', bonus: 1.25, tier: 2 },
     { id: 'ramp_plan', name: 'Plan the Tug Runs', station: 'bag_cart', minutes: 4, anim: 'read', bonus: 1.5, tier: 3 },
     { id: 'trace_bag', name: 'Trace a Misrouted Bag', station: 'lost_found', minutes: 4, anim: 'read', bonus: 1.5, tier: 3 }],
+  firstDay: { by: "lena", hello: "First day. Gloves on. Abdi shows you the belt, Mr. Gale the shelf. I show you how to lift. Read the tag, not the bag.",
+    phases: { open: "Gloves on. Lift a few before the first flight is in.", build: "Afternoon arrivals. Tags at the curtain. Read every one.", rush: "The evening bank. Three flights at once. Keep reading tags.", lull: "Crossword time. Lost and found, and the odd sizes.", close: "Last bag. Then the belt stops and so do we." }, bye: "Every bag flew with its owner. Good day." },
   games: {
-    lift: { title: 'Off the Cart', hint: 'Hold to lift. Let go when the bar is inside the gold band.', tier: 1, make: liftGame, verdicts: ['Your poor back', 'They came off', 'Good knees', 'Lena said nothing. High praise.'] },
-    belt: { title: 'At the Curtain', hint: 'Read the tag on the framed bag. Tap its flight cart before it goes round.', tier: 1, make: beltGame },
-    lost: { title: 'Lost and Found', hint: 'Tap the bag they describe: kind, color and the mark on it.', tier: 1, make: lostGame },
-    stack: { title: 'Pack the Hold', hint: 'Tap a bay for the next bag. Heavy low, nothing on a fragile.', tier: 2, tall: true, make: stackGame },
-    odd: { title: 'Walk the Oversize', hint: 'Tap a lane to step into it. Do not clip anybody.', tier: 2, make: oddGame },
-    ramp: { title: 'The Ramp Plan', hint: 'Tap the carts in the order to run them. Nothing may be late.', tier: 3, tall: true, make: rampGame, verdicts: ['A flight left without bags', 'It worked, on the third try', 'Every cart on time', 'Lena would have done the same'] },
-    trace: { title: 'The Misrouted Bag', hint: 'Compare the stub with the scan log. Tap the first wrong line.', tier: 3, tall: true, make: traceGame },
+    lift: { teach: { by: "lena", lines: ["Hold to lift. The bar climbs.", "Let go inside the gold band for this weight.", "Heavy bags want a higher band. Legs, not back."] }, title: 'Off the Cart', hint: 'Hold to lift. Let go when the bar is inside the gold band.', tier: 1, make: liftGame, verdicts: ['Your poor back', 'They came off', 'Good knees', 'Lena said nothing. High praise.'] },
+    belt: { teach: { by: "abdi", lines: ["One bag on the belt has a frame. Read its tag.", "Tap the cart with that flight number.", "Miss it and it goes round again. Lena hears."] }, title: 'At the Curtain', hint: 'Read the tag on the framed bag. Tap its flight cart before it goes round.', tier: 1, make: beltGame },
+    lost: { teach: { by: "winston", lines: ["They describe a bag: kind, color, and a mark.", "All three must match. Two is not enough.", "Tap that bag on the shelf."] }, title: 'Lost and Found', hint: 'Tap the bag they describe: kind, color and the mark on it.', tier: 1, make: lostGame },
+    stack: { teach: { by: "lena", lines: ["Tap a bay to put the next bag there.", "Heavy ones low. Nothing ever on a FRAGILE.", "A full bay will not take another."] }, title: 'Pack the Hold', hint: 'Tap a bay for the next bag. Heavy low, nothing on a fragile.', tier: 2, tall: true, make: stackGame },
+    odd: { teach: { by: "abdi", lines: ["You are carrying something long. People are walking.", "Tap a lane to step into it.", "Do not clip anybody. Slow is fine."] }, title: 'Walk the Oversize', hint: 'Tap a lane to step into it. Do not clip anybody.', tier: 2, make: oddGame },
+    ramp: { teach: { by: "lena", lines: ["One tug, several carts, each with a closing time.", "Tap the carts in the order you will run them.", "Soonest closing first, or somebody is late."] }, title: 'The Ramp Plan', hint: 'Tap the carts in the order to run them. Nothing may be late.', tier: 3, tall: true, make: rampGame, verdicts: ['A flight left without bags', 'It worked, on the third try', 'Every cart on time', 'Lena would have done the same'] },
+    trace: { teach: { by: "winston", lines: ["The stub says where the bag should have gone.", "Read the scan log from the top.", "Tap the FIRST line that is wrong. The rest only follow."] }, title: 'The Misrouted Bag', hint: 'Compare the stub with the scan log. Tap the first wrong line.', tier: 3, tall: true, make: traceGame },
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier;

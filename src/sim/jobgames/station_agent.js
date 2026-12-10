@@ -301,10 +301,10 @@ const SPEC = {
     { name: 'Platform Assistant', does: 'Read the board for travelers, shut the doors and flag trains away, check tickets on the 8:15', tease: [
       { who: 'tick', text: 'One day Gladys is yours. She bites. Not today.' }, { who: 'ada', text: 'The gate till is not a toy. Next grade, you will count it.' },
       { who: 'ada', text: 'Read the labels on the lost property shelf. You will be matching them soon enough.' }, { who: 'tick', text: 'See the big board? Somebody moves those trains about. Not you. Yet.' }] },
-    { name: 'Station Agent', does: 'Announcements on Gladys, excess fares and change at the gate, lost property claims, used and missing tickets', tease: [
+    { name: 'Station Agent', welcome: { by: "ada", text: "Station Agent. Gladys the announcer and the fare window are yours now. Fenn shows you the fares, I show you Gladys." }, does: 'Announcements on Gladys, excess fares and change at the gate, lost property claims, used and missing tickets', tease: [
       { who: 'ada', text: 'When a train runs late, somebody decides who waits. Watch how I do it.' }, { who: 'tick', text: 'Platform changes! I only read them out. A Senior Agent makes them.' },
       { who: 'ada', text: 'A railcard has a face on it. Senior Agents check the face.' }] },
-    { name: 'Senior Agent', does: 'Re-platform the board when trains run late, hold or release connections, railcards and off-peak tickets' }],
+    { name: 'Senior Agent', welcome: { by: "tick", text: "Senior. The disruption board, and the holds. I will stand next to you the first time a train runs late." }, does: 'Re-platform the board when trains run late, hold or release connections, railcards and off-peak tickets' }],
   tasks: [
     { id: 'board_train', name: 'Board Coach B: Tickets, Please', station: 'platform_edge', minutes: 8, anim: 'talk', bonus: 2, tier: 1 },
     { id: 'sell_fare', name: 'Sell an Excess Fare', station: 'ticket_gate', minutes: 3, anim: 'talk', bonus: .75, tier: 2 },
@@ -312,15 +312,17 @@ const SPEC = {
     { id: 'gladys', name: 'Make the Announcement', station: 'announcer_booth', minutes: 3, anim: 'talk', bonus: .75, tier: 2 },
     { id: 'replatform', name: 'Re-platform the Board', station: 'announcer_booth', minutes: 5, anim: 'read', bonus: 1.5, tier: 3 },
     { id: 'hold_call', name: 'Hold It, or Right Away?', station: 'platform_edge', minutes: 2, anim: 'talk', bonus: 1, tier: 3 }],
+  firstDay: { by: "ada", hello: "First day. Tick shows you the doors, Fenn the desk. I watch the clock. Trains leave on the second, with or without us.",
+    phases: { open: "First light. Doors and questions. Nobody is awake but the trains.", build: "The commuters are coming. Read the board before they ask.", rush: "The 8:15. You ride Coach B and check tickets. Step on.", lull: "Quiet now. Lost property and the fare window.", close: "Handover. Leave the platform as you found it." }, bye: "On time, all day. Same again tomorrow." },
   games: {
-    desk: { title: 'The Information Desk', hint: 'Read the board and the line map. Tap the train that answers the question.', tier: 1, tall: true, make: deskGame },
-    dispatch: { title: 'See It Away', hint: 'Tap a door when nobody is in it. All shut: flag on the green.', tier: 1, make: dispatchGame },
-    inspect: { title: 'Tickets, Please', hint: 'Check the ticket against the card: punch it, sell a fare, or a penalty.', tier: 1, tall: true, make: inspectGame, verdicts: ['Read the card again', 'A few got by', 'A clean coach', 'Not one got past you'] },
-    announce: { title: 'Gladys Is Live', hint: 'Tap the pieces of the announcement in order. The board row has the facts.', tier: 2, make: announceGame },
-    window: { title: 'Excess Fares', hint: 'Tap the right fare from the card, then the right change.', tier: 2, tall: true, make: windowGame },
-    lost: { title: 'Lost Property', hint: 'Tap the thing they describe: the right kind AND the right color.', tier: 2, make: lostGame },
-    replat: { title: 'The Disruption Board', hint: 'Tap a late train, then a platform where it clashes with nothing.', tier: 3, make: replatGame, verdicts: ['Still a clash', 'It runs, just', 'A tidy board', 'Ada could not do better'] },
-    hold: { title: 'Hold the Connection?', hint: 'Read the numbers against the rule: hold the train, or right away.', tier: 3, make: holdGame },
+    desk: { teach: { by: "fenn", lines: ["Read what they ask. Then read the board.", "The line map shows which train calls where.", "Tap the train that gets them there."] }, title: 'The Information Desk', hint: 'Read the board and the line map. Tap the train that answers the question.', tier: 1, tall: true, make: deskGame },
+    dispatch: { teach: { by: "tick", lines: ["Tap a door to shut it. Only when nobody is in it.", "Somebody still boarding? Wait a breath.", "All doors shut: raise the flag on the green."] }, title: 'See It Away', hint: 'Tap a door when nobody is in it. All shut: flag on the green.', tier: 1, make: dispatchGame },
+    inspect: { teach: { by: "ada", lines: ["The card on the right is today: date, train, stops.", "Good ticket: PUNCH. None or wrong stop: SELL FARE.", "Old date or already used: PENALTY."] }, title: 'Tickets, Please', hint: 'Check the ticket against the card: punch it, sell a fare, or a penalty.', tier: 1, tall: true, make: inspectGame, verdicts: ['Read the card again', 'A few got by', 'A clean coach', 'Not one got past you'] },
+    announce: { teach: { by: "ada", lines: ["The board row has the facts: time, place, platform.", "Tap the pieces in the order you would say them.", "Gladys repeats exactly what you build. Exactly."] }, title: 'Gladys Is Live', hint: 'Tap the pieces of the announcement in order. The board row has the facts.', tier: 2, make: announceGame },
+    window: { teach: { by: "fenn", lines: ["Find their zone on the fare card.", "Tap that fare. Then the change from what they gave.", "Count it twice. The till remembers."] }, title: 'Excess Fares', hint: 'Tap the right fare from the card, then the right change.', tier: 2, tall: true, make: windowGame },
+    lost: { teach: { by: "gordon", lines: ["Kind first, then color. Both must match.", "A blue umbrella is not a black one.", "Tap the thing they describe. Only that one."] }, title: 'Lost Property', hint: 'Tap the thing they describe: the right kind AND the right color.', tier: 2, make: lostGame },
+    replat: { teach: { by: "tick", lines: ["Gold trains are late and sit on top of another.", "Tap a gold train, then a platform that is free.", "A + train is long: platforms 1 and 2 only."] }, title: 'The Disruption Board', hint: 'Tap a late train, then a platform where it clashes with nothing.', tier: 3, make: replatGame, verdicts: ['Still a clash', 'It runs, just', 'A tidy board', 'Ada could not do better'] },
+    hold: { teach: { by: "ada", lines: ["Read how many are connecting, and how late.", "The rule on the card says when a hold is worth it.", "HOLD or RIGHT AWAY. Decide by the numbers."] }, title: 'Hold the Connection?', hint: 'Read the numbers against the rule: hold the train, or right away.', tier: 3, make: holdGame },
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier;

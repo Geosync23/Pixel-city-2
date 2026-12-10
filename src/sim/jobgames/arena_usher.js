@@ -142,19 +142,21 @@ const SPEC = {
     { name: 'Usher', does: 'Count the turnstile, walk tickets to the seat, reunite lost children', tease: [
       { who: 'corbin', text: 'Soon you get an aisle. When you raise a hand, a whole section waits. Do not enjoy it too much.' }, { who: 'lupe', text: 'Section ushers hold the rope during play. You hold it wrong once. Mrs. Abernathy sees to that.' },
       { who: 'dmitri', text: 'Mr. Vance does the spill round in one trip. ONE. I drew it on my arm to work out how.' }, { who: 'abernathy', text: 'The last usher on my aisle let people down during a free throw. I do not see him any more.' }] },
-    { name: 'Section usher', does: 'Hold the aisle until the whistle, and the spill round in one trip', tease: [
+    { name: 'Section usher', welcome: { by: "corbin", text: "Section usher. You have an aisle and a rope, and the spill round. Down on the whistle only. I will stand with you once." }, does: 'Hold the aisle until the whistle, and the spill round in one trip', tease: [
       { who: 'corbin', text: 'At the final buzzer somebody decides which stairs each section takes. Tonight it is me. Watch my hands.' }, { who: 'lupe', text: 'Mr. Vance posts us before doors. Wrong person on the turnstile and the count is fiction all night.' },
       { who: 'corbin', text: 'A crowd is a liquid. An aisle captain is plumbing. You are nearly plumbing.' }, { who: 'dmitri', text: 'Stair two backs up every single night and Mr. Vance fixes it by pointing. I want to learn the pointing.' }] },
-    { name: 'Aisle captain', does: 'Post the ushers before doors, and run the stairs at the final buzzer' }],
+    { name: 'Aisle captain', welcome: { by: "corbin", text: "Aisle captain. You post tonight's ushers, and at the buzzer the north stairs are yours. Keep them flowing." }, does: 'Post the ushers before doors, and run the stairs at the final buzzer' }],
   tasks: [{ id: 'run_exit', name: 'Run the Stairs', station: 'us_portal', minutes: 6, anim: 'wave', bonus: 2, tier: 3 }],
+  firstDay: { by: "corbin", hello: "First night. In forty minutes, nine thousand people. They are not a crowd. They are a liquid. Lupe shows you the gate.",
+    phases: { open: "Doors. One click per person. Lupe is counting too.", build: "The first half. Tickets to seats. Section, row, seat.", rush: "The break. They ALL come out at once. A child will be lost. Find the grown-up.", lull: "The second half. Walk the concourse. Use the torch less than you think.", close: "The final buzzer. Count them out as you counted them in." }, bye: "Nine thousand in, nine thousand out. Nobody noticed us. Perfect." },
   games: {
-    count: { title: 'The Turnstile', hint: 'Tap once for every PERSON who passes the gate. Balloons do not count.', tier: 1, make: gCount },
-    seat: { title: 'Section, Row, Seat', hint: 'Read the ticket. Tap its section on the map, then its seat. Row A is by the court.', tier: 1, make: gSeat },
-    lost: { title: 'Lost Child', hint: 'Tap the grown-up with the hat color AND the shirt number the child says.', tier: 1, make: gLost },
-    aisle: { title: 'Hold the Aisle', hint: 'Tap to lift or drop the rope. Let them down only while the whistle bar is showing.', tier: 2, make: gAisle },
-    spill: { title: 'The Spill Round', hint: 'Drag the bucket tile by tile through every spill before the water runs out.', tier: 2, make: gSpill },
-    exit: { title: 'The Final Buzzer', hint: 'Tap a section to send it to the next stair. Keep every stair flowing, none full.', tier: 3, make: gExit },
-    post: { title: 'Post the Ushers', hint: 'Each post needs one skill. Tap an usher, then a post they are fit for. All four must fit.', tier: 3, tall: true, make: gPost },
+    count: { teach: { by: "lupe", lines: ["One click for every PERSON through the gate.", "A baby is a person. A balloon is not.", "Nothing else gets a click. Nothing."] }, title: 'The Turnstile', hint: 'Tap once for every PERSON who passes the gate. Balloons do not count.', tier: 1, make: gCount },
+    seat: { teach: { by: "corbin", lines: ["Read the ticket: section, row, seat.", "Tap its section on the map, then its seat.", "Row A is by the court. Some tickets come upside down."] }, title: 'Section, Row, Seat', hint: 'Read the ticket. Tap its section on the map, then its seat. Row A is by the court.', tier: 1, make: gSeat },
+    lost: { teach: { by: "lupe", lines: ["The child tells you a hat color and a shirt number.", "Both must match. Tap that grown-up.", "Hat alone is not enough. Check the number."] }, title: 'Lost Child', hint: 'Tap the grown-up with the hat color AND the shirt number the child says.', tier: 1, make: gLost },
+    aisle: { teach: { by: "corbin", lines: ["Tap to lift or drop the rope.", "Let them down only while the whistle bar shows.", "Ball live: rope up. No exceptions."] }, title: 'Hold the Aisle', hint: 'Tap to lift or drop the rope. Let them down only while the whistle bar is showing.', tier: 2, make: gAisle },
+    spill: { teach: { by: "dmitri", lines: ["Drag the bucket tile by tile.", "Go through every spill on the concourse.", "One trip. The water runs out, so plan the path."] }, title: 'The Spill Round', hint: 'Drag the bucket tile by tile through every spill before the water runs out.', tier: 2, make: gSpill },
+    exit: { teach: { by: "corbin", lines: ["Four sections, three stairs.", "Tap a section to send it to the next stair.", "Keep every stair flowing. None full."] }, title: 'The Final Buzzer', hint: 'Tap a section to send it to the next stair. Keep every stair flowing, none full.', tier: 3, make: gExit },
+    post: { teach: { by: "corbin", lines: ["Each post needs one skill.", "Tap an usher, then a post they are fit for.", "All four must fit before the doors open."] }, title: 'Post the Ushers', hint: 'Each post needs one skill. Tap an usher, then a post they are fit for. All four must fit.', tier: 3, tall: true, make: gPost },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier, AT = { tag: 'us_box' };

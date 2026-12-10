@@ -216,10 +216,10 @@ const SPEC = {
     { name: 'Probationary Firefighter', does: 'Check the air bottles, roll hose on the beat, turn out in order, put small fires out at the base', tease: [
       { who: 'tully', text: 'Animal calls are mine. You have to be slow. Slower than that. You will see, next grade.' }, { who: 'dutch', text: 'Chili is on at six. One day you stir. Three pots. It is harder than the fires.' },
       { who: 'jo', text: 'Somebody reads the dispatch card and picks the kit before anybody moves. Not the probie. Watch.' }, { who: 'jo', text: 'Your log entry will matter one day. What happened, and in what order.' }] },
-    { name: 'Firefighter', does: 'Animal calls (the ladder, slowly) and kitchen duty: three pots, none may catch', tease: [
+    { name: 'Firefighter', welcome: { by: "tully", text: "Firefighter. Ladder work and kitchen duty. I show you the ladder. Dutch shows you the chili, God help you." }, does: 'Animal calls (the ladder, slowly) and kitchen duty: three pots, none may catch', tease: [
       { who: 'jo', text: 'An Engineer reads the card and chooses the kit. Three lines, three tools. Start reading over my shoulder.' }, { who: 'dutch', text: 'She pulls to the right when the tank is full. You will drive her soon. Agree with her, and steer.' },
       { who: 'jo', text: 'I write the log. Soon you will. I want to know what happened, and in what order.' }] },
-    { name: 'Engineer', does: 'Read the dispatch card and choose the kit, and write the log of every call in order' }],
+    { name: 'Engineer', welcome: { by: "jo", text: "Engineer. You read the dispatch card and you keep the log. Read all of it before anybody moves." }, does: 'Read the dispatch card and choose the kit, and write the log of every call in order' }],
   tasks: [
     { id: 'bell_call', name: 'Answer the Bell', station: 'fire_gear_hooks', minutes: 20, anim: 'work', bonus: 4, tier: 1, countsAs: 4 },
     { id: 'drill', name: 'Turnout Drill', station: 'fire_gear_hooks', minutes: 3, anim: 'work', bonus: 1, tier: 1 },
@@ -227,15 +227,17 @@ const SPEC = {
     { id: 'kit_check', name: 'Dispatch Card Drill', station: 'watch_desk', minutes: 3, anim: 'read', bonus: 1, tier: 3 }],
   stations: { watch_desk: { first: [[/fire\.watch/], ['fire_kitchen']] } },
   sets: { call: 'The Bell' },
+  firstDay: { by: "jo", hello: "First watch. Dutch shows you the bay, Tully the hose. I show you the bell. Most nights nothing happens. We are ready anyway.",
+    phases: { open: "Evening chores. Bottles and hose. Check everything twice.", build: "Supper and drills. Turn out until it is boring.", rush: "THE BELL. Gear, truck, scene. Do what you drilled.", lull: "The small hours. Kitchen, bunk, quiet.", close: "End of watch. Hand the bay over clean." }, bye: "Everybody went home. That is the job. Good watch." },
   games: {
-    gauges: { title: 'The Air Bottles', hint: 'Tap the one gauge whose needle is off the green.', tier: 1, make: gaugesGame },
-    hose: { title: 'Roll a Hose', hint: 'Tap ROLL as each mark reaches the ring.', tier: 1, make: hoseGame, verdicts: ['It is a heap', 'It is a roll', 'A tight roll', 'Tully has stopped talking'] },
-    turnout: { title: 'Turn Out', hint: 'Tap the gear in order: boots, pants, coat, helmet. Leave the rest.', tier: 1, make: turnoutGame },
-    spray: { title: 'On Scene', hint: 'Touch where the water should land: the base of each flame.', tier: 1, make: sprayGame, verdicts: ['Still smoking', 'Out, eventually', 'Out', 'Probably toast. Definitely out.'] },
-    cat: { title: 'Let It Come to You', hint: 'Raise a rung only while it is calm (Z). Never on the (!).', tier: 2, make: catGame },
-    chili: { title: 'Kitchen Duty', hint: 'Tap a pot to stir when its bar is in the gold. Not sooner.', tier: 2, make: chiliGame },
-    kit: { title: 'The Dispatch Card', hint: 'Read the three lines. Tap the three tools they call for.', tier: 3, tall: true, make: kitGame },
-    log: { title: 'The Log', hint: 'Tap the lines in the order things happened.', tier: 3, tall: true, make: logGame },
+    gauges: { teach: { by: "jo", lines: ["Six air bottles, six gauges.", "One needle is a hair off the green. Tap that one.", "Look at each needle. Not the labels."] }, title: 'The Air Bottles', hint: 'Tap the one gauge whose needle is off the green.', tier: 1, make: gaugesGame },
+    hose: { teach: { by: "tully", lines: ["Marks run along the hose toward the ring.", "Tap ROLL as each mark reaches the ring.", "On the beat. A flat roll runs out clean."] }, title: 'Roll a Hose', hint: 'Tap ROLL as each mark reaches the ring.', tier: 1, make: hoseGame, verdicts: ['It is a heap', 'It is a roll', 'A tight roll', 'Tully has stopped talking'] },
+    turnout: { teach: { by: "dutch", lines: ["The bell. Tap your gear in order.", "Boots, pants, coat, helmet. That order.", "Leave everything else on the hook."] }, title: 'Turn Out', hint: 'Tap the gear in order: boots, pants, coat, helmet. Leave the rest.', tier: 1, make: turnoutGame },
+    spray: { teach: { by: "dutch", lines: ["Touch where the water should land.", "The BASE of each flame. Not the top.", "Smoke is not fire. Do not water the smoke."] }, title: 'On Scene', hint: 'Touch where the water should land: the base of each flame.', tier: 1, make: sprayGame, verdicts: ['Still smoking', 'Out, eventually', 'Out', 'Probably toast. Definitely out.'] },
+    cat: { teach: { by: "tully", lines: ["Raise a rung only while it shows Z: calm.", "Never on the (!). Wait it out.", "Ladder up? Hands off. Let it come to you."] }, title: 'Let It Come to You', hint: 'Raise a rung only while it is calm (Z). Never on the (!).', tier: 2, make: catGame },
+    chili: { teach: { by: "dutch", lines: ["Each pot has a bar that climbs.", "Tap a pot to stir when its bar is in the gold.", "Not sooner. Stirring early does nothing."] }, title: 'Kitchen Duty', hint: 'Tap a pot to stir when its bar is in the gold. Not sooner.', tier: 2, make: chiliGame },
+    kit: { teach: { by: "jo", lines: ["Read all three lines of the card first.", "Each line calls for one tool off the wall.", "Tap those three. Wrong kit costs minutes."] }, title: 'The Dispatch Card', hint: 'Read the three lines. Tap the three tools they call for.', tier: 3, tall: true, make: kitGame },
+    log: { teach: { by: "jo", lines: ["The lines of the call are out of order.", "Tap them in the order it happened.", "First thing first. The log has to be true."] }, title: 'The Log', hint: 'Tap the lines in the order things happened.', tier: 3, tall: true, make: logGame },
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier;

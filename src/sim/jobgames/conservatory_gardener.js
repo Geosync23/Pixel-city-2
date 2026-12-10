@@ -143,19 +143,21 @@ const SPEC = {
     { name: 'Water hand', does: 'Set the valves for each house, prune to the bud, pin the misting clock', tease: [
       { who: 'ottoline', text: 'One size up. One day I shall give you the potting bench and you will remember that I said it.' }, { who: 'bram', text: 'Miss Marsh lets me use the hand lens now. I found greenfly. I named them. Then I had to deal with them.' },
       { who: 'ottoline', text: 'You water well. Watering is asking. Potting is deciding. That comes next.' }, { who: 'wendell', text: 'When you patrol with the lens, do it behind my tour, not in front. People will ask what you have found.' }] },
-    { name: 'Gardener', does: 'Repot by the root, patrol for pests with the hand lens', tease: [
+    { name: 'Gardener', welcome: { by: "bram", text: "Gardener! You repot now, and you do pest patrol. I show you the bench. One size up. Geoffrey is not to be repotted." }, does: 'Repot by the root, patrol for pests with the hand lens', tease: [
       { who: 'ottoline', text: 'The seasonal bed is drawn on paper before a trowel moves. I have drawn forty. You may draw the next.' }, { who: 'quince', text: 'The night bloomer opens one evening. Somebody sits with it in the dark and does nothing. It is the hardest shift here.' },
       { who: 'bram', text: 'Miss Marsh says the cereus needs someone to do nothing, correctly. I offered. She laughed for a full minute.' }, { who: 'ottoline', text: 'Tall at the back. Nothing beside its twin. When you can see a bed before it is planted, tell me.' }] },
-    { name: 'Propagator', does: 'Plan the seasonal bed, and keep the vigil on the night the cereus blooms' }],
+    { name: 'Propagator', welcome: { by: "ottoline", text: "Propagator. You draw the seasonal bed, and you keep the vigil when the cereus opens. No lit telephones." }, does: 'Plan the seasonal bed, and keep the vigil on the night the cereus blooms' }],
   tasks: [{ id: 'vigil', name: 'Keep the Vigil', station: 'gl_desert', minutes: 8, anim: 'stand', bonus: 2, tier: 3 }],
+  firstDay: { by: "ottoline", hello: "First afternoon. Four houses. Each believes it is the only one. Bram shows you the valves. Do not water the desert.",
+    phases: { open: "The afternoon round. Water first, then the secateurs.", build: "Visitors in. Work quietly. The orchids want their hours.", rush: "The tour comes through. Mist before they arrive. Prune quietly.", lull: "The potting bench. One size up. Not the biggest.", close: "The gold hour. Evening water, and the night clock." }, bye: "Nothing died. In a glasshouse that is a triumph. Good afternoon." },
   games: {
-    valves: { title: 'The Valves', hint: 'Tap valves so water reaches only the thirsty houses. Then open the big main valve.', tier: 1, make: gValves },
-    prune: { title: 'Prune to the Bud', hint: 'On each stem tap the cut above the HIGHEST bud that points outward. Dead stems: the bottom cut.', tier: 1, make: gPrune },
-    clock: { title: 'The Misting Clock', hint: 'Tap every hour it should mist, then set it. Count on from the first hour.', tier: 1, make: gClock },
-    repot: { title: 'The Potting Bench', hint: 'Drag each plant into the pot ONE size bigger than its root.', tier: 2, make: gRepot },
-    pest: { title: 'Pest Patrol', hint: 'Drag the lens over the nibbled spots. Lift it with a pest in the middle. Leave the ladybirds.', tier: 2, make: gPest },
-    bloom: { title: 'The Vigil', hint: 'Tap every visitor holding a lit telephone before they reach the flower. Leave the others be.', tier: 3, make: gBloom },
-    bed: { title: 'The Seasonal Bed', hint: 'Pick a plant, tap a plot. Tall at the back, mid in the middle, low in front.', tier: 3, tall: true, make: gBed },
+    valves: { teach: { by: "bram", lines: ["Each house shows thirsty or not.", "Tap valves so water reaches only the thirsty ones.", "Never the desert. Then open the big main valve."] }, title: 'The Valves', hint: 'Tap valves so water reaches only the thirsty houses. Then open the big main valve.', tier: 1, make: gValves },
+    prune: { teach: { by: "ottoline", lines: ["Each stem has buds. Some point out, some in.", "Tap the cut above the HIGHEST bud that points out.", "A dead stem: the bottom cut."] }, title: 'Prune to the Bud', hint: 'On each stem tap the cut above the HIGHEST bud that points outward. Dead stems: the bottom cut.', tier: 1, make: gPrune },
+    clock: { teach: { by: "ottoline", lines: ["The card says when misting starts and how often.", "Count on from the first hour. Tap each one.", "Then set the clock. Never the cacti."] }, title: 'The Misting Clock', hint: 'Tap every hour it should mist, then set it. Count on from the first hour.', tier: 1, make: gClock },
+    repot: { teach: { by: "bram", lines: ["Look at the root, not the leaves.", "Drag each plant to the pot ONE size bigger.", "Not the biggest. One size up."] }, title: 'The Potting Bench', hint: 'Drag each plant into the pot ONE size bigger than its root.', tier: 2, make: gRepot },
+    pest: { teach: { by: "ottoline", lines: ["Drag the lens over the nibbled spots.", "Lift it when a pest is in the middle.", "Leave the ladybirds. Ladybirds are staff."] }, title: 'Pest Patrol', hint: 'Drag the lens over the nibbled spots. Lift it with a pest in the middle. Leave the ladybirds.', tier: 2, make: gPest },
+    bloom: { teach: { by: "quince", lines: ["Visitors walk toward the flower in the dark.", "Tap each one holding a lit telephone.", "Before they reach it. Leave the others be."] }, title: 'The Vigil', hint: 'Tap every visitor holding a lit telephone before they reach the flower. Leave the others be.', tier: 3, make: gBloom },
+    bed: { teach: { by: "ottoline", lines: ["Pick a plant, then tap a plot.", "Tall at the back, mid in the middle, low in front.", "Nothing beside its twin."] }, title: 'The Seasonal Bed', hint: 'Pick a plant, tap a plot. Tall at the back, mid in the middle, low in front.', tier: 3, tall: true, make: gBed },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier;

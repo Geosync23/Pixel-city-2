@@ -173,10 +173,10 @@ const SPEC = {
     { name: 'Counter Assistant', does: 'Weigh and price parcels, sort the wall by street, make up postage, postmark the cards', tease: [
       { who: 'petra', text: 'See the cabinet marked DEAD? They are not dead. They are lost. Finding them is the next grade.' }, { who: 'fairweather', text: 'The pack table is not for assistants. A badly chosen box is a broken teapot in Port Ansel.' },
       { who: 'benno', text: 'Somebody decides which streets I get. I would like it to be somebody who has carried the bag.' }, { who: 'fairweather', text: 'One day you will count the drawer. It is always right. See that it stays so.' }] },
-    { name: 'Postal Clerk', does: 'The dead letters (find the street, follow the ledger) and the pack table', tease: [
+    { name: 'Postal Clerk', welcome: { by: "petra", text: "Postal Clerk. Dead letters and the pack table are yours. I show you the dead letters. Read them aloud. It helps." }, does: 'The dead letters (find the street, follow the ledger) and the pack table', tease: [
       { who: 'fairweather', text: 'A Senior Clerk divides the walks. Fairly. Benno will tell you what fairly means, at length.' }, { who: 'petra', text: 'The drawer and the slip must agree to the cent. I have seen grown clerks cry over a nickel.' },
       { who: 'benno', text: 'When you do the walks, remember Hill Terrace is all steps. ALL steps.' }] },
-    { name: 'Senior Clerk', does: 'Divide the day\'s streets between the postmen, and count the stamp drawer against the slip' }],
+    { name: 'Senior Clerk', welcome: { by: "fairweather", text: "Senior Clerk. You divide the walks, and you count the drawer with me. Slowly. A drawer is counted slowly." }, does: 'Divide the day\'s streets between the postmen, and count the stamp drawer against the slip' }],
   tasks: [
     { id: 'van_rush', name: 'Make the Noon Van', station: 'post_scale', minutes: 12, anim: 'work', bonus: 2.5, tier: 1, countsAs: 3 },
     { id: 'postmark', name: 'Postmark the Cards', station: 'post_scale', minutes: 3, anim: 'work', bonus: .75, tier: 1 },
@@ -184,15 +184,17 @@ const SPEC = {
     { id: 'split_walks', name: 'Divide the Walks', station: 'post_dock', minutes: 5, anim: 'read', bonus: 1.5, tier: 3 },
     { id: 'count_drawer', name: 'Count the Drawer', station: 'post_counter', minutes: 4, anim: 'read', bonus: 1.5, tier: 3 }],
   sets: { van: 'The Noon Van' },
+  firstDay: { by: "fairweather", hello: "First day. Petra shows you the wall, Benno the counter. I count the drawer. Every letter is somebody waiting.",
+    phases: { open: "The morning sort. Streets, not names. Clear the wall.", build: "The counter opens. Weigh it, price it, stamp it.", rush: "The noon van. Everything postmarked and bagged before it goes.", lull: "The afternoon. Dead letters, and the pack table.", close: "Closing. I count the drawer. You watch how." }, bye: "Everything that came in went out. A good day. Thank you." },
   games: {
-    weigh: { title: 'Weigh and Price', hint: 'Read the scale and the label. Tap the right price on the rate card.', tier: 1, make: weighGame },
-    sort: { title: 'The Wall', hint: 'Tap the pigeonhole of the street on the letter. Streets, not names.', tier: 1, make: sortGame },
-    stamps: { title: 'The Stamp Window', hint: 'Tap stamps until they add up to the exact postage.', tier: 1, make: stampsGame },
-    cancel: { title: 'The Postmark', hint: 'Tap STAMP IT as each stamp passes under the hammer.', tier: 1, make: cancelGame },
-    redirect: { title: 'Dead Letters', hint: 'Tap the street the bad address must mean.', tier: 2, make: redirectGame },
-    box: { title: 'The Pack Table', hint: 'Tap the smallest box that the thing fits in.', tier: 2, make: boxGame },
-    walks: { title: 'Divide the Walks', hint: 'Tap streets across until both walks are within 5 letters.', tier: 3, make: walksGame },
-    drawer: { title: 'Count the Drawer', hint: 'Add up what was sold. Is the drawer right, over or short?', tier: 3, make: drawerGame },
+    weigh: { teach: { by: "petra", lines: ["The scale gives the weight. The label gives the place.", "Find the weight band and the zone on the rate card.", "Tap the price where the two meet."] }, title: 'Weigh and Price', hint: 'Read the scale and the label. Tap the right price on the rate card.', tier: 1, make: weighGame },
+    sort: { teach: { by: "petra", lines: ["Read the STREET on the letter. Not the name.", "Tap the pigeonhole with that street.", "Names move house. Streets do not."] }, title: 'The Wall', hint: 'Tap the pigeonhole of the street on the letter. Streets, not names.', tier: 1, make: sortGame },
+    stamps: { teach: { by: "benno", lines: ["The slip says the exact postage.", "Tap stamps until they add up to it. Not a cent over.", "Fewest stamps is tidiest. CLEAR starts again."] }, title: 'The Stamp Window', hint: 'Tap stamps until they add up to the exact postage.', tier: 1, make: stampsGame },
+    cancel: { teach: { by: "benno", lines: ["Letters slide under the hammer.", "Tap STAMP IT as each stamp is right under it.", "Early or late and the stamp goes out clean."] }, title: 'The Postmark', hint: 'Tap STAMP IT as each stamp passes under the hammer.', tier: 1, make: cancelGame },
+    redirect: { teach: { by: "fairweather", lines: ["The address is wrong, but nearly right.", "Read it aloud in your head. Which street is meant?", "Tap that street."] }, title: 'Dead Letters', hint: 'Tap the street the bad address must mean.', tier: 2, make: redirectGame },
+    box: { teach: { by: "benno", lines: ["The thing has a width and a height.", "Tap the SMALLEST box that clears both.", "Too big and it rattles all the way to Port Ansel."] }, title: 'The Pack Table', hint: 'Tap the smallest box that the thing fits in.', tier: 2, make: boxGame },
+    walks: { teach: { by: "fairweather", lines: ["Two walks, each with its streets and letter count.", "Tap a street to hand it to the other walk.", "Fair is within 5 letters of each other."] }, title: 'Divide the Walks', hint: 'Tap streets across until both walks are within 5 letters.', tier: 3, make: walksGame },
+    drawer: { teach: { by: "fairweather", lines: ["Add up what was sold today.", "Compare it with the cash in the drawer.", "Right, over, or short: tap which, and by how much."] }, title: 'Count the Drawer', hint: 'Add up what was sold. Is the drawer right, over or short?', tier: 3, make: drawerGame },
   },
   shift: (level, h) => {
     const s = h.s, t = h.tier; staffGate(true);

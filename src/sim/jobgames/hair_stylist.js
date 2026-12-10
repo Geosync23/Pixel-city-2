@@ -172,22 +172,24 @@ const SPEC = {
     { name: 'Shop assistant', does: 'Sweep toward the door, shampoo warm, hold the mirror, ring the 1978 till', tease: [
       { who: 'pops', text: 'Ask how they want it. Then ask how they wore it when they were happiest. One day you will cut the second one.' }, { who: 'renee', text: 'Watch my wrist, not the clippers. Flick out. You will need it when you have a chair.' },
       { who: 'vik', text: 'When you have a chair of your own I shall bring you a trim that I do not need. It is an honor. Ask Clarence.' }, { who: 'pops', text: 'A barber listens. You are listening already. The clippers are the easy half.' }] },
-    { name: 'Junior stylist', does: 'The consultation and the cut: a chair of your own', tease: [
+    { name: 'Junior stylist', welcome: { by: "renee", text: "Junior stylist. Your own chair. You consult and you cut. Watch his fingers, not his words." }, does: 'The consultation and the cut: a chair of your own', tease: [
       { who: 'renee', text: 'Color is next. You do not learn color. You get it wrong in a bowl until you stop.' }, { who: 'pops', text: 'Somebody decides who sits where. A regular in the wrong chair is a regular you lose. That will be you, deciding.' },
       { who: 'deacon', text: 'I have sat in chair one since 1987. When you run the bench, young one, remember that.' }, { who: 'renee', text: 'She wants what her sister has. Three tubes and a bowl. Above your pay. For now.' }] },
-    { name: 'Stylist', does: 'Mix color to the swatch, and run the bench: who sits in whose chair' }],
+    { name: 'Stylist', welcome: { by: "pops", text: "Stylist. You mix color and you run the bench. Read the swatch in daylight. I will show you the window." }, does: 'Mix color to the swatch, and run the bench: who sits in whose chair' }],
   tasks: [
     { id: 'mirror', name: 'Hold the Mirror', station: 'barber_chair', minutes: 2, anim: 'stand', bonus: .5 }, { id: 'consult', name: 'The Consultation', station: 'barber_chair', minutes: 3, anim: 'talk', bonus: 1, tier: 2 },
     { id: 'color', name: 'Mix the Color', station: 'barber_station', minutes: 8, anim: 'work', bonus: 1.5, tier: 3 }, { id: 'bench', name: 'Run the Bench', station: 'barber_till', minutes: 3, anim: 'talk', bonus: 1.5, tier: 3 }],
+  firstDay: { by: "pops", hello: "First day. The broom is behind the door. It has been waiting. Renee shows you the basin. I show you the mirror.",
+    phases: { open: "Opening. Sweep before the pole turns.", build: "Morning regulars. Shampoo, and hold the mirror for me.", rush: "The lunch hour. Every man in Old Town has remembered he has hair.", lull: "Mr. Sethi's hour. He wants a sixteenth of an inch. And a witness.", close: "Closing. Sweep toward the door. Then ring off the till." }, bye: "You swept toward the door. I did not have to say it twice. Good." },
   games: {
-    sweep: { title: 'Sweep', hint: 'Drag long strokes through the hair, all the way to the door on the right.', tier: 1, make: gSweep },
-    shampoo: { title: 'Shampoo', hint: 'Set HOT and COLD so the needle sits in the green. Then rub each ring till it foams.', tier: 1, make: gShampoo },
-    mirror: { title: 'Hold the Mirror', hint: 'Drag the hand mirror until the gold mark is in its middle. Hold it there.', tier: 1, make: gMirror },
-    till: { title: 'The 1978 Till', hint: 'Add up the board. Press a tens key and a ones key. Then ring.', tier: 1, make: gTill },
-    consult: { title: 'The Consultation', hint: 'Do not trust the words. Fingers give the length, the photo the style, his manner the chair.', tier: 2, tall: true, make: gConsult },
-    cut: { title: 'The Cut', hint: 'Pick the guard for the length. Then drag the clippers along the gold line in one pass.', tier: 2, make: gCut },
-    color: { title: 'Mix the Color', hint: 'Tap tubes to add parts until the bowl matches the swatch. Then apply.', tier: 3, make: gColor },
-    bench: { title: 'Run the Bench', hint: 'Read what each one wants. Send them to the right chair.', tier: 3, make: gBench },
+    sweep: { teach: { by: "pops", lines: ["Drag long strokes through the hair on the floor.", "All the way to the door, on the right.", "Short strokes leave a line. I see lines."] }, title: 'Sweep', hint: 'Drag long strokes through the hair, all the way to the door on the right.', tier: 1, make: gSweep },
+    shampoo: { teach: { by: "renee", lines: ["Set HOT and COLD so the needle sits in the green.", "Then rub each ring until it foams.", "Too hot and he will tell the whole street."] }, title: 'Shampoo', hint: 'Set HOT and COLD so the needle sits in the green. Then rub each ring till it foams.', tier: 1, make: gShampoo },
+    mirror: { teach: { by: "pops", lines: ["Drag the hand mirror behind his head.", "Get the gold mark in the middle of it.", "Hold it still there. Let him look."] }, title: 'Hold the Mirror', hint: 'Drag the hand mirror until the gold mark is in its middle. Hold it there.', tier: 1, make: gMirror },
+    till: { teach: { by: "pops", lines: ["Add up what is on the board.", "Press a tens key, then a ones key.", "Then ring it. She is from 1978. Be firm."] }, title: 'The 1978 Till', hint: 'Add up the board. Press a tens key and a ones key. Then ring.', tier: 1, make: gTill },
+    consult: { teach: { by: "renee", lines: ["Do not trust the words.", "His fingers show the length. The photo, the style.", "His manner tells you which chair. Tap all three."] }, title: 'The Consultation', hint: 'Do not trust the words. Fingers give the length, the photo the style, his manner the chair.', tier: 2, tall: true, make: gConsult },
+    cut: { teach: { by: "renee", lines: ["Pick the guard for the length first.", "Then drag the clippers along the gold line.", "One pass. Do not stop halfway."] }, title: 'The Cut', hint: 'Pick the guard for the length. Then drag the clippers along the gold line in one pass.', tier: 2, make: gCut },
+    color: { teach: { by: "renee", lines: ["The swatch is the color they want.", "Tap tubes to add parts until the bowl matches.", "Too much: tip it out and start again."] }, title: 'Mix the Color', hint: 'Tap tubes to add parts until the bowl matches the swatch. Then apply.', tier: 3, make: gColor },
+    bench: { teach: { by: "pops", lines: ["Read what each man on the bench wants.", "Send him to the chair that does that.", "Pops, Renee, or your own chair: who suits him?"] }, title: 'Run the Bench', hint: 'Read what each one wants. Send them to the right chair.', tier: 3, make: gBench },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier, CHAIR = { tag: 'barber_chair', mode: 'seat', anim: 'sit' };

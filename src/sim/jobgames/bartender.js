@@ -189,22 +189,24 @@ const SPEC = {
     { name: 'Barback', does: 'Pour drafts to the line, slide them down the bar, check every glass', tease: [
       { who: 'kit', text: 'When Lou lets you on the cocktail station, count your pours out loud. I did. For a year.' }, { who: 'lou', text: 'The tin frosts when it is ready. You will hear it before you see it. Soon.' },
       { who: 'etta', text: 'The good ones listen. You are still looking at the taps. That is all right.' }, { who: 'jonah', text: 'Can I tell you something? Not yet. When you are allowed to stand still.' }] },
-    { name: 'Bartender', does: 'Build cocktails by counted pours, shake to the frost, lend an ear', tease: [
+    { name: 'Bartender', welcome: { by: "kit", text: "Bartender. You build drinks and shake them now. And people will tell you things. I will show you the shaker." }, does: 'Build cocktails by counted pours, shake to the frost, lend an ear', tease: [
       { who: 'lou', text: 'Last call is not a bell. It is a decision about every person in the room. You will make it one day.' }, { who: 'kit', text: 'Table six wants a drink that tastes like the color teal. Lou says that one is above your pay.' },
       { who: 'lou', text: 'Anybody can pour one more. The job is knowing when it is water.' }, { who: 'etta', text: 'Louis invented a drink for me in 1987. One day somebody will ask you to do that.' }] },
-    { name: 'Mixologist', does: 'Read the room at last call, invent the house special' }],
+    { name: 'Mixologist', welcome: { by: "lou", text: "Mixologist. Last call is your judgment now. And you make the house special. Look at every face first." }, does: 'Read the room at last call, invent the house special' }],
   tasks: [
     { id: 'shake', name: 'Shake It', station: 'cocktail_station', minutes: 1, anim: 'work', bonus: .75, tier: 2 }, { id: 'last_call', name: 'Ring Last Call', station: 'bar_counter', minutes: 2, anim: 'wave', bonus: 1 },
     { id: 'house_special', name: 'Invent a Special', station: 'cocktail_station', minutes: 6, anim: 'work', bonus: 1.5, tier: 3 }],
+  firstDay: { by: "lou", hello: "First night. Kit shows you the taps. I show you the room. Pour straight, listen more than you talk.",
+    phases: { open: "Setting up. Every glass up to the light.", build: "Early doors. Drafts, and slide them down the bar.", rush: "The nine o'clock set. Three deep at the bar. Keep pouring.", lull: "Between sets. Glasses. And somebody will want to talk.", close: "Last call. Look at every face before you ring the bell." }, bye: "Good night's work. Nobody went home worse than they came in." },
   games: {
-    pour: { title: 'Pour a Draft', hint: 'Tap the right handle. Then hold to pour and let go in the gold.', tier: 1, make: gPour },
-    slide: { title: 'Slide It Over', hint: 'Drag the glass back to the stool number, then let go.', tier: 1, make: gSlide },
-    glasses: { title: 'Up to the Light', hint: 'Clean: shelf. Spots or marks: rewash. Chipped or cracked: toss.', tier: 1, make: gGlasses },
-    mix: { title: 'Build the Drink', hint: 'Tap each bottle once per part, in ticket order. Then cap it.', tier: 2, make: gMix },
-    shake: { title: 'Shake', hint: 'Drag up and down to frost the tin. Let go in the gold band.', tier: 2, make: gShake },
-    ear: { title: 'Lend an Ear', hint: 'Listen to the story. Then answer what they ask.', tier: 2, make: gEar },
-    judge: { title: 'Last Call', hint: 'Tap each guest: steady = serve, loud = water, swaying = cab. Then ring.', tier: 3, make: gJudge },
-    special: { title: 'The House Special', hint: 'Set sweet, sour and strong to what they ask. Fewer sips is better.', tier: 3, tall: true, make: gSpecial },
+    pour: { teach: { by: "lou", lines: ["Read the ticket. Tap the right handle.", "Hold to pour. The glass fills.", "Let go in the gold: a full glass, a small head."] }, title: 'Pour a Draft', hint: 'Tap the right handle. Then hold to pour and let go in the gold.', tier: 1, make: gPour },
+    slide: { teach: { by: "kit", lines: ["Each stool has a number. Read the ticket.", "Drag the glass back, aim, and let go.", "Too hard and it sails past. Too soft: short."] }, title: 'Slide It Over', hint: 'Drag the glass back to the stool number, then let go.', tier: 1, make: gSlide },
+    glasses: { teach: { by: "lou", lines: ["Hold each glass up to the light.", "Clean: shelf. Spots or marks: rewash.", "Chipped or cracked: toss it. Never the shelf."] }, title: 'Up to the Light', hint: 'Clean: shelf. Spots or marks: rewash. Chipped or cracked: toss.', tier: 1, make: gGlasses },
+    mix: { teach: { by: "kit", lines: ["The ticket lists the parts in order.", "Tap each bottle once for every part it asks.", "Then cap it. Order matters."] }, title: 'Build the Drink', hint: 'Tap each bottle once per part, in ticket order. Then cap it.', tier: 2, make: gMix },
+    shake: { teach: { by: "kit", lines: ["Drag up and down to shake the tin.", "Frost climbs the side as it chills.", "Let go when the frost is in the gold band."] }, title: 'Shake', hint: 'Drag up and down to frost the tin. Let go in the gold band.', tier: 2, make: gShake },
+    ear: { teach: { by: "etta", lines: ["They tell you a story. Listen to all of it.", "Then they ask you something about it.", "Tap the answer that shows you were listening."] }, title: 'Lend an Ear', hint: 'Listen to the story. Then answer what they ask.', tier: 2, make: gEar },
+    judge: { teach: { by: "lou", lines: ["Look at each guest before the bell.", "Steady: serve. Loud: water. Swaying: a cab.", "Tap each one, then ring last call."] }, title: 'Last Call', hint: 'Tap each guest: steady = serve, loud = water, swaying = cab. Then ring.', tier: 3, make: gJudge },
+    special: { teach: { by: "lou", lines: ["They ask for sweet, sour and strong. Set all three.", "Each sip tells you: more, or less.", "Fewer sips is better. Then it goes on the board."] }, title: 'The House Special', hint: 'Set sweet, sour and strong to what they ask. Fewer sips is better.', tier: 3, tall: true, make: gSpecial },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier, BAR = { tag: 'bar_counter' };

@@ -205,22 +205,24 @@ const SPEC = {
     { name: 'Prep cook', does: 'Knife work, the fryer, plating to the ticket, the dish rack', tease: [
       { who: 'dot', text: 'One day the flat top is yours, hon. Not today. Today you feed it.' }, { who: 'lorraine', text: 'When I call an order it sounds like a telegram from a boat. You will pick it up.' },
       { who: 'tee', text: 'Dot flips four things at once and never looks. I counted. Four.' }, { who: 'dot', text: 'Pancake tells you when to flip. You will learn to hear it.' }] },
-    { name: 'Line cook', does: 'The flat top, and reading Lorraine\'s calls off the rail', tease: [
+    { name: 'Line cook', welcome: { by: "dot", text: "Line cook. The flat top is yours, and you take Lorraine's calls. She talks diner. I will translate, once." }, does: 'The flat top, and reading Lorraine\'s calls off the rail', tease: [
       { who: 'dot', text: 'Somebody has to stand at the pass and say no to a plate. It is harder than cooking it.' }, { who: 'lorraine', text: 'A table of six wants six plates at once, honey. Somebody counts that backwards.' },
       { who: 'tee', text: 'When you run the pass, will you tell me if my plates are wrong? Quietly?' }, { who: 'dot', text: 'I fire the tables. One day I sit down and you fire the tables.' }] },
-    { name: 'Sous chef', does: 'Run the pass: check every plate, fire whole tables to land together' }],
+    { name: 'Sous chef', welcome: { by: "dot", text: "Sous chef. You run the pass and you fire the tables. Nothing leaves cold, and a table eats together." }, does: 'Run the pass: check every plate, fire whole tables to land together' }],
   tasks: [
     { id: 'scrape_grill', name: 'Scrape the Flat Top', station: 'grill', minutes: 4, anim: 'work', bonus: .75, tier: 2 }, { id: 'expedite', name: 'Run the Pass', station: 'pass_window', minutes: 3, anim: 'stand', bonus: 1.25, tier: 3 },
     { id: 'fire_table', name: 'Fire the Table', station: 'ticket_rail', minutes: 4, anim: 'talk', bonus: 1.5, tier: 3 }],
+  firstDay: { by: "dot", hello: "First day, hon. Tee shows you the knife and the fryer. Lorraine calls, you cook. I taste everything. Everything.",
+    phases: { open: "Mise en place. Chop it now or chase it all day.", rush: "Lunch rush. Lorraine calls it, you plate it, ring the bell.", lull: "Afternoon lull. Dishes. Then more dishes.", rush2: "Dinner rush. Same as lunch, but they stay longer.", close: "Closing. Scrub down. The flat top first." }, bye: "You kept up. Most do not, first day. Pie is on the counter. Take a slice." },
   games: {
-    chop: { title: 'Knife Work', hint: 'Tap to cut each time the knife is on a dotted mark.', tier: 1, make: gChop },
-    fry: { title: 'The Fryer', hint: 'Hold to lower the basket. Let go when the color matches the swatch.', tier: 1, make: gFry },
-    plate: { title: 'Plate It', hint: 'Tap the parts in ticket order, bottom up. Then ring the bell.', tier: 1, tall: true, make: gPlate },
-    dishes: { title: 'Scrub', hint: 'Rub back and forth over every spot.', tier: 1, make: gDishes },
-    grill: { title: 'The Flat Top', hint: 'Tap a ring to lay one down. Tap on FLIP, tap again on OFF. Never early.', tier: 2, make: gGrill },
-    ticket: { title: 'Lorraine Calls It', hint: 'Pick what the call means before the bar runs out.', tier: 2, make: gTicket },
-    pass: { title: 'The Pass', hint: 'Check the plate against the ticket. Wrong part: fix. Cold or burnt: refire.', tier: 3, make: gPass },
-    fire: { title: 'Fire the Table', hint: 'Tap each dish when the line reaches its box, so all finish at the bell.', tier: 3, make: gFire },
+    chop: { teach: { by: "tee", lines: ["The knife slides along the board.", "Tap to cut each time it sits on a dotted mark.", "Even pieces cook evenly. Off the mark is waste."] }, title: 'Knife Work', hint: 'Tap to cut each time the knife is on a dotted mark.', tier: 1, make: gChop },
+    fry: { teach: { by: "tee", lines: ["Hold to lower the basket into the oil.", "Watch the color. The swatch shows done.", "Let go when the color matches the swatch."] }, title: 'The Fryer', hint: 'Hold to lower the basket. Let go when the color matches the swatch.', tier: 1, make: gFry },
+    plate: { teach: { by: "dot", lines: ["The ticket lists the parts, bottom to top.", "Tap them in that order to build the plate.", "Then ring the bell. Lorraine is waiting."] }, title: 'Plate It', hint: 'Tap the parts in ticket order, bottom up. Then ring the bell.', tier: 1, tall: true, make: gPlate },
+    dishes: { teach: { by: "tee", lines: ["Rub back and forth over every spot.", "A spot is gone when it stops showing.", "All of them. Dot checks with her thumb."] }, title: 'Scrub', hint: 'Rub back and forth over every spot.', tier: 1, make: gDishes },
+    grill: { teach: { by: "dot", lines: ["Tap a ring to lay one down on the flat top.", "Tap again when it says FLIP. Again on OFF.", "Never early. Early is raw."] }, title: 'The Flat Top', hint: 'Tap a ring to lay one down. Tap on FLIP, tap again on OFF. Never early.', tier: 2, make: gGrill },
+    ticket: { teach: { by: "lorraine", lines: ["I call it in diner talk. You pick what I mean.", "Tap the dish before the bar runs out.", "Adam and Eve on a raft: two eggs on toast."] }, title: 'Lorraine Calls It', hint: 'Pick what the call means before the bar runs out.', tier: 2, make: gTicket },
+    pass: { teach: { by: "dot", lines: ["Check the plate against the ticket.", "A wrong part: FIX. Cold or burnt: REFIRE.", "If it is right, it goes. Do not hold good food."] }, title: 'The Pass', hint: 'Check the plate against the ticket. Wrong part: fix. Cold or burnt: refire.', tier: 3, make: gPass },
+    fire: { teach: { by: "dot", lines: ["Each dish has a box on the line.", "Tap a dish when the line reaches its box.", "So everything for the table finishes at the bell."] }, title: 'Fire the Table', hint: 'Tap each dish when the line reaches its box, so all finish at the bell.', tier: 3, make: gFire },
   },
   shift: (level, h) => {
     const s = h.s, T3 = h.tier;

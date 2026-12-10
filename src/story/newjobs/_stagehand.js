@@ -3,7 +3,7 @@
 import { bundle, who, n, o, pick, B, L, P } from '../_jobs_kit.js';
 import { L4, T } from './_kit.js';
 
-const ID = 'stagehand', [HE, KA, TE] = who('hester', 'kasper', 'teodor');
+const ID = 'stagehand', [HE, KA, TE, NA] = who('hester', 'kasper', 'teodor', 'nadiah');
 export const JOB = {
   row: { id: ID, name: 'Stagehand', venue: 'concerthall', room: 'concerthall:hall', boss: 'hester', listedOn: 'computer',
     blurb: 'Symphony Hall wants hands in black. Set the stage, run the ropes, be invisible. Evenings. Applause is for other people.',
@@ -37,6 +37,7 @@ export const JOB = {
       P('hester', 'Hester Vane', 'Hester', 'Stage manager', 'Fifties, precise, whispering. Calls four hundred cues a night and has never said one of them loudly.', { look: 'Slim, all in black, silver hair in a knot, a headset, a pencil behind each ear, a torch on a cord.' }),
       P('kasper', 'Kasper Bloom', 'Kasper', 'Flyman, thirty years on the ropes', 'Sixties, slow, enormous hands. Can land two tons of scenery on a chalk mark and hear a rope fraying from the stalls.', { look: 'Broad, black overalls, leather gloves tucked in the belt, gray beard, a flat cap he never takes off.' }),
       P('teodor', 'Maestro Teodor Varga', 'The Maestro', 'Principal conductor', 'Seventies, grand, absent-minded. Loses his baton nightly and his temper never.', { look: 'White hair like a wave, tailcoat, white bow tie slightly crooked, reading glasses on a ribbon.' }),
+      P('nadiah', 'Nadia Haskell', 'Nadia', 'Principal cello', 'Forties, exact, wry. Knows where her chair goes by the draught on her neck. Polite to stagehands, which is rare enough to notice.', { look: 'Tall, black concert dress, hair in a low knot, a cello case on her back like a second person, rosin dust on one sleeve.' }),
     ] },
     arc: { title: 'In the Dark', premise: 'The best work in the building happens where nobody can see it. One night the Maestro notices.', beats: [
       B('blacks', 'Blacks', { shifts: 1 }, 'clockin', [
@@ -54,6 +55,21 @@ export const JOB = {
         TE('Was there a delay? I did not notice a delay. I was looking for my glasses.'),
         HE('Standby lights. Lights, go. And nobody in row F will ever know. That is the job.'),
       ], { rel: { hester: 1 }, mood: 'job_proud', text: 'stage_hester_note' }),
+      B('inch', 'One Inch Left', { shifts: 8 }, 'mid', [
+        NA('Excuse me. First cello. My chair is one inch left of where it was at rehearsal.'),
+        KA('It is on the spike mark, miss. I set it myself.'),
+        NA('Then the mark has moved. I have played this hall six years. I know where I sit by the draught.'),
+        pick('stage_inch', o('measure', '(Fetch the plot and a tape. Measure it.)', [n('The mark is right. The plot is right. But the riser was shimmed on Tuesday: the whole platform is an inch left.'), HE('...She is correct. Move the mark. And somebody tell me who shimmed my riser.')], { rel: { nadiah: 3 }, flag: 'stage_measured' }), o('move', '(Move the chair an inch. Say nothing.)', [NA('Thank you. Now I can hear the violas again.')], { rel: { nadiah: 2 } })),
+        KA('Thirty years. I have never been out-measured by a cellist. I am going to sit down.'),
+      ], { rel: { hester: 1 }, mood: 'job_laugh' }),
+      B('dark', 'Blackout', { shifts: 11 }, 'mid', [
+        n('Second half. The slow movement. Every light in the hall goes out at once. Not a cue. A fuse.'),
+        HE('(on headset, very quietly) Nobody move. Nobody speak. Torch, under your hand, onto the conductor. Now.'),
+        n('You cup the torch to a thread of light and lay it on the Maestro\'s hands. He does not stop. Nobody stops.'),
+        TE('(afterwards) One does not stop. One hopes somebody competent has a torch. Tonight somebody did.'),
+        NA('I played forty bars by the light of one hand. It was the best I have ever played. Do not tell him.'),
+        HE('Write it in the show report. "Lighting failure, covered." The best three words in this building.'),
+      ], { rel: { teodor: 2, hester: 2 }, mood: 'job_proud' }),
       B('rail', 'The Rail', { promoted: 2, orShifts: 14 }, 'clockin', [
         KA('Stagehand. Come here. Gloves. Now put your hand on the rail.'),
         n('The rope is thicker than your wrist and warm from thirty years of hands. Somewhere above, two tons of velvet lean on it, politely.'),
@@ -64,6 +80,14 @@ export const JOB = {
       ], { rel: { kasper: 3, hester: 1 }, flag: 'stage_arc_done', mood: 'job_proud' }),
     ] },
     lines: [
+      L("nadiah", "First cello. If my chair is one inch left I play one inch flat. Ask anybody."),
+      L("nadiah", "You set my stand at the right height. Nobody has, in six years. I noticed."),
+      L("nadiah", "The Maestro changed the seating again. I am now behind a harp. I can see nothing."),
+      L("nadiah", "We are the ones in the light. You are the reason there is one."),
+      L("nadiah", "Damp night. The strings will sulk. Warm the hall early if you can.", "weather:rain"),
+      L("kasper", "Thirty years on the ropes. I have dropped nothing. I have thought about it."),
+      L("teodor", "The chairs! A semicircle is not a suggestion!"),
+      L("hester", "You called that cue on the word. I heard it from the prompt corner.", "level:>=3"),
       L('hester', 'If they can see you, you are in the wrong place.'), L('hester', 'Standby. That means stop breathing and listen.'), L('hester', 'The plot is never wrong.'),
       L('hester', 'Forty seconds for the interval change. I have a stopwatch. I also have a memory.'), L('hester', 'Black socks. I checked. I always check.'), L('hester', 'Rain. Umbrellas in the foyer, wet cellos in my wings. Towels by the door.', 'weather:rain'),
       L('hester', 'Somebody has moved a chair two inches. I know who. I will say nothing. They will know that I know.'), L('hester', 'That was a clean change. I heard nothing. Thank you.', 'level:>=2'),
