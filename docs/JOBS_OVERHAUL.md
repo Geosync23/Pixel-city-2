@@ -116,3 +116,26 @@ Also by hand: `node tools/shot.mjs --dist --w 390 --h 844 --url "?scene=city" --
   - PROMOTION PACE (lead, from lane C's measurement): src/data/jobs.js pointsToReachLevel [0, 450, 1100, 2000] -> [0, 400, 850, 1600] = tier 2 after about 5 good shifts, tier 3 after about 9-10 more, senior after about 17-19 more. Jobs that asked for a skill they never trained now train it: librarian + charisma, software_developer + charisma, stagehand + fitness, line_cook + charisma, courier + logic, firefighter + charisma; observatory_guide level 3 logic 6 -> 5.
   - Lead check for this stage: L1 + L3 bot shifts of the nine retuned jobs (18 of 18 pass), reporter L2 + hotel_bell L2 on the built file, jobs_check + validate, looked at a pay card shot.
   - OPEN (known, not blocking): no human has played; one game is still over a quarter of a shift in barista (order 37 %), gate_agent (info 34 %), arena_usher (seat 33 %), florist, lighthouse, software_developer (pipe), observatory (torch, hop); dock_worker is the longest shift (7.8 min); tier-1 fallback fillers and tier-3 real play of most jobs not run; H9 has no targeted test; landscape / desktop not looked at for the camera lift; dev-menu entry for station games not built.
+
+## 9. ROUND 2 (owner msg 289, 2026-12-10): team = the lead + TWO Fable workers
+The owner's words are in docs/OWNER_MESSAGES.md 289. Three goals:
+**(A) Every career feels like its own game.** Explained (a tutorial), well paced, ONLY work that belongs to the job, immersion first, its own characters with a good amount of dialogue.
+**(B) Ten more jobs (35 -> 45), each in a NEW enterable building.** Repurpose buildings that cannot be entered today; never change an existing building; expand the city if a career needs a place we do not have. Five QUIET jobs with interesting requirements to get hired; five OFFICE jobs in an office building: a cubicle first, your own office when promoted.
+**(C) Fix: FreshWay's sidewalk did not reach its parking lot** (done by the lead: src/world/_blocks.js, a walk along the shop front).
+
+### 9.1 The tutorial contract (lead builds the engine; every job supplies the content)
+- **`teach` on every game**: `teach: { by: 'priya', lines: ['Read the tag on the bag, not the bag.', 'Tap the cart with that flight number.', 'An orange RUSH tag beats everything.'] }`: 2-4 lines, each under 64 characters, in the voice of the coworker who shows you (`by` = a cast id of the job). The first time a game is played in that job the engine shows a TEACH CARD (who, the lines, 'Show me') and the first play is PRACTICE: it cannot score below 2 stars and customers do not give up while it is open. The card comes back once after a poor result. Saved in G.state.jobs.taught.
+- **The first shift is a TRAINING DAY** (level 1, no shift worked yet): nobody gives up waiting, the stream is slower, the clock-in card says so, and `SPEC.firstDay = { by, hello, phases: { <phaseId>: 'line the boss says as this phase starts' }, bye }` gives the boss's walk-through lines (shown as the phase toast / bubble). When a promotion unlocks a tier, that tier's games get their teach cards the same way and `SPEC.tiers[n].welcome = { by, text }` is said at the first clock-in of the tier.
+- **Relevance rule**: a station game must be something that job really does, at the place it is done. No generic 'answer a question' game unless answering IS the job (information desk, concierge, reference librarian) and then it must use that job's real material. The owner's example: the gate agent announces boarding and takes tickets; no map questions.
+- **Characters**: every job has at least 4 named people with distinct voices (boss, two coworkers, a regular), 30+ shift lines, a closing line per game (done in round 1), and a story of at least 5 beats for the ten jobs of round 1 that have 3.
+- `tools/jobgames_check.mjs` fails a job whose games lack `teach` or whose SPEC lacks `firstDay` (from the moment the lead switches that on).
+
+### 9.2 Lanes
+- **Lead**: the sidewalk; the tutorial engine (teach card, practice play, training day, tier welcome); grocery_clerk as the reference for the content; gate_agent reworked to the relevance rule as the reference; the relevance audit of all 35 (which games go); integration, checks, publishing, docs.
+- **Worker B (new buildings + quiet jobs)**: the new kinds of hiring requirement in the engine (a test at the interview, an item you bring, a reference from somebody, places you have been, a certificate) and FIVE quiet jobs, each in a new enterable building, each with a different kind of requirement.
+- **Worker C (office)**: the office building (a repurposed tower that cannot be entered today): lobby, the open floor with cubicles, the corridor of private offices; station by level so that tier 3 moves you from your cubicle into your own office (name on the door); FIVE office jobs in it.
+- Then (phase 2): B and C split the 35 existing jobs for teach / firstDay content, relevance replacements from the lead's audit, and the longer stories of the ten round-1 new jobs.
+- Economy: the Fable allowance ran out once (2026-11-29). Workers verify what they change, not everything, and report short.
+
+### 9.3 Status
+- 2026-12-10: plan written; sidewalk fixed; workers started.

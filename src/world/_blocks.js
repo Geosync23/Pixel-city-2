@@ -82,7 +82,7 @@ export function ground(c) {
   for (const b of blocks) {
     const ix1 = b.x1 - 9, iy1 = b.y1 - b.rowD - 1, r = c.sub(2000 + b.x0 * 7 + b.y0); b.ix1 = ix1; b.iy1 = iy1;
     if (b.style === 'downtown' && !b.feature) { b.feature = ['plaza', 'pocketpark', 'parking', 'plaza', 'pocketpark'][(b.i * 2 + b.j * 3 + (r() * 2 | 0)) % 5]; if (b.feature === 'pocketpark') grass(c, b.x0 + 1, b.y0 + 1, ix1 - 1, iy1 - 1, GT.park); if (b.feature === 'parking') { c.paint(b.x0 + 1, b.y0 + 1, ix1 - 1, Math.min(iy1 - 1, b.y0 + 12), GT.asphalt); w.parking.push(...freeSpots(c, parkingLot(c, b.x0 + 1.5, b.y0 + 1.5, ix1 - 1.5, Math.min(iy1 - 1.5, b.y0 + 11.5)))); } }
-    if (b.feature === 'grocery') { c.paint(b.x0 + 1, 187, b.x1 - 1, 196, GT.asphalt); w.parking.push(...freeSpots(c, parkingLot(c, b.x0 + 2, 188.5, b.x1 - 2, 196))); }
+    if (b.feature === 'grocery') { c.paint(b.x0 + 1, 187, b.x1 - 1, 196, GT.asphalt); c.paint(b.x0, 186, b.x1, 187, GT.sidewalk);   /* owner msg 289: a walk along the shop front, so the street sidewalks, the door and the parking lot are joined (it was a strip of lawn) */ w.parking.push(...freeSpots(c, parkingLot(c, b.x0 + 2, 188.5, b.x1 - 2, 196))); }
     if (b.feature === 'park') grass(c, b.x0, b.y0, b.x1, b.y1, GT.park); if (b.feature === 'school') { grass(c, b.x0, 215, b.x1, b.y1, GT.lawn); c.paint(322, 205, 333, 214, GT.tarmac); }
     if (b.feature === 'campus') { grass(c, b.x0, b.y0, b.x1, b.y1, GT.park); c.paint(b.x0, 73, b.x1, 75, GT.plaza); c.paint(219, 75, 221, 82, GT.plaza); w.poi({ type: 'landmark', id: 'poi_campus_green', name: 'Campus Green', x: 220, y: 78 }); }
     if (b.feature === 'lantern') { c.paint(b.x0, 279, b.x1, 283, GT.brickpave); grass(c, b.x0, 283, b.x1, b.y1, GT.plaza); }
