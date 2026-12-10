@@ -7,7 +7,6 @@
 //   weather_station     bld.civic.watertower @ 36,12 (Hillcrest)            weather_observer
 //   piano_workshop      bld.res.lhouse @ 117,64 (Hillcrest)                 piano_tuner
 // G.quietPlaces = { list() -> [{ id, name, job, door (poi | null) }], enter(id) }
-// It also keeps the one counter a hiring requirement needs that the game did not keep: books finished (G.state.quiet.books, event 'media:book:done').
 import { G } from '../core/game.js';
 import { enterRoom } from '../scenes/interior.js';
 import { VENUE_BY_ID } from '../data/venues.js';
@@ -52,8 +51,6 @@ function wire(s) {
 function enter(id) { const q = QUIET.find(x => x.id === id); if (!q) return false; enterRoom(id, 'door:' + id); return true; }
 
 export function init() {
-  G.defineState('quiet', () => ({ books: 0 }));
-  G.on('media:book:done', () => { const S = G.state.quiet || (G.state.quiet = { books: 0 }); S.books = (S.books || 0) + 1; });
   G.quietPlaces = { list: () => QUIET.map(q => ({ id: q.id, name: q.name, job: q.job, door: DOORS[q.id] || null })), enter };
   G.on('room:build', sc => { if (sc && sc.def && QUIET.some(q => q.id === sc.def.id) && !built) safe(() => ensure(getCity())); });
   G.on('scene', s => { if (!s || s.id !== 'city' || s._quiet || !s.world) return; s._quiet = true; safe(() => wire(s)); });
