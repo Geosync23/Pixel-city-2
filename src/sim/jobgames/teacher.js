@@ -9,7 +9,7 @@
 // Tier 3 (Teacher) is responsibility: the seating plan (who must not share a desk, who needs the front) and parents' evening (say the true good thing, then the
 // true hard thing, then what to do about it). The set piece people remember: the lesson, with Juniper's hand up for all of it.
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const CLASS = ['JUNIPER', 'AYO', 'COSMO', 'MABEL', 'OTTO', 'PRIYA', 'THEO', 'WREN', 'NELL', 'FINN', 'IDA', 'HUGO'];
@@ -341,4 +341,17 @@ const BYE = {
   seating: ["Principal Whitlow: \"Peace at every table. Diplomacy.\"", "Principal Whitlow: \"Those two together? Brave. Try again.\""],
   parents: ["Principal Whitlow: \"Good, hard, and what to do. They left calm.\"", "Principal Whitlow: \"The good thing first. Always the good thing.\""],
 };
-export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }
+/* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
+const TEACH = {
+  register: ["calloway", "The names show over the children for a moment.", "Learn them while you can see them.", "Then tap each child as the register calls the name."],
+  lesson: ["calloway", "Hold Explain until the idea has landed.", "Then call on a raised hand that has not answered yet.", "Tap a daydreamer to bring them back."],
+  mark: ["jules", "Each answer is right or wrong.", "Tap the star for right, the cross for wrong.", "With a stamp row: then the stamp the score earns."],
+  twig: ["jules", "Twiglet is a stick insect in a tank of twigs.", "Watch. One twig is breathing.", "Tap that one."],
+  reading: ["calloway", "The child reads one word at a time.", "Keep your finger under the word being read.", "Go at the child's pace, never ahead."],
+  carpet: ["calloway", "One child speaks. Wait for the full stop.", "Then press \"Thank you, next\".", "Not in the middle. Not too long after."],
+  seating: ["whitlow", "The list says who must sit where.", "Drag a child onto another seat to swap them.", "Keep swapping until every rule is true."],
+  parents: ["whitlow", "Read the child's record first.", "Say a TRUE good thing, then the TRUE hard thing.", "Finish with a step that helps with it."],
+};
+const FIRST = {"by": "whitlow", "hello": "A training day. The children will be gentle. Mostly.", "phases": {"open": "The morning bell. Learn their names.", "morning": "Morning lessons. Explain, then ask.", "rush": "The lesson before lunch. They are hungry.", "lull": "After lunch. Marking, quietly.", "close": "Home time. Count the coats."}, "bye": "Every child went home with the right coat. Well done."};
+const WELCOME = [["calloway", "You hear readers and lead the carpet now. One finger, one full stop. I will sit in."], ["whitlow", "The seating plan and parents' evening are yours. Sit in the big chair."]];
+export function init(G) { G.jobGames.register(withBye(withTeach(SPEC, TEACH, FIRST, WELCOME), BYE)); }

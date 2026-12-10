@@ -9,7 +9,7 @@
 // bed their need calls for) and the hand-over (flag what the night shift must know, and nothing else). All of it warm and non-graphic: scraped knees, fevers,
 // lollipops. The set piece people remember: the cuff. A falling needle, a heartbeat that starts, and the moment it stops.
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const NAMES = ['OKORO', 'DIAZ', 'SETHI', 'BELL', 'MARSH', 'TRAN', 'VOSS', 'LEOTA', 'HADDAD', 'BECK', 'FINCH', 'ROSSI'];
@@ -363,4 +363,17 @@ const BYE = {
   beds: ["Hal: \"Everybody has the right bed. Nights will bless you.\"", "Hal: \"Two of those need swapping. I will ring the porter.\""],
   handover: ["Samira: \"Nights know what matters. You can go home.\"", "Samira: \"You left something out. Nights will find it at 3 a.m.\""],
 };
-export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }
+/* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
+const TEACH = {
+  triage: ["samira", "Look at each person waiting, and what is wrong.", "Tap who must be seen first: the most urgent.", "Then the next most urgent, until all are placed."],
+  vitals: ["samira", "Feel the pulse: tap once for every beat.", "Then listen: tap at the first thump you hear.", "Tap again the moment the thumps stop."],
+  dress: ["hal", "The care plan lists what to do, in order.", "Tap those things on the tray in that order.", "Then set the dressing down on the sore spot."],
+  chart: ["samira", "Your notes are on the right, the chart on the left.", "Read them line against line.", "Tap the chart line that does not match the notes."],
+  dose: ["samira", "Work out the dose from the card.", "Drag the plunger until the syringe is at that line.", "Check it once more. Then press Give."],
+  meds: ["hal", "Each cup has a name, a medicine and a time.", "Only what is due NOW goes out.", "Drag the right cup to the right bed."],
+  beds: ["faye", "Tap a patient to read what they need.", "Then tap the bed that suits that need.", "Anything catching goes to isolation. Always."],
+  handover: ["samira", "Nights need to know what is still to do.", "Flag those lines, and every allergy.", "Leave the rest unflagged: it is only noise."],
+};
+const FIRST = {"by": "samira", "hello": "Training day. Nobody waits less safely because you are new. Go slowly.", "phases": {"open": "Set-up first: check the night charts.", "clinic": "The clinic is open. Most urgent first.", "rush": "Eleven o'clock. It piles up. One at a time.", "lull": "After lunch. Catch up the charts.", "close": "Hand-over. Chart it now, not from memory."}, "bye": "Nobody was missed. That is a good first day."};
+const WELCOME = [["samira", "Doses and the medication round are yours now. I will check your first ones with you."], ["samira", "The bed board and the hand-over. You run the floor now. I am only down the corridor."]];
+export function init(G) { G.jobGames.register(withBye(withTeach(SPEC, TEACH, FIRST, WELCOME), BYE)); }

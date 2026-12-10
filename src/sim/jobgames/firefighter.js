@@ -10,7 +10,7 @@
 // and choose the kit before anybody moves, and you write the log, in the order it happened ("That is rarer than courage."). The thing people remember: the bell.
 //
 // GAMES (id, tier): gauges 1 (six gauges, tap the one that is off), hose 1 (tap on the beat), turnout 1 (gear in order, against Tully's time), spray 1 (aim the
-// water at the base of each small flame), cat 2 (raise the ladder only while the animal is calm), chili 2 (stir each pot before it catches, not before it needs
+// water at the base of each small flame), cat 2 (raise the ladder only while the animal is calm), pump 2 (throttle the pump to the pressure for the hose length; was: stir each pot, not before it needs
 // it), kit 3 (three clues on the dispatch card, three tools), log 3 (tap the events of the call in the order they happened).
 // THE SET PIECE: `theBell` (a `run` step, noted 'call'): kit (tier 3) -> turnout at the gear hooks -> walk to Engine 2, engine and player hidden -> spray or cat ->
 // back in the bay -> log (tier 3). Call deck: CALLS below (the old deck's toast, the cat up the big maple, the trash can behind the diner, and friends).
@@ -18,6 +18,7 @@ import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast } from '../../ui/kit.js';
 import { shell, frame, walkToStation, man, closing } from './_station_agent_kit.js';
+import { dial, ground } from './_quiet_kit.js';
 
 const JOB = 'firefighter', TAN = '#c9a25a', RED = '#d8342e';
 /* the call deck: [title, place, kind of game, the thing, what the log says was done] */
@@ -133,23 +134,6 @@ function catGame(E, ctx) {
 }
 
 /* ---------------------------------------------------------------- 6. kitchen duty: three pots ---------------------------------------------------------------- */
-function chiliGame(E, ctx) {
-  const PX = [34, 90, 146], prect = k => [PX[k] - 24, 30, 48, 62], NAME = ['RICE', 'CHILI', 'BEANS'];
-  E.cap('Dutch: "Stir before it catches. Not before it needs it." Tap a pot when its bar is in the gold.');
-  return shell(E, { n: 1, secs: 17, pause: 1,
-    start() { return { v: [.2, .45, 0], rate: [.11, .15, .09].map(q => q * (1 + .7 * E.d)), burns: 0, early: 0, stirs: 0, sw: [0, 0, 0], burnt: [0, 0, 0] }; },
-    tick(dt, S) { const r = S.r; for (let k = 0; k < 3; k++) { r.sw[k] = Math.max(0, r.sw[k] - dt); r.burnt[k] = Math.max(0, r.burnt[k] - dt); r.v[k] += r.rate[k] * dt * (1 + S.e / 30); if (r.v[k] >= 1) { r.v[k] = .15; r.burns++; r.burnt[k] = 1; S.buzz(); E.cap('The ' + NAME[k].toLowerCase() + ' has caught. Sprinkler the tortoise looks away.'); } } },
-    timeout(S) { const r = S.r; S.t = S.secs; S.end(r.stirs < 2 ? 0 : K.clamp(1 - .3 * r.burns - .1 * r.early) - .001, 90, 50); },
-    draw(g, S) {
-      const r = S.r; K.R(g, 0, 0, 180, 110, '#e6dcc4'); K.box(g, 2, 74, 176, 34, '#b8bcc0');
-      for (let k = 0; k < 3; k++) { const x = PX[k], v = r.v[k]; K.disc(g, x, 82, 10, K.INK); K.ring(g, x, 82, 7, v > .6 ? '#f28a30' : '#d8342e'); K.box(g, x - 18, 46, 36, 26, r.burnt[k] > 0 ? '#5a4a3a' : '#5b6470'); K.R(g, x - 22, 50, 4, 4, K.INK); K.R(g, x + 18, 50, 4, 4, K.INK); K.R(g, x - 16, 48, 32, 5, ['#f1ede4', '#b8452f', '#8a5a3a'][k]);
-        if (v > .5) for (let i = 0; i < 3; i++) K.R(g, x - 10 + i * 9, 42 - ((S.e * 20 + i * 5 + k * 3) % 10), 2, 2, '#ffffff'); if (r.sw[k] > 0) K.line(g, x - 8 + r.sw[k] * 40, 36, x + r.sw[k] * 20, 50, '#c98f62', 2);
-        K.R(g, x - 20, 30, 40, 6, K.INK); K.R(g, x - 19, 31, 38, 4, '#5b5566'); K.R(g, x - 19 + 38 * .62, 31, 38 * .3, 4, K.GOLD); K.R(g, x - 19 + 38 * .92, 31, 3, 4, K.BAD); K.R(g, x - 19 + Math.round(36 * Math.min(1, v)), 29, 2, 8, '#ffffff'); K.text(g, NAME[k], x, 22, K.INK, { align: 'c' }); }
-      K.text(g, r.burns ? 'CAUGHT ' + r.burns : 'NOTHING CAUGHT', 4, 6, r.burns ? '#8f1f1b' : '#2f7a2a'); K.text(g, Math.max(0, Math.ceil(S.t)) + ' S', 176, 6, K.INK, { align: 'r' });
-    },
-    down(x, y, S) { const r = S.r, k = [0, 1, 2].find(i => K.hit(prect(i), x, y)); if (k === undefined) return; r.sw[k] = .3; if (r.v[k] < .5) { r.early++; S.buzz(); E.cap('It did not need it yet. Stir when the bar is in the gold.'); return; } r.v[k] = .08; r.stirs++; K.spark(S.parts, PX[k], 44, K.GOLD, 3); },
-    want(S) { const r = S.r, k = [0, 1, 2].filter(i => r.v[i] >= .64).sort((a, b) => r.v[b] - r.v[a])[0]; if (k === undefined) return { ready: false }; return { type: 'tap', x: PX[k], y: 58, ready: true }; } });
-}
 
 /* ---------------------------------------------------------------- 7. the dispatch card: three clues, three tools ---------------------------------------------------------------- */
 const TOOLS = ['LADDER', 'HOSE', 'EXTINGUISHER', 'FAN', 'LIFT KEY', 'CARRIER', 'FLASHLIGHT', 'FIRST AID'];
@@ -210,17 +194,25 @@ async function theBell(ctx) {
 }
 
 /* ---------------------------------------------------------------- the job ---------------------------------------------------------------- */
+/* the pump panel (round 2: replaces kitchen duty; the chili is a spoken line now): pressure for the hose length that Dutch calls */
+function pumpGame(E) {
+  return dial(E, { n: 3, secs: 14, minus: 'DOWN', plus: 'UP', mid: 'THROTTLE', there: 'HOLD THAT PRESSURE', cap: 'Dutch calls a hose length. The nozzle wants 5 bar, plus 1 bar for every 20 m of hose. Throttle the pump to that.',
+    round() { const len = K.pick([20, 40, 60, 80, 100]), target = 5 + len / 20; let v = target + K.pick([-1, 1]) * K.irnd(2, 3 + Math.round(E.d)); v = K.clamp(v, 1, 12); if (v === target) v = target - 2; return { len, v, target, tol: 0, step: 1 }; },
+    pic(g, r, S) { ground(g, '#b8342e'); K.R(g, 4, 4, 172, 62, '#c9d2d8'); K.card(g, 8, 8, 78, 54); K.text(g, 'HOSE OUT', 47, 12, '#5b5566', { align: 'c' }); K.text(g, r.len + ' M', 47, 22, K.INK, { align: 'c', s: 2 }); K.text(g, 'NOZZLE 5 BAR', 47, 40, '#5b5566', { align: 'c' }); K.text(g, '+1 PER 20 M', 47, 50, '#5b5566', { align: 'c' });
+      K.disc(g, 132, 36, 26, '#2a2733'); K.disc(g, 132, 36, 23, '#f4f0e8'); for (let b = 0; b <= 12; b += 2) { const a = (-120 + b * 20) * Math.PI / 180; K.text(g, String(b), Math.round(132 + Math.sin(a) * 17), Math.round(34 - Math.cos(a) * 17), K.INK, { align: 'c' }); } const a = (-120 + r.v * 20) * Math.PI / 180; K.line(g, 132, 36, Math.round(132 + Math.sin(a) * 19), Math.round(36 - Math.cos(a) * 19), '#b8342e'); K.disc(g, 132, 36, 2, K.INK); K.text(g, r.v + ' BAR', 132, 58, K.INK, { align: 'c' }); } });
+}
+
 const SPEC = {
   job: JOB,
   tiers: [
     { name: 'Probationary Firefighter', does: 'Check the air bottles, roll hose on the beat, turn out in order, put small fires out at the base', tease: [
       { who: 'tully', text: 'Animal calls are mine. You have to be slow. Slower than that. You will see, next grade.' }, { who: 'dutch', text: 'Chili is on at six. One day you stir. Three pots. It is harder than the fires.' },
       { who: 'jo', text: 'Somebody reads the dispatch card and picks the kit before anybody moves. Not the probie. Watch.' }, { who: 'jo', text: 'Your log entry will matter one day. What happened, and in what order.' }] },
-    { name: 'Firefighter', welcome: { by: "tully", text: "Firefighter. Ladder work and kitchen duty. I show you the ladder. Dutch shows you the chili, God help you." }, does: 'Animal calls (the ladder, slowly) and kitchen duty: three pots, none may catch', tease: [
+    { name: 'Firefighter', welcome: { by: "tully", text: "Firefighter. Ladder work and the pump panel. I show you the ladder. Dutch shows you the pump. He also makes the chili. Eat first." }, does: 'Animal calls (the ladder, slowly) and the pump panel: the right pressure for the hose that is out', tease: [
       { who: 'jo', text: 'An Engineer reads the card and chooses the kit. Three lines, three tools. Start reading over my shoulder.' }, { who: 'dutch', text: 'She pulls to the right when the tank is full. You will drive her soon. Agree with her, and steer.' },
       { who: 'jo', text: 'I write the log. Soon you will. I want to know what happened, and in what order.' }] },
     { name: 'Engineer', welcome: { by: "jo", text: "Engineer. You read the dispatch card and you keep the log. Read all of it before anybody moves." }, does: 'Read the dispatch card and choose the kit, and write the log of every call in order' }],
-  tasks: [
+  tasks: [{ id: 'pump_drill', name: 'Set the Pump', station: 'fire_engine', minutes: 4, anim: 'work', bonus: 1.25, tier: 2 }, 
     { id: 'bell_call', name: 'Answer the Bell', station: 'fire_gear_hooks', minutes: 20, anim: 'work', bonus: 4, tier: 1, countsAs: 4 },
     { id: 'drill', name: 'Turnout Drill', station: 'fire_gear_hooks', minutes: 3, anim: 'work', bonus: 1, tier: 1 },
     { id: 'write_log', name: 'Write the Log', station: 'watch_desk', minutes: 4, anim: 'read', bonus: 1.5, tier: 3 },
@@ -235,7 +227,7 @@ const SPEC = {
     turnout: { teach: { by: "dutch", lines: ["The bell. Tap your gear in order.", "Boots, pants, coat, helmet. That order.", "Leave everything else on the hook."] }, title: 'Turn Out', hint: 'Tap the gear in order: boots, pants, coat, helmet. Leave the rest.', tier: 1, make: turnoutGame },
     spray: { teach: { by: "dutch", lines: ["Touch where the water should land.", "The BASE of each flame. Not the top.", "Smoke is not fire. Do not water the smoke."] }, title: 'On Scene', hint: 'Touch where the water should land: the base of each flame.', tier: 1, make: sprayGame, verdicts: ['Still smoking', 'Out, eventually', 'Out', 'Probably toast. Definitely out.'] },
     cat: { teach: { by: "tully", lines: ["Raise a rung only while it shows Z: calm.", "Never on the (!). Wait it out.", "Ladder up? Hands off. Let it come to you."] }, title: 'Let It Come to You', hint: 'Raise a rung only while it is calm (Z). Never on the (!).', tier: 2, make: catGame },
-    chili: { teach: { by: "dutch", lines: ["Each pot has a bar that climbs.", "Tap a pot to stir when its bar is in the gold.", "Not sooner. Stirring early does nothing."] }, title: 'Kitchen Duty', hint: 'Tap a pot to stir when its bar is in the gold. Not sooner.', tier: 2, make: chiliGame },
+    pump: { teach: { by: "dutch", lines: ["The card says how much hose is out.", "Nozzle wants 5 bar. Add 1 bar for every 20 m.", "Throttle up or down until the needle sits on it."] }, title: 'The Pump Panel', hint: '5 bar at the nozzle + 1 per 20 m of hose. Throttle to that.', tier: 2, make: pumpGame },
     kit: { teach: { by: "jo", lines: ["Read all three lines of the card first.", "Each line calls for one tool off the wall.", "Tap those three. Wrong kit costs minutes."] }, title: 'The Dispatch Card', hint: 'Read the three lines. Tap the three tools they call for.', tier: 3, tall: true, make: kitGame },
     log: { teach: { by: "jo", lines: ["The lines of the call are out of order.", "Tap them in the order it happened.", "First thing first. The log has to be true."] }, title: 'The Log', hint: 'Tap the lines in the order things happened.', tier: 3, tall: true, make: logGame },
   },
@@ -249,7 +241,7 @@ const SPEC = {
       { id: 'open', name: 'Evening chores', share: .14, say: 'Jo: "Bored is good. Bored means the town is fine. Be bored usefully. Check the air bottles."', must: [
         one('bottles', 'check_gear', 'gauges', 'The air bottles'), one('hose', 'roll_hose', 'hose', 'A hose wants rolling')] },
       { id: 'build', name: 'Supper and drills', share: .2, say: 'Dutch: "Chili is on at six. If the bell goes, it is the cats. The cats know."', stream: [
-        one('drill', 'drill', 'turnout', 'Turnout drill: Tully has a stopwatch', { every: [55, 75], first: 6 }, { data: { drill: 1 } }), one('chili', 'cook', 'chili', 'Kitchen duty: you stir', { tier: 2, every: [300, 300], first: 16, limit: 1 }),
+        one('drill', 'drill', 'turnout', 'Turnout drill: Tully has a stopwatch', { every: [55, 75], first: 6 }, { data: { drill: 1 } }), one('pump', 'pump_drill', 'pump', 'Pump drill: Dutch calls a hose length', { tier: 2, every: [300, 300], first: 16, limit: 1 }),
         one('card', 'kit_check', 'kit', 'Jo deals you a dispatch card', { tier: 3, every: [60, 80], first: 30 }), { id: 'wash', every: [70, 90], first: 40, make: () => ({ title: 'Engine 2 shows every fingerprint', steps: [s('wash_engine'), s('check_gear', { game: 'gauges', name: 'Bottles Back on the Engine' })] }) }, bay] },
       { id: 'rush', name: 'THE BELL', share: .22, say: 'Jo: "You go in as though it were the big one. Every time. Then you are allowed to be relieved."', stream: [
         bell('bell', { every: [300, 300], first: 8, limit: 1 }), one('repack', 'roll_hose', 'hose', 'Repack the hose from the call', { every: [300, 300], first: 50, limit: 1 }), bay] },
@@ -264,7 +256,7 @@ const SPEC = {
     { id: 'tully', text: 'A turnout Tully cannot beat (3 stars)', bonus: 4, test: q => q.best('turnout') >= .85 },
     { id: 'roll', text: 'Every hose rolled tight', bonus: 3, test: q => q.count('hose') > 0 && q.min('hose') >= .7 },
     { id: 'lists', text: 'Evening chores and end of watch both done', bonus: 3, test: q => q.phase('open').must > 0 && q.phase('open').done >= q.phase('open').must && q.phase('close').must > 0 && q.phase('close').done >= q.phase('close').must },
-    { id: 'chili', tier: 2, text: 'Nothing catches on kitchen duty', bonus: 4, test: q => q.count('chili') > 0 && q.min('chili') >= .95 },
+    { id: 'pump', tier: 2, text: 'The right pressure for every hose', bonus: 4, test: q => q.count('pump') > 0 && q.min('pump') >= .85 },
     { id: 'log', tier: 3, text: 'A log Jo can read: first try, in order', bonus: 4, test: q => q.count('log') > 0 && q.min('log') >= .95 }],
   pace: 2,
 };
@@ -276,7 +268,7 @@ const BYE = {
   turnout: ["Dutch: \"Dressed and on the truck. Good time.\"", "Dutch: \"The truck does not wait for boots.\""],
   spray: ["Out, at the base, with water to spare.", "Jo: \"Aim at the base. You watered the smoke.\""],
   cat: ["The cat came down on its own terms, into your arms.", "The cat has gone higher. Tully fetches the long ladder."],
-  chili: ["Tully: \"That is a pot the watch will remember.\"", "Tully: \"We will eat it. We have eaten worse.\""],
+  pump: ['Dutch: "On the number. The nozzle man will not even notice. Good."', 'Dutch: "Too much and the hose throws him. Count the lengths."'],
   kit: ["Jo: \"Right kit, first time. Roll.\"", "Jo: \"Wrong kit costs minutes. Read the card.\""],
   log: ["Dutch: \"In order, and legible. A rare log.\"", "Dutch: \"That is not how it happened. The log has to be true.\""],
 };

@@ -10,7 +10,7 @@
 // slot, and why the new one cannot play before it arrives) and the sound, set by eye from the back row; and the set piece: premiere night, the whole
 // start of a show in one go, threaded, dimmed and changed over without a seam.
 import { K } from '../_jobkit.js';
-import { rounds, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
+import { rounds, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const LAY = [[[40, 34], [64, 62], [88, 34], [112, 62], [136, 34]], [[38, 60], [62, 34], [90, 58], [116, 32], [140, 58]], [[40, 30], [66, 46], [90, 68], [114, 46], [138, 30]]];
@@ -250,4 +250,16 @@ const BYE = {
   sync: ["Mr. Penn: \"Clap and pop together. In sync.\"", "Mr. Penn: \"The lips are late. Nudge it again.\""],
   week: ["Mr. Penn: \"Every night has its can. A good week.\"", "Mr. Penn: \"Wrong night for that one. Read the notes again.\""],
 };
-export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }
+/* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
+const TEACH = {
+  thread: ["moe", "Drag the film from the feed reel.", "Pass each roller on its gold side.", "Take it all the way to the take-up reel."],
+  frame: ["moe", "Drag up or down until the black line is off the screen.", "Drag sideways to bring the curtains in.", "They stop at the edge of the picture."],
+  house: ["lottie", "Two sliders: the lights and the curtain.", "Each has a gold mark that moves on the count.", "Keep both sliders on their marks."],
+  changeover: ["moe", "Watch the top right corner of the picture.", "First white dot: press Motor.", "Second dot: press Over. Never before."],
+  splice: ["moe", "Tap the frame line just before the tear to cut.", "Drag the other end up to meet it.", "Then press Tape."],
+  sync: ["penn", "The clapper shuts. Then the pop arrives.", "Nudge the sound earlier or later.", "When both marks land together, lock it."],
+  week: ["moe", "Each can shows its rating, its age and its arrival day.", "Drag each can onto a night that suits it.", "A film cannot play before it arrives."],
+};
+const FIRST = {"by": "moe", "hello": "A training day. Mind your head. Touch everything but the lamp house.", "phases": {"open": "Make up the print. Thread her.", "matinee": "The matinee. Lights, then curtain.", "lull": "Between shows. Gloves on.", "rush": "The evening show. In focus, in frame.", "close": "Cans away. Thread her for tomorrow."}, "bye": "Nobody in the house turned round. A perfect first night."};
+const WELCOME = [["moe", "The changeover and the splice are yours. Two dots. Cut on the line. I will stand behind you."], ["moe", "You programme the week and set the sound. Premiere night, you are alone up here."]];
+export function init(G) { G.jobGames.register(withBye(withTeach(SPEC, TEACH, FIRST, WELCOME), BYE)); }

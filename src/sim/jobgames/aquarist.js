@@ -10,7 +10,7 @@
 // scrub the algae, mind the hammerhead's nose, on one tank of air) and the responsibility game: read a week of readings, find the tank that is drifting
 // before it leaves the band, and choose what to do about it. The set piece people remember: the feed. One bucket, five penguins, and Waddles.
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const PEN = ['..kkk..', '.kkkkk.', '.kwkwk.', '.kkokk.', 'kkwwwkk', 'kkwwwkk', 'kkwwwkk', '.kwwwk.', '.kwwwk.', '.oo.oo.'], PP = { k: '#2a2733', w: '#fff', o: '#f2a030' };
@@ -346,4 +346,17 @@ const BYE = {
   dive: ["Bart: \"Glass like air. Nice, slow diving.\"", "Bart: \"You missed some green. It will be there on Thursday.\""],
   health: ["Dr. Reyes: \"The right tank and the right remedy. Good call.\"", "Dr. Reyes: \"Not that tank. Read the week, not the day.\""],
 };
-export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }
+/* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
+const TEACH = {
+  count: ["reyes", "Tap each penguin once. Only once.", "Then press the button with your number.", "If one is missing, follow the wet footprints."],
+  diet: ["bart", "The card says which food and how much.", "Tap that food. Then hold on the scale to pour.", "Let go when the scale shows the weight."],
+  water: ["reyes", "Slide the test strip along the chart.", "Stop where the two colors match.", "Then press Log. Out of range: add drops first."],
+  pool: ["bart", "Hands reach in over the touch pool.", "Tap a grabbing hand before it gets to the water.", "Two gentle fingers may touch. Leave those be."],
+  feed: ["tamsin", "Tap a penguin to throw it a fish.", "Red scarf steals if he is near: wait till he walks off.", "Blue bow only eats when she is alone."],
+  jar: ["tamsin", "Tap a latch to turn it.", "Each latch turns its neighbor too.", "Keep going until every arrow points up."],
+  dive: ["tamsin", "Touch where the diver should swim.", "Hold her on a green patch until it is scrubbed.", "Mind the big fish: she has a nose."],
+  health: ["reyes", "Each tank has a line for the week.", "Tap the tank whose line is leaving the green band.", "Then choose the remedy for it."],
+};
+const FIRST = {"by": "reyes", "hello": "A training day. The animals do not know you are new. Do not tell them.", "phases": {"open": "Before opening. Count them.", "doors": "Doors open. Feed kitchen, then the lab.", "rush": "The 11:30 feed. Bart will be beside you.", "lull": "After the show. Water tests.", "close": "The closing count. The numbers must match."}, "bye": "The morning count and the evening count agree. Good."};
+const WELCOME = [["tamsin", "Inky's puzzle box and the 11:30 feed are yours. He is cleverer than both of us."], ["reyes", "You dive the Big Blue and read the week's water now. I trust your eyes."]];
+export function init(G) { G.jobGames.register(withBye(withTeach(SPEC, TEACH, FIRST, WELCOME), BYE)); }

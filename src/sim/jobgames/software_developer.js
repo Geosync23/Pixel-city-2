@@ -10,7 +10,7 @@
 // know a blip from a fire: there is a rollback button and a right moment to press it) and the root cause (three reports, one diagram: which part explains
 // exactly what broke).
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const UPD = ['[SO, BASICALLY,] [I KIND OF] FIXED THE FERRY TIMES [AS IT WERE]', 'TODAY: [YOU KNOW,] THE TIDE TABLE [AND STUFF] [PROBABLY]', '[TO BE HONEST] BLOCKED BY [LIKE,] THE SERVER KEY [OR WHATEVER]', '[UM,] THE CHECK IS GREEN [AT THE END OF THE DAY]',
@@ -244,4 +244,16 @@ const BYE = {
   launch: ["Ravi: \"Out to everybody, and no errors. Go home.\"", "Ravi: \"Errors climbed. Roll back sooner next time.\""],
   rootcause: ["Ingrid: \"That part explains every red one. Write it up.\"", "Ingrid: \"That explains two of them. Find the one behind all.\""],
 };
-export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }
+/* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
+const TEACH = {
+  bug: ["ingrid", "Tap a number to send it through the boxes.", "Watch where it comes out and what each box did.", "One box lies. Tap that box."],
+  pipe: ["ravi", "The check expects one number at the end.", "Tap two boxes to swap their places.", "Swap until the right number comes out."],
+  standup: ["ravi", "Your update is on the card, with waffle in it.", "Tap the waffle to strike it out.", "Keep the news. Finish before I ring the bell."],
+  review: ["ingrid", "The note says what was MEANT to change.", "Compare BEFORE and AFTER.", "Tap the thing on AFTER that changed by accident."],
+  bisect: ["tobias", "Version 1 worked. Version 12 is broken.", "Tap a version in the middle to test it.", "Keep halving until you find the first broken one."],
+  launch: ["ravi", "Let the release out one step at a time.", "A small blip in the errors is nothing.", "Over the red line: roll back, at once."],
+  rootcause: ["ingrid", "Lines show which features each part feeds.", "The red features are the broken ones.", "Tap the one part that feeds exactly those."],
+};
+const FIRST = {"by": "ravi", "hello": "Training day. You cannot break anything today. I have hidden the big button.", "phases": {"open": "Stand-up. Short. Only the news.", "bugs": "Morning bugs. Send numbers through.", "lull": "After lunch. A small one, slowly.", "rush": "The release. Checks first.", "close": "Green before home. Always."}, "bye": "You left it green. Go home."};
+const WELCOME = [["ingrid", "You review other people's changes now, and you bisect. Read slowly. Halve patiently."], ["ravi", "The launch and the root cause are yours. If it is red at night, they ring you."]];
+export function init(G) { G.jobGames.register(withBye(withTeach(SPEC, TEACH, FIRST, WELCOME), BYE)); }

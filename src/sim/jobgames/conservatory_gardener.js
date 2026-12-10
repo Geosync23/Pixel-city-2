@@ -9,7 +9,8 @@
 // BED (tall at the back, nothing beside its twin, the keeper's favorite in twice) and sits the vigil on the one evening the night-blooming cereus opens (BLOOM):
 // every lit telephone that reaches the flower sets it back. The set piece people remember: twelve visitors whispering in the dark, and the smell of vanilla.
 import { K } from '../_jobkit.js';
-import { quicker } from './_station_agent_kit.js';
+import { quicker, closing } from './_station_agent_kit.js';
+import { swing, ground } from './_quiet_kit.js';
 import { base as base0, NO, tap, mid } from './_barista_base.js';
 const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Miss Marsh: "The plants set the pace. You were behind it."' });   /* the closing line when a game runs out of time */
 
@@ -104,20 +105,6 @@ function gPest(E) {
 const BRASSY = '#c9962f';
 
 /* ---------- 6. bloom (tier 3): one evening a year. Every lit telephone sets it back ---------- */
-function gBloom(E) {
-  const g = base(E, 26), FX = 90, FY = 30, dur = 18, vis = [], N = 9 + Math.round(E.d * 5); let made = 0, next = .6, bloom = 0, hits = 0, wrong = 0;
-  const fin = () => { const a = K.clamp(1 - hits * .15 - wrong * .05, 0, 1); E.cap(a > .85 ? 'It lets go, white, wide as a plate. Mrs. Quince: "Hush. I am drawing."' : a > .5 ? 'It opens, a little crooked, facing away from the lights.' : 'It opens halfway, and closes. Next year, then.'); g.finish(a, 1.6); };
-  g.timeup = fin;
-  g.update = dt => { if (g.tick(dt)) return; bloom = Math.min(1, bloom + dt / dur); next -= dt; if (next <= 0 && made < N) { const left = Math.random() < .5; vis.push({ x: left ? -6 : 186, y: K.rnd(60, 98), lit: Math.random() < .72 ? 1 : 0, seed: K.irnd(1, 4000), sp: 13 + 9 * E.d + Math.random() * 5, stop: K.rnd(24, 40) }); made++; next = dur * .8 / N; }
-    for (const v of vis) { const dx = FX - v.x, dy = FY + 14 - v.y, L = Math.hypot(dx, dy); if (L > v.stop) { v.x += dx / L * v.sp * dt; v.y += dy / L * v.sp * dt; } else if (v.lit) { v.lit = 0; hits++; bloom = Math.max(0, bloom - .12); g.bad(FX, FY); E.cap('A flash. The bud flinches.'); } } if (bloom >= 1) fin(); };
-  g.down = (x, y) => { if (g.busy()) return; let best = null; for (const v of vis) { const d = Math.hypot(x - v.x, y - v.y); if (d <= 12 && (!best || d < best.d)) best = { v, d }; } if (!best) return; if (best.v.lit) { best.v.lit = 0; g.good(best.v.x, best.v.y); } else { wrong++; g.fl = .15; g.flc = BAD; E.cap('They were only standing there, in the dark, correctly.'); } };
-  g.draw = c => { R(c, 0, 0, E.W, E.H, '#141a2e'); for (let k = 0; k < 16; k++) R(c, (k * 53) % 178, (k * 29) % 40, 1, 1, '#5b6a9a'); R(c, 0, 50, E.W, 60, '#1c2438'); R(c, FX - 1, FY + 4, 3, 30, '#4a6a4a'); R(c, FX - 12, FY + 20, 24, 3, '#4a6a4a'); R(c, FX - 9, FY + 34, 18, 10, '#5a3a22');
-    const r = 3 + bloom * 11; for (let k = 0; k < 8; k++) { const a = k * .785 + bloom * .6; disc(c, FX + Math.cos(a) * r * bloom, FY + Math.sin(a) * r * bloom * .8, 2 + bloom * 3, '#f4f0e0'); } disc(c, FX, FY, 3 + bloom * 3, bloom > .5 ? '#ffe680' : '#c8d0a0');
-    for (const v of vis.slice().sort((a, b) => a.y - b.y)) { disc(c, v.x, v.y - 6, 4, '#2a3048'); R(c, v.x - 4, v.y - 2, 8, 10, '#2a3048'); if (v.lit) { c.globalAlpha = .35; disc(c, v.x + 4, v.y, 9, '#ffe680'); c.globalAlpha = 1; R(c, v.x + 3, v.y - 2, 3, 5, '#fff8c0'); } }
-    K.bar(c, 50, 4, 80, bloom, '#f4f0e0'); T(c, 'THE CEREUS', 90, 10, '#9fb4c8', { align: 'c' }); T(c, 'TAP EVERY LIT TELEPHONE', 90, 100, '#9fb4c8', { align: 'c' }); g.fx(c); };
-  g.want = () => { if (g.busy()) return NO; let best = null; for (const v of vis) if (v.lit && v.x > 4 && v.x < 176) { const d = Math.hypot(FX - v.x, FY + 14 - v.y); if (!best || d < best.d) best = { v, d }; } return best ? tap(best.v.x, best.v.y) : NO; };
-  return g;
-}
 
 /* ---------- 7. bed (tier 3, the responsibility): the seasonal bed. Tall at the back, nothing beside its twin ---------- */
 const BEDP = [[['FOXGLOVE', '#c98ad8'], ['HOLLYHOCK', '#e0527a'], ['SUNFLOWER', '#f2c230'], ['LARKSPUR', '#5a7fe0']], [['PEONY', '#f3a0c0'], ['IRIS', '#8a5ad8'], ['DAHLIA', '#e05a3a'], ['LUPIN', '#7fa8e8']], [['PANSY', '#a66bea'], ['THYME', '#9fd06a'], ['PRIMROSE', '#ffe94a'], ['ALYSSUM', '#ffffff']]];
@@ -137,6 +124,15 @@ function gBed(E) {
 }
 
 /* ---------- the job ---------- */
+/* ---------- 6. pollinate (tier 3; round 2: replaces the telephone vigil): the cereus opens one night a year, and is pollinated by hand ---------- */
+function pollinateGame(E) {
+  return swing(E, { n: 4, secs: 9, label: 'BRUSH', cap: 'Each flower opens wide for a moment and closes again. Touch the brush to it only while it is WIDE open. Closed petals bruise.',
+    round(i) { return { i, speed: .55 + .3 * E.d + i * .04, zone: [.8, 1] }; },
+    pic(g, r, S, p) { ground(g, '#141c2c'); for (let i = 0; i < 14; i++) K.R(g, (i * 53) % 176 + 2, (i * 29) % 30 + 2, 1, 1, '#9fb4c8'); K.R(g, 86, 40, 8, 30, '#3f7a55'); K.R(g, 70, 52, 18, 6, '#3f7a55'); K.R(g, 92, 46, 20, 6, '#3f7a55');
+      const rr = 3 + p * 12; for (let k = 0; k < 10; k++) { const a = k * .628; K.disc(g, Math.round(90 + Math.cos(a) * rr * p), Math.round(26 + Math.sin(a) * rr * p * .8), 2 + Math.round(p * 2), '#f4f0e0'); } K.disc(g, 90, 26, 3 + Math.round(p * 2), p > .8 ? '#f2c230' : '#e8dcc0');
+      K.line(g, 150, 60, 120 - Math.round((r.at >= 0 ? 1 : 0) * 22), 34, '#8a5a3a'); K.R(g, 116 - Math.round((r.at >= 0 ? 1 : 0) * 22), 30, 5, 5, '#f2c230'); K.text(g, 'FLOWER ' + (r.i + 1) + ' OF 4', 6, 6, '#9fb4c8'); K.text(g, p > .8 ? 'WIDE OPEN' : p > .4 ? 'OPENING' : 'CLOSED', 6, 60, p > .8 ? '#f2c230' : '#9fb4c8'); } });
+}
+
 const SPEC = {
   job: 'conservatory_gardener',
   tiers: [
@@ -146,8 +142,8 @@ const SPEC = {
     { name: 'Gardener', welcome: { by: "bram", text: "Gardener! You repot now, and you do pest patrol. I show you the bench. One size up. Geoffrey is not to be repotted." }, does: 'Repot by the root, patrol for pests with the hand lens', tease: [
       { who: 'ottoline', text: 'The seasonal bed is drawn on paper before a trowel moves. I have drawn forty. You may draw the next.' }, { who: 'quince', text: 'The night bloomer opens one evening. Somebody sits with it in the dark and does nothing. It is the hardest shift here.' },
       { who: 'bram', text: 'Miss Marsh says the cereus needs someone to do nothing, correctly. I offered. She laughed for a full minute.' }, { who: 'ottoline', text: 'Tall at the back. Nothing beside its twin. When you can see a bed before it is planted, tell me.' }] },
-    { name: 'Propagator', welcome: { by: "ottoline", text: "Propagator. You draw the seasonal bed, and you keep the vigil when the cereus opens. No lit telephones." }, does: 'Plan the seasonal bed, and keep the vigil on the night the cereus blooms' }],
-  tasks: [{ id: 'vigil', name: 'Keep the Vigil', station: 'gl_desert', minutes: 8, anim: 'stand', bonus: 2, tier: 3 }],
+    { name: 'Propagator', welcome: { by: "ottoline", text: "Propagator. You draw the seasonal bed. And on the cereus night you pollinate by hand: one brush, wide open flowers only." }, does: 'Plan the seasonal bed, and hand-pollinate the cereus on the night the cereus blooms' }],
+  tasks: [{ id: 'vigil', name: 'Pollinate the Cereus', station: 'gl_desert', minutes: 8, anim: 'work', bonus: 2, tier: 3 }],
   firstDay: { by: "ottoline", hello: "First afternoon. Four houses. Each believes it is the only one. Bram shows you the valves. Do not water the desert.",
     phases: { open: "The afternoon round. Water first, then the secateurs.", build: "Visitors in. Work quietly. The orchids want their hours.", rush: "The tour comes through. Mist before they arrive. Prune quietly.", lull: "The potting bench. One size up. Not the biggest.", close: "The gold hour. Evening water, and the night clock." }, bye: "Nothing died. In a glasshouse that is a triumph. Good afternoon." },
   games: {
@@ -156,7 +152,7 @@ const SPEC = {
     clock: { teach: { by: "ottoline", lines: ["The card says how many hours, and from which hour.", "Count on from the first hour. Tap each one.", "The cacti: never. Then set the clock."] }, title: 'The Misting Clock', hint: 'Tap every hour it should mist, then set it. Count on from the first hour.', tier: 1, make: gClock },
     repot: { teach: { by: "bram", lines: ["Look at the root, not the leaves.", "Drag each plant to the pot ONE size bigger.", "Not the biggest. One size up."] }, title: 'The Potting Bench', hint: 'Drag each plant into the pot ONE size bigger than its root.', tier: 2, make: gRepot },
     pest: { teach: { by: "ottoline", lines: ["Drag the lens over the nibbled spots.", "Lift it when a pest is in the middle.", "Leave the ladybirds. Ladybirds are staff."] }, title: 'Pest Patrol', hint: 'Drag the lens over the nibbled spots. Lift it with a pest in the middle. Leave the ladybirds.', tier: 2, make: gPest },
-    bloom: { teach: { by: "quince", lines: ["Visitors walk toward the flower in the dark.", "Tap each one holding a lit telephone.", "Before they reach it. Leave the others be."] }, title: 'The Vigil', hint: 'Tap every visitor holding a lit telephone before they reach the flower. Leave the others be.', tier: 3, make: gBloom },
+    pollinate: { teach: { by: "ottoline", lines: ["The cereus opens one night. Each flower, a moment.", "Tap BRUSH only while the flower is WIDE open.", "Half open or closing: wait. Closed petals bruise."] }, title: 'Hand-Pollinate the Cereus', hint: 'Tap BRUSH while the flower is wide open. Never on closed petals.', tier: 3, make: pollinateGame },
     bed: { teach: { by: "ottoline", lines: ["Pick a plant, then tap a plot.", "Tall at the back, mid in the middle, low in front.", "No twins side by side. Two of my favorite."] }, title: 'The Seasonal Bed', hint: 'Pick a plant, tap a plot. Tall at the back, mid in the middle, low in front.', tier: 3, tall: true, make: gBed },
   },
   shift: (level, h) => {
@@ -175,7 +171,7 @@ const SPEC = {
         one('bench', 'Four for the bench', 'repot', 'repot', { t: { tier: 2, par: true } }), one('bed', 'Draw the seasonal bed', 'plan_bed', 'bed', { t: { tier: 3, par: true } })], stream: [hours, bugs, drip, snip] },
       { id: 'close', name: 'The gold hour', share: .22, say: 'Mrs. Quince: "The light is going gold. Do not stand in it, dear. I have paid for the stool."', must: [
         one('eve', 'The evening water', 'set_water', 'valves', { step: { name: 'Set the Evening Water' } }), one('night', 'The night misting', 'mist_clock', 'clock', { step: { name: 'Set the Night Clock' } }),
-        one('cereus', 'The cereus is opening', 'vigil', 'bloom', { t: { tier: 3 } })], stream: [snip] }];
+        one('cereus', 'The cereus is opening: bring the brush', 'vigil', 'pollinate', { t: { tier: 3 } })], stream: [snip] }];
   },
   goals: [
     { id: 'dry', text: 'The desert house stays dry', bonus: 3, test: s => s.count('valves') > 0 && s.min('valves') >= .85 },
@@ -186,8 +182,8 @@ const SPEC = {
     { id: 'size', tier: 2, text: 'One size up, first try, every pot', bonus: 4, test: s => s.count('repot') > 0 && s.min('repot') >= .85 },
     { id: 'staff', tier: 2, text: 'No ladybird disturbed', bonus: 4, test: s => s.count('pest') > 0 && s.min('pest') >= .85 },
     { id: 'bed', tier: 3, text: 'A bed Miss Marsh would have drawn', bonus: 5, test: s => s.best('bed') >= .95 },
-    { id: 'bloom', tier: 3, text: 'The cereus opens undisturbed', bonus: 5, test: s => s.best('bloom') >= .85 }],
+    { id: 'bloom', tier: 3, text: 'Every cereus flower pollinated', bonus: 5, test: s => s.best('pollinate') >= .85 }],
   pace: 3,
 };
 export const order = 151;
-export function init(G) { G.jobGames.register(quicker(SPEC, G, { set_water: 1, prune: 1, mist_clock: 1, repot: 1, pest_patrol: 1 })); }   /* real-play QA: more (and more varied) games in a shift */
+export function init(G) { G.jobGames.register(quicker(closing(SPEC, { pollinate: ['Mrs. Quince: "Hush. I am drawing." Four flowers, all set.', 'Miss Marsh: "You brushed a closed one. Next year, then."'] }), G, { set_water: 1, prune: 1, mist_clock: 1, repot: 1, pest_patrol: 1 })); }   /* real-play QA: more (and more varied) games in a shift */

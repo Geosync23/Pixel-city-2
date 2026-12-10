@@ -9,7 +9,7 @@
 // detail, the old background last). Tier 3 (Senior reporter) is responsibility: cut the story to the hole without cutting the lede or the quote (start with the
 // sentence you love) and lay out the front page: decide what leads. The set piece people remember: going out on the story, notebook in hand.
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const V = (role, q, quote, name) => ({ role, q, quote, name });
@@ -294,4 +294,16 @@ const BYE = {
   cut: ["Max: \"It fits and it still says it. Good cut.\"", "Max: \"You cut the news and kept the weather. Again.\""],
   layout: ["Mr. Quill: \"The right story leads. That is a front page.\"", "Mr. Quill: \"The fair should not lead over the fire.\""],
 };
-export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }
+/* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
+const TEACH = {
+  interview: ["max", "Pick the question that cannot be answered yes or no.", "Hold the pencil down only for the part worth quoting.", "Lift it for the waffle. Then get the name right."],
+  crop: ["lev", "Drag the frame over the photograph.", "Put the person on one of the thin lines.", "Keep the clutter outside. Then press Crop."],
+  headline: ["max", "Tap words to build the headline.", "It needs a person and what they did.", "No padding, and it has to fit the column."],
+  facts: ["barnaby", "The card and the cutting can be trusted.", "A neighbor is not a source.", "Tap a fact in your draft to correct it."],
+  pyramid: ["max", "Drag the paragraphs into order.", "What happened first, then the best quote.", "Detail next. Old background last."],
+  cut: ["max", "The story is too long for its hole.", "Tap paragraphs to cut them until it fits exactly.", "Never the first paragraph. Never the quote."],
+  layout: ["barnaby", "Drag stories onto the page.", "Lead: the biggest NEW story with a photograph.", "A short one for the brief. Old news stays off."],
+};
+const FIRST = {"by": "max", "hello": "Training day. Nothing you write prints until I have read it. Relax.", "phases": {"open": "Conference. Then a brief from the telephone.", "out": "Out on the story. Ask, listen, get the name.", "lull": "At the desk. Write it.", "rush": "Five o'clock. It goes as it is.", "close": "The page goes. Last look."}, "bye": "Every name spelled right. That is the job. Tomorrow."};
+const WELCOME = [["barnaby", "You check your own facts now and write the full story. Two sources. Always."], ["max", "You cut to fit and you lay out the front page. Decide what the town reads first."]];
+export function init(G) { G.jobGames.register(withBye(withTeach(SPEC, TEACH, FIRST, WELCOME), BYE)); }

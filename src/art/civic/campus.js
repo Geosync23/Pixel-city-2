@@ -163,7 +163,7 @@ export default [
       box(.25, 3, .85, 2.5, .3, .1, '#8a6f5a');
       // menu board on the side + door
       door('x', .7, 3, { c: dk(wall, .3), glass: false, h: 1.7, w: .7, frame: cream });
-      qx(3.01, 1.4, 2.6, .8, 2.0, '#2a2a33'); txt('x', 'MENU', 2.5, 3.02, 1.92, '#ffd166'); for (let k = 0; k < 4; k++) lw([3.02, 1.55, 1.5 - k * .18], [3.02, 2.45 - (k % 2) * .25, 1.5 - k * .18], '#e8e2d4');
+      qx(3.01, 1.4, 2.6, .8, 2.0, '#2a2a33'); txt('x', p.menu || 'MENU', 2.5, 3.02, 1.92, '#ffd166');   /* p.menu: the board's heading (world/_dress.js names what the three repurposed kiosks are now) */ for (let k = 0; k < 4; k++) lw([3.02, 1.55, 1.5 - k * .18], [3.02, 2.45 - (k % 2) * .25, 1.5 - k * .18], '#e8e2d4');
       awning(.15, 2.85, 3, 2.2, { c: roof, c2: cream, dep: .55, drop: .3, stripe: .4 });
       hip(-.25, -.25, 2.6, 3.5, 3.5, 1.3, roof, { over: 0, inset: .25 });
       if (winter()) { qz(.6, 2.4, .6, 2.4, 3.91, SNOW); fq([[-.2, 3.2, 2.62], [3.2, 3.2, 2.62], [2.3, 2.3, 3.6], [.7, 2.3, 3.6]], SNOW, 'glass'); }

@@ -32,7 +32,9 @@ export const tierOf = level => Math.max(1, Math.min(3, level || 1));
    `?jobwip=1` in the URL (the test tools use it) lets every registered job through. The lead adds a job here after checking it (docs/JOBS_OVERHAUL.md). */
 export const READY = new Set(['grocery_clerk', 'barista', 'line_cook', 'bartender', 'station_agent', 'courier', 'baggage_handler', 'librarian', 'nurse', 'office_analyst',
   'gate_agent', 'dock_worker', 'firefighter', 'fitness_trainer', 'radio_dj', 'museum_guide', 'aquarist', 'observatory_guide', 'gull_cook', 'florist', 'hair_stylist', 'retail_associate', 'hotel_bell', 'teacher', 'reporter',
-  'postal_clerk', 'lifeguard', 'stagehand', 'lighthouse_keeper', 'fishmonger', 'conservatory_gardener', 'arena_usher', 'city_clerk', 'software_developer', 'cinema_projectionist']);
+  'postal_clerk', 'lifeguard', 'stagehand', 'lighthouse_keeper', 'fishmonger', 'conservatory_gardener', 'arena_usher', 'city_clerk', 'software_developer', 'cinema_projectionist',
+  /* round 2 (owner msg 289): five quiet jobs with hiring requirements, five office jobs in five offices */
+  'clockmaker', 'bookbinder', 'park_ranger', 'weather_observer', 'piano_tuner', 'accountant', 'drafter', 'claims_adjuster', 'copywriter', 'trip_planner']);
 const WIP = (() => { try { return /[?&]jobwip=1/.test(location.search); } catch (e) { return false; } })();
 /** a NEW job (story/jobs_more.js) is offered on the boards only once it is released */
 export const released = jobId => READY.has(jobId) || WIP;

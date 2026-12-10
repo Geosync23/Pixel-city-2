@@ -47,6 +47,13 @@ export const JOB = {
         pick('clerk_start', o('kindly', 'Kindly. Even at five to five?', [PR('Especially then. At five to five people are their truest selves. So are we.')], { rel: { prudence: 2 } }),
           o('boxes', 'Every box. I will read them all.', [DE('Then you and I shall get on. I read the backs as well.')], { rel: { desmond: 2 } })),
       ], { rel: { prudence: 1 }, mood: 'job_belong', text: 'clerk_tilly_sweets' }),
+      B('clerk_drawer', 'Drawer F', { shifts: 3 }, 'mid', [
+        n('A quiet half hour. Desmond is on his knees at the bottom drawer of cabinet F, reading something with a rubber band round it.'),
+        DE('By-laws. Nineteen forty to nineteen seventy. Nobody has opened this drawer since the cabinet was painted.'),
+        TI('He reads them for fun. I once saw him laugh at a drainage order.'),
+        DE('Every one of these was somebody\'s problem, once. Somebody stood at that window and needed it written down.'),
+        PR('Put them back in order, Desmond. One day somebody will need one, and it will be in the wrong place if you do not.'),
+      ], { rel: { desmond: 1 }, mood: 'job_belong' }),
       B('nine', 'Box Nine', { shifts: 5 }, 'mid', [
         n('A folded S-2, soft at the creases. Street party, Larch Street. Every box filled in a careful hand, except one.'),
         HA('Good morning. Street party. Same as last year. I have done all of it this time. Very nearly all of it.'),
@@ -64,8 +71,18 @@ export const JOB = {
         DE('I have filed the permit under "Parties, street, successful". It is a new folder. It is a thin folder. It will fill.'),
         PR('Mr. Halloran, your form is complete. In eleven years it is the nicest thing I have had to say across that counter.'),
       ], { rel: { prudence: 2, halloran: 3 }, flag: 'clerk_arc_done', mood: 'job_proud' }),
+      B('clerk_spring', 'The Twelfth Spring', { promoted: 3, orShifts: 24 }, 'clockin', [
+        n('Spring again. A folded S-2 on the counter, soft at the creases. Every box is filled in. Box nine has two signatures.'),
+        HA('Number eleven came back from the coast. And number seven was not a hedge: there was a house behind it. A Mrs. Voss. She likes cake.'),
+        TI('Two households! Mr. Halloran, you do not need us to countersign. You have neighbors.'),
+        DE('I have moved the folder up a drawer. "Parties, street, annual."'),
+        PR('Stamp it. And then take your lunch on Larch Street on Saturday. That is not a request, it is a by-law. I have just made it.'),
+      ], { rel: { halloran: 2, prudence: 1 }, flag: 'clerk_coda_arc_done', mood: 'job_proud' }),
     ] },
     lines: [
+      L('prudence', 'Every box. Then the stamp. Never the other way.'), L('prudence', 'A form handed back kindly is a form that comes back complete.'), L('desmond', 'Drawer F. It is always drawer F.'),
+      L('desmond', 'A paper in the wrong folder is gone for a generation.'), L('tilly', 'Five to five and there are nine of them. I counted. Twice.'), L('tilly', 'Somebody wants a permit for a parrot. We do not have a parrot form. Yet.'),
+      L('halloran', 'I have brought cake for the counter. It is not a bribe. It is a rehearsal.'), L('halloran', 'Mrs. Voss at number seven has opinions about bunting.', 'flag:clerk_coda_arc_done'),
       L('prudence', 'A form is a kindness that somebody wrote down.'), L('prudence', 'Read the box they left empty first. That is where the story is.'), L('prudence', 'We shut at five. Not five past. Five past is how it starts.'),
       L('prudence', 'Stamp square to the corner. A crooked stamp looks like doubt.'), L('prudence', 'Rain. They will all come in to renew something, simply to be indoors.', 'weather:rain'), L('prudence', 'If you do not know, say "let me find out". Then find out.'),
       L('prudence', 'Good. The same again tomorrow, please.', 'level:>=2'), L('prudence', 'I countersigned a box nine today. I may make a habit of it.', 'flag:clerk_arc_done'),

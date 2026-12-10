@@ -20,9 +20,9 @@ const RULES = [
   ['bld.harbor.lofts', 209, 331, { name: 'SMOKEHOUSE' }],
   ['bld.downtown.pavilion', 243, 152, { name: 'BLOOM RIVERSIDE' }],
   /* round 2 (worker B): the three coffee kiosks that nobody could enter are the workplaces of three quiet jobs (sim/quiet_places.js): only the sign text changes */
-  ['bld.arts.kiosk', 212, 274, { name: 'BINDERY' }],
-  ['bld.arts.kiosk', 240, 212, { name: 'CLOCKS' }],
-  ['bld.arts.kiosk', 168, 148, { name: 'RANGERS' }],
+  ['bld.arts.kiosk', 212, 274, { name: 'BINDERY', menu: 'MEND' }],
+  ['bld.arts.kiosk', 240, 212, { name: 'CLOCKS', menu: 'TIME' }],
+  ['bld.arts.kiosk', 168, 148, { name: 'RANGERS', menu: 'MAPS' }],
   // the railyard tanks are locomotive fuel, not jet fuel
   ['bld.airport.fueltanks', 329, 317, { label: 'DIESEL', band: '#3f8a55' }],
 ];

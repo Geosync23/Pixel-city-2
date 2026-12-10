@@ -47,6 +47,13 @@ export const JOB = {
         pick('dev_start', o('duck', '(To the duck.) Good morning. I am new.', [TO('See! You are a natural. Mine is called Halibut.')], { rel: { tobias: 2 } }),
           o('green', 'Green before home. Understood.', [IN('Good. I am the one who finds it red at eight in the morning. I remember faces.')], { rel: { ingrid: 2 } })),
       ], { rel: { ravi: 1 }, mood: 'job_belong', text: 'dev_toby_haddock' }),
+      B('dev_wall', 'The Wall of Reviews', { shifts: 3 }, 'mid', [
+        n('By the kettle there is a cork board. Printed on it: every review Low Water has ever had. There are six. Two are from Toby\'s mother.'),
+        TO('This one says "it tells me when the tide is". Three stars. I think about it a lot.'),
+        IN('People do not write when it works. They look at it before breakfast and go to sea. That is the review.'),
+        RA('Interesting thing about a tide table: nobody thanks it and everybody trusts it. Be worth that.'),
+        TO('I still want one with five stars. Just one. From a stranger.'),
+      ], { rel: { tobias: 1 }, mood: 'job_belong' }),
       B('brask', 'Four Minutes', { shifts: 5 }, 'mid', [
         n('A message in the support box. No greeting. "Your high water at Gull Point is four minutes late. It has been since March. A. Brask."'),
         TO('Four minutes! Who checks the sea to four minutes? Our numbers come straight from the harbor clock.'),
@@ -63,8 +70,19 @@ export const JOB = {
         BR('I have left the book at your reception. Sixty years. Borrow it. Do not spill on it.'),
         RA('We make a thing that a town looks at before breakfast. Somebody out there is always checking us against the sea. Good.'),
       ], { rel: { ravi: 2, brask: 2 }, flag: 'dev_arc_done', mood: 'job_proud' }),
+      B('dev_book', 'Sixty Years of Tides', { promoted: 3, orShifts: 24 }, 'clockin', [
+        n('The book is on your desk. Oilcloth cover. Every high water at Gull Point since a boy of fourteen first wrote one down, in pencil.'),
+        IN('I have been typing it in. Evenings. Sixty years of real tides: we can check every prediction we have ever made against it.'),
+        BR('You have had it a year. I want it back. Not because I need it. Because it has never been out of the house before.'),
+        RA('Interesting. Mr. Brask, there is a line in the app now under yours. "Tide book: on loan." We would like to change it to "with thanks".'),
+        BR('...Keep it till the autumn. And it is five stars, tell the young one. I do not know how to press them.'),
+        TO('A stranger! Five! I am putting it on the wall. I am getting a bigger wall.'),
+      ], { rel: { brask: 2, ingrid: 1 }, flag: 'dev_coda_arc_done', mood: 'job_proud' }),
     ] },
     lines: [
+      L('ravi', 'Interesting. It works. Now find out why.'), L('ravi', 'If you make it red, you make it green before you go home.'), L('ingrid', 'Read the diff. Then read what is not in the diff.'),
+      L('ingrid', 'Halve it. Then halve it again. The bug has nowhere to go.'), L('tobias', 'I named the test duck Gerald. He has caught nine bugs. I have caught four.'), L('tobias', 'The coffee machine has an update. I do not trust it.'),
+      L('brask', 'High water was at 6:12. You said 6:12. Carry on.'), L('brask', 'Five stars. I am told that is the most there are.', 'flag:dev_coda_arc_done'),
       L('ravi', 'Interesting.'), L('ravi', 'Stand-up is one line each. I have a bell. I am not afraid to use the bell.'), L('ravi', 'Make it work, then make it right. Fast comes free with right, mostly.'),
       L('ravi', 'Nobody ships on a Friday. It is not a rule. It is a scar.'), L('ravi', 'If you cannot explain it to the duck, you do not understand it yet.'), L('ravi', 'Rain. Half the town is checking the ferry. Watch the server.', 'weather:rain'),
       L('ravi', 'Good change. Small, and it does one thing. Do that again.', 'level:>=2'), L('ravi', 'Mr. Brask sent a correction for October. In advance.', 'flag:dev_arc_done'),

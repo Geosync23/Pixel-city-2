@@ -3,7 +3,7 @@
 import { bundle, who, n, o, pick, B, L, P } from '../_jobs_kit.js';
 import { L4, T } from './_kit.js';
 
-const ID = 'cinema_projectionist', [MO, LO, PE] = who('moe', 'lottie', 'penn');
+const ID = 'cinema_projectionist', [MO, LO, PE, GR] = who('moe', 'lottie', 'penn', 'gracie');
 export const JOB = {
   row: { id: ID, name: 'Cinema Projectionist', venue: 'cinema', room: 'cinema:screen1', boss: 'moe', listedOn: 'phone',
     blurb: 'The Orpheum still runs film. Real film, on reels, through a machine older than you are. Moe needs a second pair of hands in the booth.',
@@ -36,6 +36,7 @@ export const JOB = {
     cast: { boss: 'moe', place: 'cinema:screen1', people: [
       P('moe', 'Maurice "Moe" Castellan', 'Moe', 'Owner and projectionist, The Orpheum', 'Sixty-eight, gruff, tender about the machine. Fifty years in the booth. Calls the projector "she" and the audience "the house".', { look: 'Stocky, rolled shirt sleeves, braces, white cotton gloves, half-glasses on his forehead, a pencil torch in the top pocket.' }),
       P('lottie', 'Lottie Marlowe', 'Lottie', 'Usher, concessions, film student', 'Twenty, fast, opinionated. Has seen everything and has a ranking. Tears tickets with one hand.', { look: 'Dark bob, burgundy usher waistcoat, a torch on a wrist loop, a notebook in the back pocket.' }),
+      P('gracie', 'Mrs. Grace Alder', 'Gracie', 'Box office, since 1968', 'Seventy-five, sharp, fond, sees everything through a small glass window. Knows every regular and their usual seat.', { look: 'White set hair, lilac cardigan, pearls, a roll of tickets on one wrist like a bangle.' }),
       P('penn', 'Archibald Penn', 'Mr. Penn', 'Row F, seat seven, every Thursday since 1971', 'Seventy-nine, courteous, precise. Remembers every film he has seen here, and what was wrong with the print.', { look: 'Thin, long gray overcoat, scarf whatever the weather, a paper bag of mints, hat on his knee.' }),
     ] },
     arc: { title: 'Reel Four', premise: 'For the anniversary the Orpheum will show the first film it ever showed. The print has come with four minutes missing.', beats: [
@@ -47,6 +48,13 @@ export const JOB = {
         pick('proj_start', o('invisible', 'So a perfect night is one where nobody notices me.', [MO('Now you have it. It is the only job where applause means you did something wrong.')], { rel: { moe: 2 } }),
           o('penn', 'Mr. Penn. I will try to give you nothing to listen for.', [PE('That is all a man can ask. I shall bring you a mint if you manage it.')], { rel: { penn: 2 } })),
       ], { rel: { moe: 1 }, mood: 'job_belong', text: 'proj_lottie_torch' }),
+      B('proj_booth', 'The Box Office', { shifts: 3 }, 'mid', [
+        n('Between shows you go down for the float. The box office is a glass booth the size of a wardrobe, and Mrs. Alder has sat in it since 1968.'),
+        GR('You are the new one in the booth. Good. Moe has needed somebody since his knees went. Do not tell him I said knees.'),
+        LO('Gracie knows who sits where. And with whom. And since when.'),
+        GR('Seat F7, Mr. Penn, every Thursday. He bought two tickets for thirty years. Now he buys one and I do not charge him for it.'),
+        MO('Is she telling you about my knees? Gracie! I can hear you through the floor!'),
+      ], { rel: { gracie: 2 }, mood: 'job_belong' }),
       B('cans', 'Five Cans', { shifts: 5 }, 'mid', [
         n('Five dented cans. "Harbor Lights", 1931: the first picture the Orpheum ever ran. You wind through reel four on the bench.'),
         MO('It stops. There. See the old splice? Somebody cut four minutes out of her forty years ago and never put them back.'),
@@ -63,8 +71,19 @@ export const JOB = {
         MO('Lights down. Roll her. ...That was the best four minutes this house has ever not shown.'),
         PE('In focus, in frame, and on time. I have brought the mint. I believe I owe you two.'),
       ], { rel: { moe: 2, penn: 2 }, flag: 'proj_arc_done', mood: 'job_proud' }),
+      B('proj_key', 'The Key on the Nail', { promoted: 3, orShifts: 24 }, 'clockin', [
+        MO('Sit. No, on the stool. I am going to say something and I have rehearsed it, so do not interrupt.'),
+        MO('My father ran this booth. I have run this booth. I was going to shut it when I could not climb the stairs.'),
+        GR('He was not. He was going to make me climb them. I told him to find somebody, and he found you.'),
+        n('Moe takes a key off the nail by the rewind bench and puts it in your hand. It is warm from the lamp house.'),
+        PE('I shall still listen for the changeovers. From seat seven. It is a comfort to know who is up there.'),
+        LO('I ranked this year. You are number one. Do not let it go to your head: last year it was a documentary about eels.'),
+      ], { rel: { moe: 3, gracie: 1 }, flag: 'proj_coda_arc_done', mood: 'job_proud' }),
     ] },
     lines: [
+      L('gracie', 'One for seat F7. No charge. He knows why.'), L('gracie', 'I have sold a ticket to every person in this town at least once.'), L('gracie', 'Full house. I have turned away the mayor. She took it well.'),
+      L('gracie', 'Moe gave you the key? About time. I chose you before he did.', 'flag:proj_coda_arc_done'), L('moe', 'Two dots. Do not blink between them.'), L('lottie', 'Row C is whispering. I am going in with the torch.'),
+      L('penn', 'The picture was a hair soft in reel three. Only a hair.'), L('moe', 'Listen for the click of the gate. A good thread clicks once.'),
       L('moe', 'In focus. In frame. On time.'), L('moe', 'Mind your head.'), L('moe', 'Gloves. Always gloves. A thumbprint is forever at that size.'),
       L('moe', 'Listen to her. A projector that is happy sounds like rain on a tin roof.'), L('moe', 'Leave a loop above the gate and a loop below. No loop, no picture, and a sound like a zip.'), L('moe', 'Rain. Good. Rain fills a cinema better than any poster.', 'weather:rain'),
       L('moe', 'That was a clean changeover. I only know because I was watching for it.', 'level:>=2'), L('moe', 'Archie has asked for "Harbor Lights" again next year. With the gap.', 'flag:proj_arc_done'),

@@ -9,7 +9,7 @@
 // responsibility: the school rota (every class in every room, no two in one room at once) and the door on a full day (send each group where there is room,
 // or hold them honestly). The set piece people remember: the tour. Walking backwards, talking, never turning your back on a school party.
 import { K } from '../_jobkit.js';
-import { rounds, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
+import { rounds, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const TROUBLE = ['ROPE DOWN', 'BAG LEFT', 'TOO CLOSE', 'CROOKED LABEL', 'SPILT JUICE', 'LIGHT OUT', 'LOST MITTEN', 'STICKY HANDS', 'FLASH PHOTO', 'RUNNING'];
@@ -320,4 +320,16 @@ const BYE = {
   rota: ["Dr. Okafor: \"Every class has a room. No clashes. Thank you.\"", "Dr. Okafor: \"Two classes in one room. That will be loud.\""],
   crowd: ["Norm: \"Nobody squeezed, nobody waiting. Nicely done.\"", "Norm: \"The dinosaur hall is packed. Spread them out next time.\""],
 };
-export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }
+/* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
+const TEACH = {
+  patrol: ["norm", "Drag to walk along the gallery.", "A ring appears where something is wrong.", "Tap it before the ring runs out."],
+  directions: ["ines_docent", "Find YOU on the floor plan.", "Drag a line from there through the OPEN doors.", "End it in the room the visitor asked for."],
+  dig: ["okafor", "Rub your finger over the sand to brush it off.", "Keep brushing until the shape shows.", "Then tap the name of the fossil."],
+  tour: ["ines_docent", "Hold to walk backwards with the group.", "Let go when you reach a plaque, and wait for them.", "Then choose the right thing to say about it."],
+  level: ["norm", "The bubble shows which side hangs low.", "Drag a side of the frame up or down.", "Stop when the bubble sits between the marks."],
+  rota: ["okafor", "Tap a square to change which room that class has.", "Every class must see every room once.", "Never two classes in one room at one time."],
+  crowd: ["norm", "Each gallery shows how many more it can hold.", "Tap one with room for the whole group.", "If nowhere has room, hold them at the door."],
+};
+const FIRST = {"by": "okafor", "hello": "A training day. The museum has waited a hundred years; it can wait for you.", "phases": {"open": "Walk the galleries before the doors open.", "rush": "The eleven o'clock tour. Stay near Ines.", "lull": "Quiet galleries. Stand where you can be asked.", "after": "The afternoon. Show people the way.", "close": "Closing. One last round, room by room."}, "bye": "Nothing touched, nobody lost. A good first day."};
+const WELCOME = [["ines_docent", "You lead tours now, walking backwards. I will walk behind you the first time."], ["okafor", "The school rota and the door are yours. A full museum is a happy problem."]];
+export function init(G) { G.jobGames.register(withBye(withTeach(SPEC, TEACH, FIRST, WELCOME), BYE)); }

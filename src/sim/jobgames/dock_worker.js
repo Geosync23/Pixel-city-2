@@ -5,12 +5,12 @@
 // down the ramp (catch them on the hand truck), they are built into a pallet (heavy low, labels out), the manifest is counted and put right, and the pallet goes out
 // to the boat. A truck is ONE ticket that runs the whole chain. Over a shift: the first truck, morning freight, THE OSPREY ON THE TIDE (the boat must be loaded
 // before the water goes: the pallet, then the lift), tea break (and the crate marked LIVE CRABS), the last boat out. Tier 2 (Freight Handler) adds signaling Bertha:
-// walk the trolley over the right stack and call the drop while the load swings, and the crabs. Tier 3 (Forklift Operator) puts you on the forklift (drive the yard
+// walk the trolley over the right stack and call the drop while the load swings, and lashing a deck load. Tier 3 (Forklift Operator) puts you on the forklift (drive the yard
 // without touching a cat, a crate or Kip) and makes you the one who CHECKS other people's pallets before they sail: find the one crate that is wrong, or pass it.
 // The thing people remember: Annie on the radio, a container swinging, and your thumb on DROP.
 //
 // GAMES (id, tier): unload 1 (drag the hand truck under the falling crates), stack 1 (turn each crate label-out and set heavy ones low), manifest 1 (count the
-// crates and correct the sheet with + and -), crane 2 (step the trolley, drop on the swing), crabs 2 (tap the runaways), forklift 3 (steer a grid with four
+// crates and correct the sheet with + and -), crane 2 (step the trolley, drop on the swing), lash 2 (ratchet each strap into the gold), forklift 3 (steer a grid with four
 // arrows), check 3 (tap the crate that is wrong, or pass the pallet).
 // SET PIECES (`run` steps): `truckRun` (noted 'truck'): unload at the truck bay -> stack at the pallet -> manifest at the board. `ospreyRun` (noted 'osprey'):
 // tier 1 stack -> manifest; tier 2 stack -> crane; tier 3 forklift -> crane. The player walks between the real stations.
@@ -18,6 +18,7 @@ import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
 import { toast } from '../../ui/kit.js';
 import { shell, frame, walkToStation, man, arrow, closing } from './_station_agent_kit.js';
+import { hold, ground } from './_quiet_kit.js';
 
 const JOB = 'dock_worker', COL = { RED: '#d8342e', BLUE: '#3b82d6', GREEN: '#3fae5a', YELLOW: '#f2c230' }, COLK = Object.keys(COL), WOOD = '#c99a62', WOODD = '#8a5a3a';
 function crate(g, x, y, w, h, stripe, o = {}) { K.box(g, x, y, w, h, o.heavy ? '#a8784a' : WOOD); K.R(g, x + 1, y + Math.floor(h / 2) - 1, w - 2, 3, stripe || WOODD); K.R(g, x + 3, y + 1, 1, h - 2, WOODD); K.R(g, x + w - 4, y + 1, 1, h - 2, WOODD); if (o.heavy) K.text(g, 'H', x + w / 2, y + h - 7, '#3a2a1a', { align: 'c' }); }
@@ -100,22 +101,6 @@ function craneGame(E, ctx) {
 
 /* ---------------------------------------------------------------- 5. LIVE CRABS ---------------------------------------------------------------- */
 const CRAB = ['r..rr..r', 'r.rrrr.r', '.rrrrrr.', 'rrkrrkrr', '.rrrrrr.', 'r.r..r.r'];
-function crabsGame(E, ctx) {
-  const N = Math.round(6 + 4 * E.d), sp = 20 + 14 * E.d;
-  E.cap('The crate marked LIVE CRABS has opinions. Tap each crab before it reaches the edge of the dock.');
-  return shell(E, { n: 1, secs: 30, pause: 1,
-    start() { const cs = []; for (let i = 0; i < N; i++) { const a = Math.random() * 6.283; cs.push({ t0: .4 + i * (1.1 - .3 * E.d), a, x: 90, y: 56, st: 0, z: Math.random() * 6 }); } return { cs, got: 0, done: 0 }; },
-    tick(dt, S) { const r = S.r; for (const c of r.cs) { if (c.st || S.e < c.t0) continue; const zig = Math.sin(S.e * 5 + c.z) * .9; c.x += Math.cos(c.a + zig) * sp * dt; c.y += Math.sin(c.a + zig) * sp * dt * .7; if (c.x < 4 || c.x > 176 || c.y < 6 || c.y > 104) { c.st = 2; r.done++; S.buzz(); E.cap('One is over the side. Skipper Wren will hear about it.'); } }
-      if (r.done >= N) { S.t = S.secs; S.end(r.got / N - .001, 90, 56); } },
-    draw(g, S) {
-      const r = S.r; K.R(g, 0, 0, 180, 110, '#b9b2a4'); K.R(g, 0, 0, 180, 4, '#3b82d6'); K.R(g, 0, 106, 180, 4, '#3b82d6'); K.R(g, 0, 0, 3, 110, '#3b82d6'); K.R(g, 177, 0, 3, 110, '#3b82d6'); for (let x = 20; x < 180; x += 40) K.R(g, x, 4, 1, 102, '#a8a294');
-      crate(g, 76, 44, 28, 24, '#d8342e'); K.R(g, 79, 48, 22, 7, '#ffffff'); K.text(g, 'CRABS', 90, 49, '#8f1f1b', { align: 'c' }); K.R(g, 96, 44, 8, 5, K.INK);
-      for (const c of r.cs) { if (S.e < c.t0 || c.st) continue; K.sprite(g, CRAB, { r: '#e05a3a', k: K.INK }, c.x - 8, c.y - 6 + (Math.floor(S.e * 8 + c.z) % 2), 2); }
-      K.text(g, r.got + '/' + N, 174, 8, K.INK, { align: 'r' });
-    },
-    down(x, y, S) { const r = S.r, c = r.cs.filter(q => !q.st && S.e >= q.t0 && Math.hypot(q.x - x, q.y - y) < 13).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; if (!c) return; c.st = 1; r.got++; r.done++; K.spark(S.parts, c.x, c.y, K.GOLD, 5); },
-    want(S) { const r = S.r, edge = c => Math.min(c.x, 180 - c.x, c.y * 1.4, (110 - c.y) * 1.4), c = r.cs.filter(q => !q.st && S.e >= q.t0 + .5).sort((a, b) => edge(a) - edge(b))[0]; if (!c) return { ready: false }; return { type: 'tap', x: c.x, y: c.y, ready: true }; } });
-}
 
 /* ---------------------------------------------------------------- 6. the forklift: four arrows and a yard ---------------------------------------------------------------- */
 function forkGame(E, ctx) {
@@ -174,6 +159,15 @@ async function ospreyRun(ctx) {
 }
 
 /* ---------------------------------------------------------------- the job ---------------------------------------------------------------- */
+/* lash the load (round 2: replaces the crabs): ratchet each strap snug, never crushing the crate under it */
+function lashGame(E) {
+  return hold(E, { n: 3, secs: 9, label: 'RATCHET', cap: 'Kip: "Snug, not crushed." Hold to ratchet the strap down. Let go when the gauge is in the gold.',
+    round(i) { const a = K.rnd(.52, .72); return { rate: .4 + .22 * E.d, band: [a, a + .16 - .05 * E.d], k: i, col: K.pick(COLK) }; },
+    pic(g, r, S, v) { ground(g, '#8a8f98', '#5b6470'); const sag = Math.round((1 - Math.min(1, v / r.band[0])) * 8), crush = v > r.band[1] ? Math.round((v - r.band[1]) * 30) : 0; K.R(g, 24, 58, 104, 6, '#8a5a3a'); for (let i = 0; i < 3; i++) K.R(g, 28 + i * 33, 30 + crush, 30, 28 - crush, ['#c98a4a', '#b87a3e', '#d09a5a'][i]);
+      for (let i = 0; i < 3; i++) { const done = i < r.k, y = done ? 30 : 30 - sag + crush; K.R(g, 40 + i * 33, y - 2, 5, done ? 30 : 32 + sag - crush, '#f2c230'); K.R(g, 40 + i * 33, 58, 5, 4, '#2a2733'); } K.text(g, 'STRAP ' + (r.k + 1) + ' OF 3', 76, 8, '#f4f0e8', { align: 'c' });
+      K.R(g, 150, 8, 12, 54, '#2a2733'); K.R(g, 151, 61 - Math.round(r.band[1] * 52), 10, Math.round((r.band[1] - r.band[0]) * 52), '#f2c230'); K.R(g, 149, 60 - Math.round(v * 52), 14, 2, '#ffffff'); K.text(g, v > r.band[1] ? 'CRUSHING!' : v >= r.band[0] ? 'SNUG' : 'SLACK', 156, 64, '#f4f0e8', { align: 'c' }); } });
+}
+
 const SPEC = {
   job: JOB,
   tiers: [
@@ -188,7 +182,7 @@ const SPEC = {
     { id: 'truck_run', name: 'Work the Truck', station: 'truck_bay', minutes: 12, anim: 'lift', bonus: 2.5, tier: 1, countsAs: 3 },
     { id: 'osprey_run', name: 'Load the Osprey', station: 'ship_ramp', minutes: 10, anim: 'carry', bonus: 3, tier: 1, countsAs: 3 },
     { id: 'signal_crane', name: 'Signal Bertha', station: 'ship_ramp', minutes: 4, anim: 'wave', bonus: 1.25, tier: 2 },
-    { id: 'catch_crabs', name: 'Catch the Crabs', station: 'colour_pallet', minutes: 3, anim: 'work', bonus: 2, tier: 2 },
+    { id: 'lash_load', name: 'Lash the Load', station: 'ship_ramp', minutes: 3, anim: 'work', bonus: 2, tier: 2 },
     { id: 'fork_run', name: 'Forklift Run', station: 'forklift', minutes: 5, anim: 'sit', bonus: 1.5, tier: 3 },
     { id: 'check_pallets', name: 'Check the Pallets', station: 'colour_pallet', minutes: 4, anim: 'read', bonus: 1.5, tier: 3 }],
   sets: { osprey: 'The Osprey Comes In', truck: 'Work a Truck' },
@@ -199,7 +193,7 @@ const SPEC = {
     stack: { teach: { by: "kip", lines: ["Tap a crate to pick it. Tap again to turn it.", "Then tap a place on the pallet.", "Heavy low, labels out. Always."] }, title: 'Build the Pallet', hint: 'Tap a crate, tap again to turn it, then tap a place. Heavy low, labels out.', tier: 1, make: stackGame },
     manifest: { teach: { by: "annie", lines: ["Count the crates of each stripe color.", "Fix the numbers on the sheet with + and -.", "When every line matches, tick it."] }, title: 'Tick the Manifest', hint: 'Count each stripe. Fix the numbers with + and -, then tick.', tier: 1, make: manifestGame },
     crane: { teach: { by: "annie", lines: ["Step the trolley over the stack of the same color.", "The load swings. Call DROP as it passes over.", "I cannot see the floor. You are my eyes!"] }, title: 'Signal Bertha', hint: 'Step the trolley over the matching stack. DROP as the load swings over it.', tier: 2, make: craneGame, verdicts: ['Annie is singing about it', 'It is down', 'Set down like eggs', 'Bertha purrs'] },
-    crabs: { teach: { by: "kip", lines: ["They are out. Tap every crab you see.", "Get each one before it reaches the edge.", "Do not name them. I named them. It made it worse."] }, title: 'LIVE CRABS', hint: 'Tap every crab before it reaches the edge.', tier: 2, make: crabsGame },
+    lash: { teach: { by: "kip", lines: ["Three straps over the deck load.", "Hold RATCHET. The strap comes down tight.", "Let go in the gold: snug. Past it you crush the crate."] }, title: 'Lash the Load', hint: 'Hold to ratchet each strap. Let go in the gold: snug, not crushed.', tier: 2, make: lashGame },
     forklift: { teach: { by: "gus", lines: ["Tap the arrows. One square at a time.", "Drive the pallet to the gold ramp.", "Touch nothing. Not a crate. Never a cat."] }, title: 'The Forklift', hint: 'Tap the arrows to drive to the gold ramp. Touch nothing.', tier: 3, tall: true, make: forkGame },
     check: { teach: { by: "kip", lines: ["I built these. One crate may be wrong.", "Heavy on top, or a label facing in: tap it.", "All fine? Then GOOD PALLET."] }, title: 'Kip\'s Pallets', hint: 'Tap the one crate that is wrong, or GOOD PALLET if none is.', tier: 3, make: checkGame },
   },
@@ -220,7 +214,7 @@ const SPEC = {
         { id: 'osprey', every: [300, 300], first: 4, limit: 1, make: () => ({ title: 'The Osprey must sail on the tide', steps: [s('osprey_run', { run: ospreyRun, as: 'osprey', data: { color: K.pick(COLK) } })] }) },
         { id: 'truck', every: [300, 300], first: 70, limit: 1, make: () => truck('A truck, in the middle of everything') }, one('stackone', 'stack_crate', 'stack', 'One more pallet for the Osprey', { every: [300, 300], first: 40, limit: 1 }), sweep] },
       { id: 'lull', name: 'Tea break', share: .18, say: 'Kip: "Do the cats have names? I have been calling the orange one sir."', stream: [
-        one('crabs', 'catch_crabs', 'crabs', 'The crate marked LIVE CRABS', { tier: 2, every: [200, 200], first: 6, limit: 1 }), one('check', 'check_pallets', 'check', 'Kip would like his pallets checked', { tier: 3, every: [300, 300], first: 30, limit: 1 }),
+        one('lash', 'lash_load', 'lash', 'A deck load for the Osprey wants lashing', { tier: 2, every: [200, 200], first: 6, limit: 1 }), one('check', 'check_pallets', 'check', 'Kip would like his pallets checked', { tier: 3, every: [300, 300], first: 30, limit: 1 }),
         one('sheet', 'check_manifest', 'manifest', 'The afternoon manifest', { every: [300, 300], first: 14, limit: 1 }), one('fork', 'fork_run', 'forklift', 'A pallet for the far ramp', { tier: 3, every: [300, 300], first: 50, limit: 1 }), sweep] },
       { id: 'close', name: 'Last boat out', share: .2, say: 'Gus: "Good." (Annie, on the radio: "That is ten! He has gone over!")', must: [
         { id: 'last', make: () => truck('The last truck') }, t >= 3 ? one('sign', 'check_pallets', 'check', 'Sign off the last pallets') : t >= 2 ? one('lastlift', 'signal_crane', 'crane', 'The last lift of the day') : one('lastsheet', 'check_manifest', 'manifest', 'Close the manifest')], stream: [sweep] }];
@@ -231,7 +225,7 @@ const SPEC = {
     { id: 'sheet', text: 'Every manifest ticked right', bonus: 3, test: q => q.count('manifest') > 0 && q.min('manifest') >= .8 },
     { id: 'three', text: 'Three trucks in one shift', bonus: 4, test: q => q.count('truck') >= 3 },
     { id: 'lists', text: 'First truck and last truck both done', bonus: 3, test: q => q.phase('open').must > 0 && q.phase('open').done >= q.phase('open').must && q.phase('close').must > 0 && q.phase('close').done >= q.phase('close').must },
-    { id: 'crabs', tier: 2, text: 'Not one crab over the side', bonus: 4, test: q => q.count('crabs') > 0 && q.min('crabs') >= .95 },
+    { id: 'lash', tier: 2, text: 'Every strap snug, nothing crushed', bonus: 4, test: q => q.count('lash') > 0 && q.min('lash') >= .9 },
     { id: 'kip', tier: 3, text: 'Every pallet judged right', bonus: 4, test: q => q.count('check') > 0 && q.avg('check') >= .85 }],
   pace: 3,
 };
@@ -242,7 +236,7 @@ const BYE = {
   stack: ["Gus: \"Square and tight. That will ride.\"", "Gus: \"It leans. Heavy at the bottom, kid.\""],
   manifest: ["Annie: \"Every line ticked right.\"", "Annie: \"The paper and the pallet do not agree.\""],
   crane: ["Bertha set it down like an egg. Kip gives a thumb.", "Kip: \"Watch my hands, not the box.\""],
-  crabs: ["The crabs arrive alive and furious, as ordered.", "Wren: \"Some of those went the wrong way up.\""],
+  lash: ['Kip thumps the load. It does not move. "That will ride."', 'Wren: "Slack straps or crushed crates. Pick neither next time."'],
   forklift: ["Gus: \"Parked it clean. You may keep the keys.\"", "Gus: \"You clipped the rack. Slow at the corners.\""],
   check: ["Kip: \"Count is right. Sign it.\"", "Kip: \"Count it again. Slowly.\""],
 };

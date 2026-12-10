@@ -10,7 +10,7 @@
 // responsibility game: a fixed budget, a list of requests, serve the most readers and never go one cent over. The set piece people remember: story time,
 // a carpet of small faces that light up or wilt with your reading.
 import { K } from '../_jobkit.js';
-import { rounds, along, pathLen, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
+import { rounds, along, pathLen, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const CLS = ['#8a8f99', '#a66bea', '#b0703a', '#2f9c95', '#e0527a', '#4f7df0', '#e0a020', '#e05a3a', '#3fae5a', '#8a5a2b'];
@@ -361,4 +361,17 @@ const BYE = {
   story: ["Ms. Castillo: \"The carpet did not move once. That is rhythm.\"", "Ms. Castillo: \"You lost them at the page turn. It happens.\""],
   order: ["Ms. Castillo: \"Inside the budget, and the readers served. Send it.\"", "Ms. Castillo: \"The budget says no. We will trim it together.\""],
 };
-export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }
+/* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
+const TEACH = {
+  shelve: ["ines", "The numbers on the spines run small to big.", "Find the gap where this book's number belongs.", "Drag the book up into that gap.", "On a shelf read: tap the one book out of place."],
+  returns: ["wendy", "Read the slip, then look at the book itself.", "Torn or stained goes to Mend. Late goes to Overdue.", "A yellow slip means Hold shelf. The rest: back to the cart."],
+  stamp: ["ines", "Today's date plus the loan days is the due date.", "Set the stamp to that date.", "Then press Stamp. Once. Squarely."],
+  shush: ["vasile", "Find the noisy one. Press and hold on them.", "Your eyebrow rises while you hold.", "Let go while it is in the gold. Too high is rude."],
+  lookup: ["ines", "Read what the patron is asking for.", "Tap that subject in the catalogue: it gives a number.", "Then tap the stack that carries that number."],
+  mend: ["wendy", "Start the tape at the blue dot.", "Drag slowly along the tear, right on the line.", "Stray from it and the mend will show."],
+  story: ["ines", "The words drift toward the ring.", "Tap each word as it reaches the ring.", "The gold word turns the page: tap that one too."],
+  order: ["ines", "Each book shows its price and who wants it.", "Tick books until the budget is nearly spent.", "Serve the most readers. Never go over the budget."],
+};
+const FIRST = {"by": "ines", "hello": "Welcome. Today is a training day: nobody hurries a new page.", "phases": {"open": "The drop box first. Slip, book, pile.", "morning": "Now the shelves. Numbers small to big.", "rush": "School is out. Stamp loans, and breathe.", "lull": "Quiet hour. Read a shelf row by row.", "close": "Last returns, last cart. Then lights."}, "bye": "A book in its place is a book found. Well done today."};
+const WELCOME = [["wendy", "The catalogue and the mending table are yours now. I will show you each once."], ["ines", "Story time and the book order. The carpet and the budget: both are honest critics."]];
+export function init(G) { G.jobGames.register(withBye(withTeach(SPEC, TEACH, FIRST, WELCOME), BYE)); }

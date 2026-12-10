@@ -9,6 +9,8 @@
 // chef) is the pass itself: CHECK a commis's plate against the sketch and find what is wrong, and call the BOARD: which ticket fires first, by Chef's rules and
 // Celeste's notes. The set piece people remember: the table with the small gold gull on the ticket in the middle of a full book.
 import { K } from '../_jobkit.js';
+import { closing } from './_station_agent_kit.js';
+import { picks, ground } from './_quiet_kit.js';
 import { base as base0, NO, tap, mid, bigFace } from './_barista_base.js';
 const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Chef, very quietly: "Too slow. Again tomorrow."' });   /* the closing line when a game runs out of time */
 
@@ -89,20 +91,6 @@ function gPlate(E, ctx) {
 }
 
 /* ---------- 4. sardine: four o'clock. One for Monsieur G., and not for the others ---------- */
-function gSardine(E) {
-  const g = base(E, 22), FLY = .7, v0 = 22 + 24 * E.d, gulls = [{ x: 60, v: v0, me: 1 }, { x: 120, v: -v0 * 1.3 }, { x: 30, v: v0 * .7 }]; if (E.d > .5) gulls.push({ x: 150, v: -v0 * .9 }); let tins = 3, fly = null, fed = false, msg = 'TAP WHERE HE WILL BE';
-  const step = (o, dt) => { o.x += o.v * dt; if (o.x > 164) { o.x = 164; o.v = -o.v; } if (o.x < 16) { o.x = 16; o.v = -o.v; } }, ahead = (o, t) => { const q = { x: o.x, v: o.v }; for (let k = 0; k < Math.round(t / .02); k++) step(q, .02); return q.x; };
-  g.timeup = () => g.finish(0);
-  g.update = dt => { if (g.tick(dt)) return; for (const o of gulls) step(o, dt); if (fly) { fly.t += dt; if (fly.t >= FLY) { const hit = gulls.filter(o => Math.abs(o.x - fly.x) <= 9).sort((a, b) => Math.abs(a.x - fly.x) - Math.abs(b.x - fly.x))[0], used = 3 - tins; fly = null;
-      if (hit && hit.me) { fed = true; g.good(hit.x, 40); E.cap('Celeste: "Monsieur G. has had his sardine. The dining room is safe."'); g.finish([1, .75, .5][used - 1] || .5, 1.2); } else { g.bad(hit ? hit.x : 90, 44); msg = hit ? 'THE WRONG GULL. HE SAW THAT.' : 'ON THE DECK. HE IS WAITING.'; if (tins <= 0) { E.cap('The tin is empty. Monsieur G. will remember this.'); g.finish(.15, 1.2); } } } } };
-  g.down = x => { if (g.busy() || fly || tins <= 0) return; tins--; fly = { x: K.clamp(x, 10, 170), t: 0 }; };
-  const gull = (c, o) => { const x = Math.round(o.x), f = o.v > 0 ? 1 : -1, big = o.me ? 1 : 0; disc(c, x, 38 - big, 6 + big, INK); disc(c, x, 38 - big, 5 + big, '#f4f4f4'); disc(c, x + f * 5, 31 - big, 4, INK); disc(c, x + f * 5, 31 - big, 3, '#ffffff'); R(c, x + f * 8 - (f < 0 ? 3 : 0), 31 - big, 4, 2, '#f2c230'); R(c, x + f * 6, 30 - big, 1, 1, INK); R(c, x - f * 7 - 2, 37, 5, 3, '#8a8f99'); R(c, x - 1, 44, 1, 4, '#f08a2e'); R(c, x + 2, 44, 1, 4, '#f08a2e'); if (o.me) { R(c, x - 2, 46, 3, 2, GOLD); if (fed) T(c, '!', x, 18, GOLD, { align: 'c' }); } };
-  g.draw = c => { R(c, 0, 0, E.W, 48, '#bfe3f2'); R(c, 0, 20, E.W, 28, '#7fb6d6'); for (let k = 0; k < 6; k++) R(c, (k * 37 + g.t * 6) % 180, 26 + (k % 3) * 6, 8, 1, '#bfe3f2'); R(c, 0, 48, E.W, 3, '#5a321c'); for (let k = 0; k < 9; k++) R(c, 6 + k * 21, 51, 3, 16, '#8a5a2b'); R(c, 0, 66, E.W, 40, '#a8743f'); for (let k = 0; k < 5; k++) R(c, 0, 72 + k * 8, E.W, 1, '#8a5a2b');
-    for (const o of gulls) gull(c, o); if (fly) { const p = fly.t / FLY, x = K.lerp(90, fly.x, p), y = K.lerp(96, 42, p) - Math.sin(p * 3.14) * 26; R(c, x - 4, y - 1, 8, 3, INK); R(c, x - 3, y, 6, 1, '#b9c2cc'); R(c, fly.x - 3, 49, 7, 1, '#ffffff'); }
-    box(c, 78, 86, 24, 12, STEEL); for (let k = 0; k < tins; k++) R(c, 81 + k * 7, 89, 5, 6, '#7d8794'); T(c, 'HE WEARS THE GOLD RING', 4, 4, INK); T(c, msg, 90, 76, '#fff4dc', { align: 'c' }); T(c, '4:00', 174, 4, BAD, { align: 'r' }); g.fx(c); };
-  g.want = () => { if (g.busy() || fly || tins <= 0) return NO; const me = gulls[0], px = ahead(me, FLY + .06); if (gulls.some(o => !o.me && Math.abs(ahead(o, FLY + .06) - px) < 13)) return NO; return tap(px, 40); };
-  return g;
-}
 
 /* ---------- 5. fire (tier 2): work out when each dish starts, so the table lands together ---------- */
 function gFire(E, ctx) {
@@ -177,10 +165,18 @@ function gBoard(E) {
 }
 
 /* ---------- the job ---------- */
+/* ---------- 4. pin-bone (round 2: replaces the sardine game; Monsieur G. is a spoken line now): every bone out of the fillet, and nothing torn ---------- */
+function pinboneGame(E) {
+  return picks(E, { n: 3, secs: 12, cap: 'Run a finger down the fillet. Tap every pin bone (a white tip standing up) to draw it. The pale flat streaks are fat: leave them.',
+    round() { const n = 8 + (E.d > .5 ? 1 : 0), bones = K.sample(Array.from({ length: n }, (_, i) => i), 4 + (E.d > .4 ? 1 : 0)), spots = []; for (let i = 0; i < n; i++) { const x = 26 + i * (132 / (n - 1)), y = 52 + Math.round(Math.sin(i * 1.3) * 5); spots.push({ c: [Math.round(x), y], r: [Math.round(x) - 7, y - 10, 14, 20], hit: bones.includes(i) }); } return { spots, col: K.pick(['#f08a6a', '#f4a890', '#e89a84']) }; },
+    pic(g, r) { ground(g, '#d8dde2'); K.R(g, 8, 20, 164, 70, '#f1ede4'); K.disc(g, 30, 55, 26, r.col); K.R(g, 30, 29, 110, 52, r.col); K.disc(g, 140, 55, 22, r.col); for (let x = 20; x < 160; x += 9) K.line(g, x, 34, x + 6, 76, 'rgba(255,255,255,.35)'); K.line(g, 18, 56, 160, 56, 'rgba(120,60,40,.35)');
+      for (const s of r.spots) { if (s.hit) { if (!s.got) { K.R(g, s.c[0], s.c[1] - 4, 1, 5, '#ffffff'); K.R(g, s.c[0] - 1, s.c[1] - 5, 3, 2, '#ffffff'); } else K.R(g, s.c[0], s.c[1], 1, 1, '#b86a50'); } else K.R(g, s.c[0] - 3, s.c[1], 7, 1, '#fff4e0'); } K.text(g, 'PIN BONES OUT. LEAVE THE FAT.', 90, 6, '#3a4250', { align: 'c' }); K.text(g, 'TWEEZERS: PULL TOWARD THE HEAD', 90, 96, '#3a4250', { align: 'c' }); } });
+}
+
 const SPEC = {
   job: 'gull_cook',
   tiers: [
-    { name: 'Commis', does: 'Dice clean, fetch from the walk-in by memory, plate to the sketch, the four o\'clock sardine', tease: [
+    { name: 'Commis', does: 'Dice clean, fetch from the walk-in by memory, plate to the sketch, pin-bone the fish', tease: [
       { who: 'bastien', text: 'One day you will fire a table. You will count backwards from the pass. Not yet.' }, { who: 'mo', text: 'Taste this. No. Do not tell me what is in it. One day, tell me what is missing.' },
       { who: 'sol', text: 'Pastry is decided in the first ten minutes. A station of your own is the same. You will see.' }, { who: 'celeste', text: 'When you have a station, I shall tell you who is celebrating. It changes the salt.' }] },
     { name: 'Chef de partie', welcome: { by: "sol", text: "Chef de partie. You fire tables and you season now. I will show you the spoons. They each do two things." }, does: 'Fire a table so it lands together, season the sauces', tease: [
@@ -188,6 +184,7 @@ const SPEC = {
       { who: 'mo', text: 'The one at the pass sends plates back. Nobody thanks them. I thank them.' }, { who: 'bastien', text: 'A plate has one front. Soon you will be the one who says where it is.' }] },
     { name: 'Sous chef', welcome: { by: "bastien", text: "Sous chef. You check every plate against my sketch, and you call the board. My rules. Read them." }, does: 'Check every plate against the sketch, call the order of the board' }],
   tasks: [
+    { id: 'pin_bone', name: 'Pin-Bone the Fish', station: 'gull_prep', minutes: 4, anim: 'work', bonus: 1 },
     { id: 'season', name: 'Season the Sauce', station: 'gull_stove', minutes: 5, anim: 'work', bonus: 1.25, tier: 2 }, { id: 'check_plate', name: 'Check the Plate', station: 'gull_pass', minutes: 3, anim: 'stand', bonus: 1.25, tier: 3 },
     { id: 'call_board', name: 'Call the Board', station: 'gull_pass', minutes: 4, anim: 'talk', bonus: 1.5, tier: 3 }],
   firstDay: { by: "bastien", hello: "First service. Sol gives you a board. Mo shows you the walk-in. You say \"Oui, Chef.\" That is all you say.",
@@ -196,7 +193,7 @@ const SPEC = {
     brunoise: { teach: { by: "sol", lines: ["Dotted lines on the board: across, then down.", "Drag one long straight stroke along each.", "End to end. Chef counts the wobbles."] }, title: 'Brunoise', hint: 'Drag one long straight stroke along each dotted line: across first, then down.', tier: 1, make: gBrunoise },
     walkin: { teach: { by: "mo", lines: ["The list flashes up. Remember it.", "Then tap each tub on the list.", "Two of the same: take the OLDER date."] }, title: 'The Walk-In', hint: 'Remember the list. Then tap each tub: where there are two, take the older day.', tier: 1, make: gWalkin },
     plate: { teach: { by: "bastien", lines: ["The sketch shows where each element sits.", "Drag each one onto the plate, just there.", "Then tap the rim clean. Always the rim."] }, title: 'At the Pass', hint: 'Drag each element onto the plate where the sketch has it. Then tap the rim clean.', tier: 1, make: gPlate },
-    sardine: { teach: { by: "celeste", lines: ["The gull with the gold ring circles the rail.", "Tap the rail where HE will land.", "He gets his sardine. Then he leaves the guests be."] }, title: 'Four O\'Clock', hint: 'Tap the rail where the gull with the gold ring will be when it lands.', tier: 1, make: gSardine },
+    pinbone: { teach: { by: "sol", lines: ["Look along the middle of the fillet.", "A white tip standing up is a pin bone. Tap each one.", "Flat pale streaks are fat. Leave those alone."] }, title: 'Pin-Bone the Fish', hint: 'Tap every pin bone along the fillet. Leave the pale streaks of fat.', tier: 1, make: pinboneGame },
     fire: { teach: { by: "bastien", lines: ["Each dish has a cooking time. The pass has a time.", "Set each start so start plus cook is the pass.", "Then FIRE. A table eats together."] }, title: 'Fire the Table', hint: 'Set each start so start + cook = the pass time. Then fire.', tier: 2, make: gFire },
     season: { teach: { by: "sol", lines: ["Three bars. Three red boxes to reach.", "Each spoon moves more than one bar.", "Think before you add. You cannot take it out."] }, title: 'What Is Missing', hint: 'Move all three bars to the red boxes. Each spoon moves more than one.', tier: 2, tall: true, make: gSeason },
     check: { teach: { by: "bastien", lines: ["Left: my sketch. Right: the plate.", "Tap every fault on the right-hand plate.", "A smear, a gap, a wrong side. All of them."] }, title: 'Check the Plate', hint: 'Compare with the sketch. Tap every fault on the right-hand plate.', tier: 3, make: gCheck },
@@ -215,7 +212,7 @@ const SPEC = {
         { id: 'cold', make: () => ({ title: 'Chef has a list', steps: [s('walk_in', { game: 'walkin', carry: 'box' })] }) },
         { id: 'dice', make: () => ({ title: 'Mise en place', steps: [s('mise', { game: 'brunoise' })] }) },
         { id: 'base', tier: 2, make: () => ({ title: 'The mother sauces', steps: [s('season', { name: 'Season the Base', game: 'season' })] }) },
-        { id: 'gull', make: () => ({ title: 'Four o\'clock. Somebody is at the door.', steps: [s('sardine', { game: 'sardine' })] }) }] },
+        { id: 'gull', make: () => ({ title: 'Four o\'clock: Monsieur G. has his sardine. You have the turbot.', steps: [s('pin_bone', { game: 'pinbone' })] }) }] },
       { id: 'build', name: 'First tables', share: .2, say: 'Celeste: "Doors. Table two are celebrating. Cook accordingly."', stream: [tk(22, 30, 1), sauce, again] },
       { id: 'rush', name: 'A full book', share: .28, say: 'Chef whispers: "Full book. Nobody runs. Nobody is sorry."', must: [
         { id: 'board', tier: 3, par: true, make: () => ({ title: 'Five tickets at once', steps: [s('call_board', { game: 'board' })] }) },
@@ -231,7 +228,7 @@ const SPEC = {
     { id: 'front', text: 'Every plate 2 stars or better', bonus: 4, test: s => s.count('plate') > 1 && s.min('plate') >= .55 },
     { id: 'clean', text: 'Clean knife: brunoise averages 3 stars', bonus: 3, test: s => s.count('brunoise') > 0 && s.avg('brunoise') >= .85 },
     { id: 'once', text: 'Chef never repeats a list', bonus: 3, test: s => s.count('walkin') > 0 && s.min('walkin') >= .85 },
-    { id: 'gull', text: 'Monsieur G. fed with the first sardine', bonus: 3, test: s => s.best('sardine') >= .95 },
+    { id: 'gull', text: 'Not one pin bone left in the fish', bonus: 3, test: s => s.best('pinbone') >= .95 },
     { id: 'land', tier: 2, text: 'Every table lands together', bonus: 4, test: s => s.count('fire') > 0 && s.min('fire') >= .85 },
     { id: 'mo', tier: 2, text: 'Nothing missing: sauces 2 stars or better', bonus: 3, test: s => s.count('season') > 0 && s.min('season') >= .55 },
     { id: 'eye', tier: 3, text: 'No fault leaves the pass', bonus: 5, test: s => s.count('check') > 0 && s.min('check') >= .8 },
@@ -239,4 +236,4 @@ const SPEC = {
   pace: 4,
 };
 export const order = 140;
-export function init(G) { G.jobGames.register(SPEC); }
+export function init(G) { G.jobGames.register(closing(SPEC, { pinbone: ['Sol runs a finger down it. "Clean. Chef will find nothing."', 'Chef finds a bone with his tongue. He says nothing. That is worse.'] })); }

@@ -9,7 +9,7 @@
 // come down: record the vote that stood at the gavel). Tier 3 (Records officer) is responsibility: the permit clash (two applications, one street, one
 // Saturday: who was first, and where does the other go) and the public notice board (everything the law requires, pinned up with no overlap).
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const FORMS = [['D-1', 'DOG LICENCE', 12, 'MY DOG NEEDS TO BE LEGAL.', 'THE PUPPY IS SIX MONTHS OLD NOW.'], ['M-4', 'MARKET STALL', 25, 'I MAKE JAM. I WANT TO SELL IT.', 'A TABLE AT THE SATURDAY MARKET?'], ['S-2', 'STREET PARTY', 8, 'WE WANT TO CLOSE OUR ROAD FOR CAKE.', 'A PARTY. OUTDOORS. ON OUR ROAD.'],
@@ -287,4 +287,17 @@ const BYE = {
   clash: ["Ms. Oyelaran: \"First come, first approved. The other one moved.\"", "Ms. Oyelaran: \"Two parades in one street. That will not do.\""],
   notice: ["Tilly: \"They all fit! And you can read every one.\"", "Tilly: \"One is left over. The board is a puzzle, I know.\""],
 };
-export function init(G) { G.jobGames.register(withBye(SPEC, BYE)); }
+/* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
+const TEACH = {
+  counter: ["prudence", "Listen to what they need, in their own words.", "Tap the form that it really is.", "Then count their change out of the tray."],
+  checkform: ["prudence", "Read every box on the form.", "Tap any that is empty or cannot be right.", "All good: stamp it. Otherwise hand it back."],
+  file: ["desmond", "Drag the folders left or right.", "Stop when the gap for this number is under the arrow.", "Then drop the paper in."],
+  rush: ["tilly", "Each person at the window needs one thing.", "Drag that thing up to them.", "Everybody served before the clock strikes five."],
+  records: ["desmond", "They half remember the address.", "Read each clue against the deeds.", "Tap the one deed that fits everything they said."],
+  minutes: ["prudence", "Watch the hands. Some change their minds.", "Count the hands that are up when the gavel falls.", "Set that number with - and +. Then Write."],
+  clash: ["prudence", "Two permits want one street on one Saturday.", "Drag the stamp to the one that was received first.", "Drag the other to the next free Saturday."],
+  notice: ["tilly", "Everything on the tray has to go up.", "Drag each notice onto the board.", "No overlaps. Nothing over the edge."],
+};
+const FIRST = {"by": "prudence", "hello": "A training day. The queue will wait. It always has.", "phases": {"open": "Doors at nine. The overnight tray first.", "queue": "The morning queue. One person at a time.", "lull": "The filing hour. Drawer work.", "after": "The afternoon. Check every box.", "rush": "Five to five. Calmly."}, "bye": "Everything stamped is right. That is all I ask. Good."};
+const WELCOME = [["desmond", "The records room and the minutes are yours now. Deeds do not lie. People misremember."], ["prudence", "Permit clashes and the notice board. Your decisions carry the seal now."]];
+export function init(G) { G.jobGames.register(withBye(withTeach(SPEC, TEACH, FIRST, WELCOME), BYE)); }

@@ -479,6 +479,15 @@ const teacher = (() => {
       ], { rel: { cosmo: 4, calloway: 3, whitlow: 2 }, item: 'cosmo_map', mood: 'job_proud', flag: 'teacher_arc_done', money: 20 }),
     ] },
     lines: [
+      L('whitlow', 'Count the coats at home time. Then count the children.'),
+      L('whitlow', 'Who sits by whom is most of teaching.'),
+      L('calloway', 'Explain it once more. Then ask somebody new.'),
+      L('calloway', 'One finger under the word. Theirs or yours.'),
+      L('nguyen', 'I put out the big chairs for parents\' evening. They never look comfortable.'),
+      L('nguyen', 'Somebody has been feeding Twiglet. Twiglet does not eat biscuits.'),
+      L('jules', 'I marked thirty spelling tests. "Because" has eleven spellings now.'),
+      L('jules', 'If the carpet goes quiet, something is being planned.'),
+      L('calloway', 'The good thing first. There is always a good thing.'),
       L('whitlow', 'Good morning, Maplewood. It is a new day. Nobody has done anything wrong in it yet.'),
       L('whitlow', 'I know all three hundred names. I am still working on the middle names.'),
       L('whitlow', 'Walk. In the corridor, we walk. I do not make the wind. I only ask that you do not become it.'),
@@ -519,7 +528,7 @@ const teacher = (() => {
 
 /* ------------------------------------------------------------------ 19. AQUARIST — "Count Them in the Morning" */
 const aquarist = (() => {
-  const [RE, BT, TM] = who('reyes', 'bart', 'tamsin');
+  const [RE, BT, TM, PL] = who('reyes', 'bart', 'tamsin', 'pell');
   return bundle('aquarist', {
     cast: { boss: 'reyes', place: 'aquarium', people: [
       P('reyes', 'Dr. Reyes', 'Dr. Reyes', 'Head of animal care, Maple Bay Aquarium', 'Precise, dry, protective. Says that sentiment is not a husbandry practice, and stays late anyway.', { existing: 'sim/aquarium.js' }),
@@ -527,11 +536,14 @@ const aquarist = (() => {
         { look: 'Waders, a fish bucket, a woolly hat in all seasons, rubber boots that six penguins will follow anywhere.' }),
       P('tamsin', 'Tamsin Okoro', 'Tamsin', 'Dive lead, the Big Blue', 'Thirties, calm, wry. Waves at children through four inches of acrylic. Does the hard jobs underwater and makes them look like tidying.',
         { look: 'Wetsuit peeled to the waist, a towel round the neck, wet braids, a slate and pencil on a lanyard.' }),
+      P('pell', 'Mrs. Ottoline Pell', 'Mrs. Pell', 'Volunteer, mornings, thirty years', 'Seventy-two, patient, observant. Sits on the bench by the octopus every morning with a flask. Knows every animal by its habits.',
+        { look: 'Red wool coat, silver bun, a tartan flask, binoculars she does not need at this distance.' }),
     ] },
     arc: { title: 'Count Them in the Morning', premise: 'An octopus who lets himself out at night, a penguin egg in its third year of trying, and a storm with the power out.', beats: [
       B('before_opening', 'Before Opening', { shifts: 1 }, 'clockin', [
         n('Seven o\'clock. The aquarium is shut, and the lights are low. The whole building hums, like a refrigerator with opinions.'),
         RE('Good morning. Boots, apron, and wash to the elbow, each time you change tanks. What is in one tank must never visit the next.'),
+        PL('Good morning, dear. Mrs. Pell. I volunteer on mornings, and I sit with the octopus. He does not mind me.'),
         RE('The first rule of this building is older than I am. Count them in the morning.'), RE('Count them at night. If the numbers match, we have had a good day.'),
         BT('Bart. Penguins. Come and see the kitchen. They eat restaurant-grade fish. Better than I do. I\'ve checked the invoices.'),
         pick('aq_start',
@@ -638,6 +650,15 @@ const aquarist = (() => {
       ], { rel: { reyes: 3 }, mood: 'job_belong', flag: 'aq_arc_done', money: 20 }),
     ] },
     lines: [
+      L('reyes', 'A test strip takes its time. So do you.'),
+      L('reyes', 'Read the week, not the day. A tank drifts slowly.'),
+      L('bart', 'Waddles has had three. Olive has had none. Mind him.'),
+      L('bart', 'Two fingers in the touch pool. Gentle ones.'),
+      L('tamsin', 'Inky opened the jar in forty seconds. I timed him. He timed me.'),
+      L('tamsin', 'The green comes back by Thursday. It always does.'),
+      L('pell', 'I sit with the octopus every morning. We do not talk.'),
+      L('pell', 'He changed color when I wore my red coat. I have worn it since.'),
+      L('pell', 'Thirty years of mornings here. I have seen every fish grow up.'),
       L('reyes', 'Count them in the morning. Count them at night.'),
       L('reyes', 'Wash to the elbow. I can see a dry wrist from across the hall.'),
       L('reyes', 'The record does not speculate. You may speculate in the staff room.'),

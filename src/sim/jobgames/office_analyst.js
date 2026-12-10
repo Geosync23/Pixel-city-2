@@ -9,7 +9,7 @@
 // wall (approve, reject, send back) and the staffing plan (give every project somebody with enough free hours). The set piece people remember: the meeting.
 // One question, three slides, and Ms. Hartwell waiting.
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const REPORTS = [['OFFICE SUPPLIES', ['PENS', 'PAPER', 'TONER', 'CLIPS', 'MUGS']], ['FERRY TICKETS', ['ADULT', 'CHILD', 'BIKE', 'DOG', 'SEASON']], ['HARBOR FEES', ['TUGS', 'YACHTS', 'FERRY', 'CRANES', 'PILOTS']], ['CAFE SALES', ['LATTE', 'TEA', 'MOCHA', 'BUNS', 'PIE']],
@@ -323,4 +323,17 @@ const BYE = {
   claims: ["Ms. Hartwell: \"By the policy, every one. Thank you.\"", "Ms. Hartwell: \"Read the policy line again. Lunch is not travel.\""],
   staffing: ["Gideon: \"Everybody placed, nobody doubled. That is a plan.\"", "Gideon: \"Somebody is on two projects at once. Try again.\""],
 };
-export function init(G) { GG = G; G.jobGames.register(withBye(SPEC, BYE)); }
+/* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
+const TEACH = {
+  sheet: ["margaret", "Add each row and each column of the sheet.", "One total does not match its numbers.", "Tap the number that is wrong."],
+  inbox: ["tav", "Read who it is from and what they want.", "Today or urgent goes to Do now. No rush: Later.", "Keys, supplies and repairs belong to Gideon."],
+  chart: ["lucia", "The table gives a number for each bar.", "Drag each bar up until it shows that number.", "When every bar is right, press Done."],
+  collate: ["tav", "The pages came out of the printer mixed up.", "Tap them in number order, lowest first.", "Leave any smudged misprint in the tray."],
+  forecast: ["gideon", "Look at how much each month steps up.", "Drag the last dot to where the pattern goes next.", "Then press Set."],
+  meeting: ["margaret", "Somebody at the table asks a question.", "Tap the slide that can answer it.", "Then tap the answer on that slide."],
+  claims: ["margaret", "Read the claim against the policy card.", "Over the limit, or a gift: Reject.", "Inside the limit but no receipt: Send back."],
+  staffing: ["gideon", "Tap a person, then the project to put them on.", "Everybody needs enough free hours for it.", "The starred job needs a starred senior."],
+};
+const FIRST = {"by": "margaret", "hello": "A training day. I would rather you were slow and right.", "phases": {"open": "Inbox first. Read it, then choose a tray.", "desk": "Desk work. Check the sheet: add it up.", "rush": "The board pack. Collate it in order.", "lull": "The slump. Coffee, then the loose paper.", "close": "Close of business. Inbox to zero."}, "bye": "Nothing went out wrong. Thank you. Tomorrow at nine."};
+const WELCOME = [["lucia", "Charts and forecasts are yours. I will sit with you for the first of each."], ["margaret", "You speak in the meeting now, and you judge the claims. I shall be listening."]];
+export function init(G) { GG = G; G.jobGames.register(withBye(withTeach(SPEC, TEACH, FIRST, WELCOME), BYE)); }

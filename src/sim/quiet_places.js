@@ -15,9 +15,12 @@ import { getCity } from '../world/_city.js';
 export const order = 56;   /* before sim/places.js (58): the doors must exist when the place registry is built */
 const DAILY = (o, c) => [0, 1, 2, 3, 4, 5, 6].map(() => [o, c]);
 export const QUIET = [
-  { id: 'clock_kiosk', job: 'clockmaker', name: 'Halloran\'s Clock Repair', asset: 'bld.arts.kiosk', at: [240, 212], district: 'downtown', where: 'Downtown, the little kiosk east of City Hall Plaza', hours: [8, 19], blurb: 'A kiosk the size of a wardrobe, full of ticking. Watches while you wait, clocks by the week.' },
-  { id: 'bindery', job: 'bookbinder', name: 'The Mended Page', asset: 'bld.arts.kiosk', at: [212, 274], district: 'downtown', where: 'Downtown, the kiosk at the top of Lantern Row', hours: [8, 19], blurb: 'Book repairs and hand binding. Smells of paste and old paper. Nobody hurries here.' },
-  { id: 'ranger_post', job: 'park_ranger', name: 'Central Park Ranger Post', asset: 'bld.arts.kiosk', at: [168, 148], district: 'park', where: 'The River Walk, on the park side', hours: [6, 21], blurb: 'Maps, a kettle, a first-aid box and a board of what was seen in the park this week.' },
+  { id: 'clock_kiosk', job: 'clockmaker', name: 'Halloran\'s Clock Repair', asset: 'bld.arts.kiosk', at: [240, 212], district: 'downtown', where: 'Downtown, the little kiosk east of City Hall Plaza', hours: [8, 19], blurb: 'A kiosk the size of a wardrobe, full of ticking. Watches while you wait, clocks by the week.',
+    props: [['prop.street.clock', { c: '#7a2a2a', hour: 4 }], ['prop.job.quiet.tradesign', { kind: 'clock' }], ['prop.street.aframe', { text: 'TICK', c: '#5e3c26' }]] },
+  { id: 'bindery', job: 'bookbinder', name: 'The Mended Page', asset: 'bld.arts.kiosk', at: [212, 274], district: 'downtown', where: 'Downtown, the kiosk at the top of Lantern Row', hours: [8, 19], blurb: 'Book repairs and hand binding. Smells of paste and old paper. Nobody hurries here.',
+    props: [['prop.job.quiet.bookcart', {}], ['prop.job.quiet.tradesign', { kind: 'bind' }], ['prop.street.aframe', { text: 'BOOK', c: '#7a3a4a' }]] },
+  { id: 'ranger_post', job: 'park_ranger', name: 'Central Park Ranger Post', asset: 'bld.arts.kiosk', at: [168, 148], district: 'park', where: 'The River Walk, on the park side', hours: [6, 21], blurb: 'Maps, a kettle, a first-aid box and a board of what was seen in the park this week.',
+    props: [['prop.park.infoboard', { name: 'RANGERS', c: '#3f7a55' }], ['prop.job.quiet.tradesign', { kind: 'ranger' }], ['prop.job.quiet.boots', {}]] },
   { id: 'weather_station', job: 'weather_observer', name: 'Hillcrest Weather Station', asset: 'bld.civic.watertower', at: [36, 12], district: 'hillcrest', where: 'Hillcrest, at the foot of the water tower', hours: [5, 22], blurb: 'The highest instruments in Maple Bay: a mast, a rain gauge, a barograph and a log kept since 1911.' },
   { id: 'piano_workshop', job: 'piano_tuner', name: 'Okonkwo & Daughter, Pianos', asset: 'bld.res.lhouse', at: [117, 64], district: 'hillcrest', where: 'Hillcrest, the house with the piano in the front room', hours: [8, 19], blurb: 'Tuning, regulating and voicing. Four pianos in a front room and one note sounding, over and over.' },
 ];
@@ -42,6 +45,14 @@ function ensure(w) {
       door = w.poi({ type: 'door', id: 'door:' + q.id, room: q.id, name: q.name, x: Math.round(sp.x * 2) / 2, y: Math.round(sp.y * 4) / 4, dir: sp.dir, district: (w.districtAt && w.districtAt(sp.x, sp.y)) || q.district });
     }
     DOORS[q.id] = door;
+    /* props beside the door that say what the place is now (the building itself is never redrawn) */
+    if (q.props && !w.objs.some(o => o._quiet === q.id)) {
+      const free = (x, y) => !w.isBlocked(x, y) && Math.hypot(x - door.x, y - door.y) > .9, side = door.dir === 0 || door.dir === 2, used = [];
+      const cand = []; for (const along of [1.4, -1.4, 2.4, -2.4, 3.3, -3.3]) for (const out of [-.5, 0, .5]) cand.push(side ? { x: door.x + out, y: door.y + along } : { x: door.x + along, y: door.y + out });
+      for (const [id, pp] of q.props) { const sp = cand.find(c => free(c.x, c.y) && !used.some(u => Math.hypot(u.x - c.x, u.y - c.y) < 1.1)); if (!sp) continue; used.push(sp);
+        safe(() => { const ob = w.place(id, Math.round(sp.x * 4) / 4 - .3, Math.round(sp.y * 4) / 4 - .3, { p: pp, solid: false }); if (ob) ob._quiet = q.id; }, null); }
+      w.version = (w.version || 0) + 1;
+    }
   }
 }
 function wire(s) {

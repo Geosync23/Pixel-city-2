@@ -46,3 +46,11 @@ export function withBye(SPEC, BYE) {
       return game; }; }
   return SPEC;
 }
+
+/** ROUND 2 tutorial content in one place per job: TEACH[gameId] = [by, line, line, ...] (the teach card), FIRST = SPEC.firstDay, WELCOME = [tier 2, tier 3] as [by, text]. */
+export function withTeach(SPEC, TEACH, FIRST, WELCOME) {
+  for (const k in SPEC.games) { const t = TEACH && TEACH[k]; if (t && !SPEC.games[k].teach) SPEC.games[k].teach = { by: t[0], lines: t.slice(1) }; }
+  if (FIRST && !SPEC.firstDay) SPEC.firstDay = FIRST;
+  (WELCOME || []).forEach((w, i) => { const tr = SPEC.tiers[i + 1]; if (w && tr && !tr.welcome) tr.welcome = { by: w[0], text: w[1] }; });
+  return SPEC;
+}

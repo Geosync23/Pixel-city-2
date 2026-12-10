@@ -10,7 +10,7 @@
 // above the horizon, the faint ones only after moonset, and the one Mr. Achebe asked for) and the estimate in the log (the variable star against two
 // comparison stars, to a tenth, looking slightly to one side). The set piece people remember: the show. A dark dome, Stella's voice, and your hand on sunrise.
 import { K } from '../_jobkit.js';
-import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye } from './_librarian_base.js';
+import { rounds, tick, R, box, INK, PAPER, GOOD, BAD, GOLD, T, withBye, withTeach } from './_librarian_base.js';
 
 /* ---------- content ---------- */
 const BRIGHT = ['VEGA', 'DENEB', 'ALTAIR', 'CAPELLA', 'ARCTURUS', 'SIRIUS', 'POLARIS', 'RIGEL'];
@@ -328,4 +328,16 @@ const BYE = {
   plan: ["Dr. Halvorsen: \"Every hour has a target that is up. Good.\"", "Dr. Halvorsen: \"That one has set by then. Check the hours.\""],
   estimate: ["Mr. Achebe: \"To the tenth. That goes in the book.\"", "Mr. Achebe: \"A little off. Compare with both stars again.\""],
 };
-export function init(G) { GG = G; G.jobGames.register(withBye(SPEC, BYE)); }
+/* ROUND 2: the teach card of every game, the training day, the welcome to tiers 2 and 3 */
+const TEACH = {
+  torch: ["stella", "Drag the red light across the dark floor.", "The visitors follow it if it stays close to them.", "Lead them round the tripods to the lit chair."],
+  hop: ["ezra", "Read the clue: it names a star or a shape.", "Drag to move across the sky.", "Tap the thing the clue names. Then the next clue."],
+  focus: ["halvorsen", "The picture in the eyepiece is soft.", "Drag the focus wheel up or down, slowly.", "When it is sharp, tap There."],
+  cues: ["stella", "I talk. The words go by on the desk.", "When a GOLD word comes, press the cue it names.", "Never early. Never the wrong one."],
+  slew: ["halvorsen", "Hold the left or right side to turn the dome.", "Keep the star inside the open slit.", "Let go to stop. Small moves."],
+  plan: ["halvorsen", "Each target is up only in its blue hours.", "Give every hour of the night one target.", "The starred one must be shown."],
+  estimate: ["achebe", "Tap beside the star, not on it, to see it true.", "Compare it with stars A and B.", "Set the number, to a tenth."],
+};
+const FIRST = {"by": "halvorsen", "hello": "A training night. Let your eyes get used to the dark. Then your hands.", "phases": {"open": "Dusk. Lead the first ones in by red light.", "dark": "First dark. Help them find things.", "rush": "The eight o'clock show. Stella has the desk.", "lull": "The Great Telescope. Quietly.", "close": "Last light. Covers on."}, "bye": "Nobody tripped and everybody saw something. A good night."};
+const WELCOME = [["stella", "You run my cues now, and you turn the dome. I only talk. You make the sky move."], ["halvorsen", "You plan the night and you estimate for the record. Mr. Achebe will check your tenths."]];
+export function init(G) { GG = G; G.jobGames.register(withBye(withTeach(SPEC, TEACH, FIRST, WELCOME), BYE)); }
