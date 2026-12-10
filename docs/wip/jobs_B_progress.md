@@ -136,3 +136,9 @@ stays the filler of the small hours), radio_dj, fitness_trainer. courier unchang
 - Driver: `--hall` (hired beforehand, walks into the deskRoom, the game clocks in, follows the pin); on STUCK it records the player position and whether goTo finds a way.
 - Fixed: conservatory gate threw the gardener out of the garden at 19:00 (shift ends 20:00): src/scenes/rooms/conservatory.js lets the gardener on shift through. hair_stylist / florist patience raised.
 - `sets` titles on my nine jobs with set pieces. Hall clock-in works: pin "Platforms 1 & 2 -> your post", gate opens with the staff badge.
+
+# LAST tuning round (short shifts + over-played games)
+- `quicker(SPEC, GG, { taskId: minutes })` in _station_agent_kit.js: fewer shift-clock minutes per task for one SPEC (lazy getter on SPEC.tasks). Used by conservatory_gardener, hair_stylist,
+  arena_usher, florist, barista, hotel_bell, each with one or two new stream tickets of under-used games (pest / wash + mirror / gate count + spill / cooler / pastry + for-here / spare key).
+- Fillers of lighthouse_keeper (six in turn), dock_worker (four in turn), gate_agent (four in turn, desk questions less often) rebalanced.
+- Re-run: jobgames_check --noshift ALL PASS for the nine; real-play numbers in the report to the lead.

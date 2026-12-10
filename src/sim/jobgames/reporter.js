@@ -248,7 +248,7 @@ const SPEC = {
     const brief = (title, file) => ({ title, steps: [s('brief', { game: 'headline', data: other() }), file && s('file', { name: 'Hand It to Max' })] });
     const pic = title => ({ title, steps: [s('crop_photo', { game: 'crop', data: other() }), s('file', { name: 'Show It to Max' })] });
     /* REAL-PLAY (lane B): the headline was 10 of 15 games. The telephone tickets now take turns: a picture, a brief, and from tier 2 a fact to check in the morgue */
-    let pn = K.irnd(0, 2); const phone = () => { pn++; const k = t >= 2 ? pn % 3 : pn % 2;
+    let pn = K.irnd(0, 3); const phone = () => { pn++; const k = t >= 2 ? [0, 2, 1, 2][pn % 4] : [0, 1, 0][pn % 3];
       return k === 0 ? pic(K.pick(['Lev has a picture for page five', 'A picture for the late page', 'A reader sent a photograph']))
         : k === 1 ? brief(K.pick(['150 words from the telephone', 'Edwina has a line for you', 'A late brief']), true)
           : { title: K.pick(['Mr. Quill doubts a date', 'A name to check before print', 'Is that street spelled right?']), steps: [s('morgue', { game: 'facts', data: other(), name: 'Check It in the Morgue' })] }; };
@@ -267,7 +267,7 @@ const SPEC = {
           { id: 'cut', tier: 3, par: true, make: () => ({ title: 'Twelve lines over', steps: [s('cut_copy', { game: 'cut' })] }) }],
         stream: [{ id: 'phone', every: [32, 42], first: 20, make: phone }, { id: 'tidy', filler: 1, make: () => ({ title: 'Waiting on the proof', steps: [s('write_it', { name: 'Read It Once More' })] }) }] },
       { id: 'close', name: 'The page goes', share: .15, say: 'Lev: "Front page, above the fold."',
-        must: [{ id: 'front', tier: 3, make: () => ({ title: 'Tomorrow\'s front page', steps: [s('front_page', { game: 'layout' })] }) }, { id: 'last', make: () => brief('One last brief before the page goes', true) }],
+        must: [{ id: 'front', tier: 3, make: () => ({ title: 'Tomorrow\'s front page', steps: [s('front_page', { game: 'layout' })] }) }, { id: 'last', make: () => pic('One last picture before the page goes') }],
         stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'Waiting on the proof', steps: [s('write_it', { name: 'Read It Once More' })] }) }] },
     ];
   },
