@@ -1,0 +1,101 @@
+// PARK RANGER — the Central Park Ranger Post, the kiosk on the River Walk (room `ranger_post`, src/sim/quiet_places.js). One self-contained NEW JOB file (docs/wip/new_jobs_howto.md).
+// The shift is src/sim/jobgames/park_ranger.js. HIRING: kind 'cert': a swim badge from the Natatorium (G.natatorium.level() >= 2: one lesson with Coach Okafor).
+import { bundle, who, n, o, pick, B, L, P } from '../_jobs_kit.js';
+import { L4, T } from './_kit.js';
+
+const ID = 'park_ranger', [BI, CO, OS, JU] = who('billie', 'corvin', 'osip', 'junie');
+export const JOB = {
+  row: { id: ID, name: 'Park Ranger', venue: 'ranger_post', room: 'ranger_post', boss: 'billie', listedOn: 'phone',
+    blurb: 'A hut by the river with a map, a radio and a kettle. Log what was seen, send help where it is wanted, keep the first-aid box full.',
+    hoursNote: 'Wednesday to Sunday, eight till three.',
+    requires: {}, shifts: { days: [2, 3, 4, 5, 6], start: 8, end: 15 },
+    hire: [{ kind: 'cert', has: G => G.natatorium.level() >= 2, label: 'A swim badge from the Natatorium', hint: 'Rangers fish things out of the pond, sometimes people. Take a lesson with Coach Okafor on the pool deck and earn your first badge.' }],
+    levels: L4(['Seasonal Ranger', 14, {}], ['Park Ranger', 17, { fitness: 2 }], ['Senior Ranger', 21, { fitness: 3, charisma: 3 }], ['Head Ranger', 27, { fitness: 4, charisma: 5 }]),
+    trains: { primary: 'fitness', secondary: 'charisma', xpPerHour: { fitness: 8, charisma: 8 } },
+    uniform: 'park_ranger', workDrain: { energy: -1.5, fun: 1, social: 2, hygiene: -0.5, fitnessPerHour: 0.3 }, tips: null,
+    perk: 'The hat. And you hear about the kingfisher before anybody else.',
+    workLoop: { summary: 'Answer the radio, log the sightings, keep the kit ready, know where everything is.', stations: ['ranger_map', 'ranger_board', 'ranger_desk', 'ranger_rack'], targetTasksPerHour: 3,
+      tasks: [
+        T('radio_call', 'Answer the Radio', 'ranger_map', 4, 'stand', 1, 'A call comes in. Find the place on the map and send Corvin.'),
+        T('log_sighting', 'Log a Sighting', 'ranger_board', 3, 'work', 0.75, 'Somebody describes a bird. You write its name on the board.'),
+        T('check_kit', 'Check the First-Aid Box', 'ranger_rack', 4, 'work', 1, 'Whatever is used gets replaced the same day.'),
+        T('oil_tools', 'Oil the Shears', 'ranger_rack', 2, 'work', 0.5, 'A dry hinge is a blister by noon.'),
+        T('plan_round', 'Plan the Round', 'ranger_map', 5, 'read', 1.25, 'Every flagged spot, shortest way, starting from the hut.', { unlockLevel: 2 }),
+        T('lost_property', 'Lost Property', 'ranger_desk', 3, 'stand', 1, 'One red mitten, left hand. Match it to the right owner.', { unlockLevel: 2 }),
+        T('write_report', 'Write the Incident Report', 'ranger_desk', 5, 'read', 1.5, 'What happened, in the order it happened.', { unlockLevel: 3 }),
+      ],
+      flow: 'The morning check, the first walkers, the noon rush (a call that matters), the long afternoon, lock-up.', special: 'A kite in the pond and a grazed knee at the bandstand, both at once.' },
+    texts: { offer: 'Billie Strand, head ranger. You can swim and you looked at the map before you looked at me. Wednesday, eight. Bring boots.',
+      firstDay: 'First day. The radio is channel four. The kettle is the other important thing. Corvin will whisper at you. It is not personal, it is the birds.',
+      goodShift: 'Nobody noticed the park today. Paths clear, box full, one small knee washed. That is what a good day looks like.',
+      promotion: ['{level}. The hat is yours. It makes children ask you questions. Have answers.', '{level}. You plan the rounds now. Shortest way is not always the driest way.', '{level}. The reports are yours, and the keys to all four gates.'],
+      warning: 'The hut was dark at eight yesterday. The radio rang and I answered it from the far side of the pond. Are you all right?',
+      lastWarning: 'Twice. The park opens whether we do or not. I need to know someone is by that radio.',
+      letGo: 'I shall take the hut myself. Hang the hat on its hook. The heron will miss you. So, less visibly, shall I.' } },
+  stations: { ranger_map: [/quiet\.ranger\.map/], ranger_board: [/quiet\.ranger\.board/], ranger_desk: [/quiet\.ranger\.desk/], ranger_rack: [/quiet\.ranger\.rack/] },
+  story: bundle(ID, {
+    cast: { boss: 'billie', place: 'ranger_post', people: [
+      P('billie', 'Wilhelmina Strand', 'Billie', 'Head ranger', 'Fifties, weathered, unhurried. Twenty-six years in one park. Speaks in short sentences and long silences.', { look: 'Broad, grey ponytail under a brown ranger hat, green shirt, rolled sleeves, a radio on her shoulder strap.' }),
+      P('corvin', 'Corvin Hale', 'Corvin', 'Ranger, mostly birds', 'Thirties, gentle, whispers by habit. Can identify a bird from a description as bad as "brown, I think".', { look: 'Lanky, green ranger shirt, binoculars round his neck, a notebook in his chest pocket, a feather in his hatband.' }),
+      P('osip', 'Osip Petrenko', 'Mr. Petrenko', 'The chess tables, every day', 'Seventies, grand, mournful, funny. Reports everything he sees to the hut as if dictating history.', { look: 'Heavy grey overcoat, fur hat in every season, a folding chess set under one arm.' }),
+      P('junie', 'Junie Abara', 'Junie', 'Junior Ranger, age nine', 'Fierce, exact, tireless. Has a badge she made herself and a logbook she keeps better than anyone.', { look: 'Small, braids, a green cap two sizes too big, a home-made cardboard badge, red wellingtons.' }),
+    ] },
+    arc: { title: 'Nobody Noticed', premise: 'A park is looked after best when nobody sees it being done. Learning to like being invisible, and who sees you anyway.', beats: [
+      B('map', 'Look at the Map', { shifts: 1 }, 'clockin', [
+        BI('Before the radio rings: stand at the map. Find the pond. Find the bandstand. Find where you are.'),
+        CO('(whispering) Corvin. Hello. Sorry. There is a wren on the gutter. I will be normal volume in a minute.'),
+        BI('He will not.'),
+        JU('I am Junie. I am the Junior Ranger. There is only one and it is me. I made the badge.'),
+        pick('ranger_start', o('where', '(Find it.) I am here. By the river, at the hut.', [BI('Good. Half the calls we get are from people who do not know that about themselves.')], { rel: { billie: 2 } }), o('badge', 'That is a very official badge, Junie.', [JU('It is laminated. With tape. You may look at it but not hold it.')], { rel: { junie: 2 } })),
+      ], { rel: { billie: 1 }, mood: 'job_belong', text: 'ranger_corvin_wren' }),
+      B('history', 'For the Record', { shifts: 3 }, 'mid', [
+        OS('Ranger. I wish to report. At ten past nine, a squirrel took a bishop. My bishop. From the board.'),
+        BI('Mr. Petrenko reports. Every day. You write it down. Every day.'),
+        OS('I do not ask for the bishop back. History does not go backwards. I ask only that it be RECORDED.'),
+        n('You write: "09:10. Squirrel. One bishop (white)." Mr. Petrenko reads it twice and nods like a man signing a treaty.'),
+        CO('(whispering) He is right, though. It is the grey one with the torn ear. I have a file.'),
+      ], { rel: { osip: 2 }, mood: 'job_tender' }),
+      B('kite', 'A Kite in the Pond', { shifts: 6 }, 'mid', [
+        n('The radio: a kite in the pond, a child at the edge reaching for it, and at the same moment a grazed knee at the bandstand.'),
+        BI('Two calls. One of you. What goes first?'),
+        pick('ranger_kite', o('pond', 'The pond. A child at the water goes first.', [BI('Yes. The knee will still be a knee in five minutes. Go.')], { rel: { billie: 3 }, flag: 'ranger_pond_first' }), o('both', 'I take the pond. Radio Corvin to the knee.', [CO('(whispering, running) On my way. Is it a bad knee? Never mind. On my way.'), BI('Better. You used the radio. That is what it is for.')], { rel: { billie: 2, corvin: 2 } })),
+        JU('I held the child\'s hand until you got there. I did not go in. I know the rule. I wrote it down.'),
+        n('The kite comes out on the litter stick, dripping. The child takes it without a word and holds it like a rescued cat.'),
+      ], { rel: { junie: 2 }, mood: 'job_proud', text: 'ranger_osip_record' }),
+      B('hat', 'The Hat', { promoted: 2, orShifts: 12 }, 'clockin', [
+        BI('Park Ranger. There is a hat on the hook. It is the right size. I measured while you were not looking.'),
+        n('The brim is stiff and the band is still clean. It smells of new felt and faintly of the kettle.'),
+        JU('Now children will ask you things. I have made you a list of answers. It is forty answers.'),
+        CO('(whispering) The heron looked at you this morning and did not fly. That is the real hat, honestly.'),
+        OS('I wish it recorded that I approve. Write it. "Mr. Petrenko approves." With the time.'),
+        BI('Wear it level. A ranger with a tilted hat looks like a ranger with opinions.'),
+      ], { rel: { billie: 3 }, mood: 'job_proud' }),
+      B('keys', 'Four Gates', { promoted: 3, orShifts: 22 }, 'clockin', [
+        n('Four keys on a ring, each with a brass tag: NORTH, SOUTH, RIVER, CONSERVATORY.'),
+        BI('Senior Ranger. You lock up now. Walk each gate. Look back once before you turn the key.'),
+        CO('(whispering) The owls come out when the last gate shuts. I am not supposed to tell people. I am telling you.'),
+        JU('When I am a real ranger I will have the keys. You can have them until then. I have written that down too.'),
+        OS('I have recorded it in my own book. A man should keep his own history, in case the official one is lost.'),
+        BI('Nobody will notice you did it. That is how you will know you did it right.'),
+      ], { rel: { billie: 3 }, flag: 'ranger_arc_done', mood: 'job_proud' }),
+    ] },
+    lines: [
+      L('billie', 'Channel four. Always channel four.'), L('billie', 'Look at the map before you answer. Then answer.'), L('billie', 'Kettle is on. That is an order, not a comment.'), L('billie', 'Box full? Check anyway.'),
+      L('billie', 'Rain keeps the paths empty and the pond honest. Good day for the tools.', 'weather:rain'), L('billie', 'Nobody noticed the park today. Good.'), L('billie', 'Shortest way is not always the driest way.', 'level:>=2'),
+      L('billie', 'Twenty-six years. The oaks have not grown a hand. I have aged a foot.'), L('billie', 'Look back once before you turn the key.', 'flag:ranger_arc_done'),
+      L('corvin', '(whispering) There is a wren on the gutter.'), L('corvin', '(whispering) Somebody said "a sort of brown one". It was a dunnock. It is always a dunnock.'), L('corvin', '(whispering) The kingfisher was on the low branch at seven. Do not tell everybody.'),
+      L('corvin', '(whispering) I am not whispering at you. I am whispering near you.'), L('corvin', '(whispering) Heron is in the reeds. Standing like a post. Thinking about nothing.'), L('corvin', '(whispering) Snow. Tracks everywhere. Best reading day of the year.', 'weather:snow'),
+      L('corvin', '(normal volume, startling) SORRY. I forgot you were not a bird.'), L('corvin', '(whispering) The grey squirrel with the torn ear has a file. It is a thick file.'),
+      L('osip', 'I wish to report.'), L('osip', 'History does not go backwards. But it may be recorded.'), L('osip', 'At eleven, a pigeon sat on my king. I did not resign. Write that.'),
+      L('osip', 'In my country the parks had no rangers. Only statues. The statues did less.'), L('osip', 'You wrote "squirrel" with one R last week. I did not say anything. I am saying it now.'), L('osip', 'The chess tables are level. I checked with a pawn. It did not roll.'),
+      L('osip', 'It rains, I play under the oak. The oak plays slowly but it does not cheat.', 'weather:rain'),
+      L('junie', 'I am the Junior Ranger. There is only one.'), L('junie', 'I counted the ducks. There are nineteen. Yesterday twenty. I am investigating.'), L('junie', 'You may look at the badge but not hold it.'), L('junie', 'I found a glove. Left hand. Blue. I have logged it.'),
+      L('junie', 'I know the rule. You do not go in the water. You get a ranger. I got you.'), L('junie', 'The twentieth duck was behind the island. Case closed.'), L('junie', 'When I am a real ranger you can be MY junior.', 'level:>=2'),
+    ],
+    texts: {
+      ranger_corvin_wren: { from: 'corvin', after: 3, text: '(Corvin, whispering by text) The wren has built in the hut gutter. Please do not clean the gutter until July. I have told Billie. She sighed.' },
+      ranger_osip_record: { from: 'osip', after: 6, text: 'O. Petrenko. I wish it recorded that the kite was recovered at 14:22 and that the ranger did not fall in. A clean operation.' },
+      ranger_coda: { from: 'billie', on: 'promoted:4', text: 'Head Ranger. The park is yours. I shall be on the bench by the pond, noticing nothing. Wear the hat level. - B.' },
+    },
+  }),
+};

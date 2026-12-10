@@ -1,0 +1,102 @@
+// WEATHER OBSERVER — the Hillcrest Weather Station at the foot of the water tower (room `weather_station`, src/sim/quiet_places.js). One self-contained NEW JOB file
+// (docs/wip/new_jobs_howto.md). The shift is src/sim/jobgames/weather_observer.js. HIRING: kind 'item': your own raincoat or umbrella (wardrobe / bag).
+import { bundle, who, n, o, pick, B, L, P } from '../_jobs_kit.js';
+import { L4, T } from './_kit.js';
+
+const ID = 'weather_observer', [AV, TA, JO, PW] = who('avane', 'tamsinroe', 'josiahk', 'pipw');
+export const JOB = {
+  row: { id: ID, name: 'Weather Observer', venue: 'weather_station', room: 'weather_station', boss: 'avane', listedOn: 'phone',
+    blurb: 'The highest instruments in Maple Bay, read by hand since 1911. Thermometer, wind, sky, glass. Write it down. Do it again at noon.',
+    hoursNote: 'Monday to Friday, six till one. The first reading is at six sharp.',
+    requires: {}, shifts: { days: [0, 1, 2, 3, 4], start: 6, end: 13 },
+    hire: [{ kind: 'item', item: ['outfit_raincoat', 'umbrella'], label: 'Your own raincoat or umbrella', hint: 'The instruments are read outdoors in all weather. Buy a raincoat at a clothes shop, or an umbrella.' }],
+    levels: L4(['Junior Observer', 14, {}], ['Observer', 17, { logic: 2 }], ['Senior Observer', 21, { logic: 4, charisma: 2 }], ['Chief Observer', 27, { logic: 6, charisma: 3 }]),
+    trains: { primary: 'logic', secondary: 'charisma', xpPerHour: { logic: 11, charisma: 5 } },
+    uniform: 'weather_observer', workDrain: { energy: -1.5, fun: 0, social: -1, hygiene: -0.5 }, tips: null,
+    perk: 'You know tomorrow\'s weather today. People start asking you at parties.',
+    workLoop: { summary: 'Read the screen, the vane and the sky; write the log; send it down the hill.', stations: ['wx_screen', 'wx_mast', 'wx_baro', 'wx_desk', 'wx_chart'], targetTasksPerHour: 3,
+      tasks: [
+        T('read_screen', 'Read the Screen', 'wx_screen', 3, 'stand', 1, 'Eye level with the mercury. To the degree.'),
+        T('read_vane', 'Read the Wind', 'wx_mast', 3, 'stand', 0.75, 'A wind is named for where it comes from.'),
+        T('sky_obs', 'Name the Sky', 'wx_mast', 3, 'stand', 0.75, 'Heaps, sheets, streaks or towers.'),
+        T('log_entry', 'Write Up the Log', 'wx_desk', 2, 'read', 0.5, 'In ink. No crossings out since 1911.'),
+        T('read_baro', 'Read the Barograph', 'wx_baro', 3, 'stand', 1, 'Not the number. The way the line is going.', { unlockLevel: 2 }),
+        T('send_synop', 'Send the Report', 'wx_desk', 4, 'work', 1.25, 'Temperature, wind, pressure, cloud. Always that order.', { unlockLevel: 2 }),
+        T('forecast', 'Tomorrow\'s Forecast', 'wx_chart', 5, 'read', 1.5, 'Glass, wind and sky. Three witnesses, one verdict.', { unlockLevel: 3 }),
+      ],
+      flow: 'The six o\'clock reading, the morning watch, the NOON OBSERVATION (the full set, to the minute), the afternoon chart, the closing entry.', special: 'The noon observation: screen, vane and sky in four minutes, while Bay Radio waits on the line.' },
+    texts: { offer: 'Aurelio Vane, chief observer. You own a raincoat and you looked up before you looked at me. Monday, six. The mercury will not wait.',
+      firstDay: 'First day. Eye level with the mercury, or you read a degree high. Tamsin will telephone at noon for the figures. Do not let her rush you.',
+      goodShift: 'Five readings, all to the minute, all in ink. The log has not had a gap since 1911. It does not have one today either.',
+      promotion: ['{level}. You may read the barograph. Not the number. The way the line is going.', '{level}. The forecast is yours. When you are wrong, the whole town will know by lunch.', '{level}. The log is in your hand now. Page one is in my grandfather\'s.'],
+      warning: 'The six o\'clock reading was taken at six twenty by me, in my slippers. The log has a different hand in it now. What happened?',
+      lastWarning: 'Twice. The weather keeps its appointments. So must we. Once more and I read alone.',
+      letGo: 'I shall take the readings myself. Leave the log on the desk, closed. You had a good eye for cloud. A pity.' } },
+  stations: { wx_screen: [/quiet\.weather\.screen/], wx_mast: [/quiet\.weather\.mast/], wx_baro: [/quiet\.weather\.baro/], wx_desk: [/quiet\.weather\.desk/], wx_chart: [/quiet\.weather\.chart/] },
+  story: bundle(ID, {
+    cast: { boss: 'avane', place: 'weather_station', people: [
+      P('avane', 'Aurelio Vane', 'Mr. Vane', 'Chief observer', 'Sixties, dry, punctual to the second. Third of his family to keep the log. Believes in ink.', { look: 'Tall, stooped, grey cardigan under a waxed coat, a fountain pen in the breast pocket, steel glasses.' }),
+      P('tamsinroe', 'Tamsin Roe', 'Tamsin', 'The weather voice of Bay Radio', 'Thirties, bright, fast, warm. Telephones at noon for the figures and turns them into something people can use.', { look: 'Headphones round her neck, yellow scarf, a clipboard, always a little out of breath from the hill.' }),
+      P('josiahk', 'Josiah Kettle', 'Old Josiah', 'Retired fisherman, forecasts by knee', 'Eighties, stubborn, delighted. Has predicted the weather by his left knee for sixty years and keeps score against the station.', { look: 'Small, navy fisherman\'s jersey, flat cap, a walking stick he points at the sky.' }),
+      P('pipw', 'Pip Lindqvist', 'Pip', 'Hillcrest School weather club', 'Eleven, earnest, full of questions. Is the entire weather club and its secretary.', { look: 'Round glasses, school blazer, a home-made rain gauge in a jam jar, wellingtons.' }),
+    ] },
+    arc: { title: 'No Gap Since 1911', premise: 'The log has a reading for every day in over a century. Learning why an unbroken line matters to people who never see it.', beats: [
+      B('eye', 'Eye Level', { shifts: 1 }, 'clockin', [
+        AV('Six o\'clock. Stand here. Bend your knees until the mercury is level with your eye. Now read.'),
+        AV('If you look down at it you read a degree high. The whole town has a degree too much, all day, because of your posture.'),
+        JO('Morning! Knee says rain by four. What does your glass say, Vane?'),
+        AV('The glass says steady, Josiah. As it said yesterday, when your knee said snow. In June.'),
+        pick('wx_start', o('level', '(Bend. Read.) Eleven degrees. Exactly.', [AV('Eleven. Yes. Write it in ink. Welcome to the log.')], { rel: { avane: 2 } }), o('knee', 'Does the knee keep score, Mr. Kettle?', [JO('Sixty years! Knee: four thousand and two. Station: four thousand and nine. It is CLOSE.'), AV('It is not close.')], { rel: { josiahk: 2 } })),
+      ], { rel: { avane: 1 }, mood: 'job_belong', text: 'wx_josiah_knee' }),
+      B('noon', 'On the Line', { shifts: 3 }, 'mid', [
+        TA('Tamsin, Bay Radio! Sixty seconds to air. What have you got for me?'),
+        AV('My observer will read you the figures. Slowly. In the order of the form.'),
+        TA('Slowly. Right. I have fifty seconds of slowly.'),
+        n('You read them: temperature, wind, pressure, cloud. You can hear her pencil.'),
+        n('Then, through the open window, her voice from a radio in the street, saying your numbers to the whole bay.'),
+        TA('...and that is from the hill station, read by hand, same as every day since 1911. Thank you, hill!'),
+      ], { rel: { tamsinroe: 2 }, mood: 'job_proud' }),
+      B('jar', 'A Jam Jar', { shifts: 6 }, 'mid', [
+        PW('Excuse me. I am the Hillcrest School weather club. I have a rain gauge. Is it right?'),
+        n('It is a jam jar with a ruler taped to it. The ruler is taped on upside down.'),
+        pick('wx_pip', o('turn', 'Nearly. Turn the ruler over, so zero is at the bottom.', [PW('OH. That explains Tuesday. I recorded minus four of rain.'), AV('Hm. Minus four. We have never had that. Log it as an instrument fault, young lady.')], { rel: { pipw: 3 } }), o('ours', 'Come and compare it with ours.', [n('Twelve millimetres in the jar. Twelve in the brass gauge. Pip writes it down twice.'), AV('A second station on the hill. I shall want your figures weekly.')], { rel: { pipw: 2, avane: 1 }, flag: 'wx_pip_station' })),
+        JO('A jam jar! That is how I started. Well. I started with a knee. But the jar came soon after.'),
+        PW('How many members does YOUR weather club have? Mine has one. I am also the secretary.'),
+      ], { rel: { avane: 1 }, mood: 'job_tender', text: 'wx_pip_figures' }),
+      B('line', 'The Way the Line Goes', { promoted: 2, orShifts: 12 }, 'clockin', [
+        AV('Observer. Come to the barograph. Do not read me the number. Tell me which way the line is going.'),
+        n('A week of ink on a slow brass drum. The line climbs, flattens, and in the last three hours tips gently down.'),
+        AV('Falling. Slowly. Something is coming from the south-west, tomorrow, not today. You see it?'),
+        JO('I have come to say the knee agrees. For once the knee and the glass agree. Write THAT in your log.'),
+        TA('Can I say "the hill thinks rain tomorrow"? Can I say "thinks"? Mr. Vane hates "thinks".'),
+        AV('Say "expects". The hill expects. We are not a thinking station. We are a reading station.'),
+      ], { rel: { avane: 3 }, mood: 'job_proud' }),
+      B('ink', 'In Your Hand', { promoted: 3, orShifts: 22 }, 'clockin', [
+        n('The log lies open. The last hundred pages are in one upright hand. Mr. Vane holds out the fountain pen, cap first.'),
+        AV('Senior Observer. From today the entries are yours. Page one is my grandfather\'s. Do not look at his sevens. They are a disgrace.'),
+        PW('I brought my figures. Eleven weeks. No gaps. I did have chicken pox but my mum read the jar.'),
+        TA('The whole bay hears your numbers every noon and nobody knows your name. I checked. I am going to say it on air once. Just once.'),
+        JO('Knee says fair. Glass says fair. First time in sixty years I have nothing to argue about. I do not like it.'),
+        AV('Six o\'clock tomorrow. Eye level. In ink.'),
+      ], { rel: { avane: 3 }, flag: 'wx_arc_done', mood: 'job_proud' }),
+    ] },
+    lines: [
+      L('avane', 'Eye level with the mercury.'), L('avane', 'In ink. We have not crossed anything out since 1911.'), L('avane', 'A wind is named for where it comes from. Not where it is going. It is not a train.'), L('avane', 'Not the number. The way the line is going.'),
+      L('avane', 'Six o\'clock means six o\'clock. The mercury does not wait for us to feel ready.'), L('avane', 'It is raining. Good. Something to measure.', 'weather:rain'), L('avane', 'You read that to the degree. I checked behind you. I always shall.', 'level:>=2'),
+      L('avane', 'My grandfather\'s sevens are a disgrace. Do not let them influence you.'), L('avane', 'We are a reading station. Not a thinking station.'), L('avane', 'Snow on the screen roof. Brush it off before you read. Gently.', 'weather:snow'),
+      L('tamsinroe', 'Sixty seconds to air! What have you got?'), L('tamsinroe', 'I said "a bit breezy" on air and he telephoned to say it was Force 4.'), L('tamsinroe', 'I ran up the hill. I always run up the hill. One day I will leave on time.'),
+      L('tamsinroe', 'People plan weddings on your numbers. No pressure. That was a barometer joke.'), L('tamsinroe', 'Can I say "thinks"? I am going to say "thinks".'), L('tamsinroe', 'The whole bay heard you at noon. Well. Heard me being you.'),
+      L('tamsinroe', 'Rain. My phone lines will be full of people asking when it stops. When does it stop?', 'weather:rain'),
+      L('josiahk', 'Knee says rain by four.'), L('josiahk', 'Knee: four thousand and two. Station: four thousand and nine. It is CLOSE.'), L('josiahk', 'Red sky this morning. I did not need a brass drum to tell me.'),
+      L('josiahk', 'In my day we licked a finger and held it up. Now you have a whirligig. Progress.'), L('josiahk', 'The gulls are sitting on the roofs. That is worth ten of your thermometers.'), L('josiahk', 'I do not trust a forecast from anybody who has never been wet.'),
+      L('josiahk', 'Knee and glass agree today. I do not like it. Nothing to argue about.', 'flag:wx_arc_done'),
+      L('pipw', 'I am the weather club. And the secretary.'), L('pipw', 'I recorded minus four of rain. It was the ruler.'), L('pipw', 'Is a cloud heavy? How heavy? Has anybody weighed one?'), L('pipw', 'My jar says twelve. What does yours say?'),
+      L('pipw', 'I had chicken pox but my mum read the jar. No gaps.'), L('pipw', 'When I grow up I am going to be you. Or a vet.'), L('pipw', 'Mr. Vane wants my figures weekly. I have a folder now.', 'flag:wx_pip_station'),
+    ],
+    texts: {
+      wx_josiah_knee: { from: 'josiahk', after: 3, text: 'Josiah Kettle. My granddaughter is typing this. KNEE SAYS FAIR TOMORROW. Put that in your brass drum.' },
+      wx_pip_figures: { from: 'pipw', after: 6, text: 'Pip (weather club). This week: 12, 0, 0, 3, 7 mm. The 7 might be the cat. From the secretary.' },
+      wx_coda: { from: 'avane', on: 'promoted:4', text: 'Chief Observer. I have read the mercury eleven thousand mornings. Tomorrow I shall lie in till seven. The log is yours. - A.V.' },
+    },
+  }),
+};

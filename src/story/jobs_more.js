@@ -16,9 +16,16 @@ import { JOB as software_developer } from './newjobs/_software_developer.js';
 import { JOB as cinema_projectionist } from './newjobs/_cinema_projectionist.js';
 import { JOB as accountant } from './newjobs/_accountant.js';
 import { JOB as drafter } from './newjobs/_drafter.js';
+import { JOB as claims_adjuster } from './newjobs/_claims_adjuster.js';
+import { JOB as copywriter } from './newjobs/_copywriter.js';
+import { JOB as trip_planner } from './newjobs/_trip_planner.js';
 import { JOB as clockmaker } from './newjobs/_clockmaker.js';
+import { JOB as bookbinder } from './newjobs/_bookbinder.js';
+import { JOB as park_ranger } from './newjobs/_park_ranger.js';
+import { JOB as weather_observer } from './newjobs/_weather_observer.js';
+import { JOB as piano_tuner } from './newjobs/_piano_tuner.js';
 
-const LIST = [postal_clerk, lifeguard, stagehand, lighthouse_keeper, fishmonger, conservatory_gardener, arena_usher, city_clerk, software_developer, cinema_projectionist, accountant, clockmaker];
+const LIST = [postal_clerk, lifeguard, stagehand, lighthouse_keeper, fishmonger, conservatory_gardener, arena_usher, city_clerk, software_developer, cinema_projectionist, accountant, clockmaker, bookbinder, park_ranger, weather_observer, piano_tuner];
 
 export const MORE_JOBS = LIST.map(j => j.row);
 export const MORE_GROUP = LIST.map(j => j.story);

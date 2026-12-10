@@ -157,7 +157,7 @@ S.promo = async () => {
     const { card } = await toCard(null); if (!card) { BAD(`${tag}: no clock-in card`); return; }
     const tierN = Math.min(3, lvl), tn = SP.tiers[tierN - 1].name; OK(`${tag} clock-in card: ${card.replace(/\n+/g, ' | ').slice(0, 300)}`); if (!card.includes(`Tier ${tierN} of 3: ${tn}`)) BAD(`${tag}: the card does not say "Tier ${tierN} of 3: ${tn}"`);
     const lv = await ev(() => { const c = G.jobs.current(); return { title: c.title, hourly: c.hourly, level: c.level }; }); if (!card.includes(lv.title)) BAD(`${tag}: the card does not show the title ${lv.title}`);
-    await shot(tag + '_card'); await pg.locator('.jsc-b[data-js="work"]').click(); await sleep(800);
+    await shot(tag + '_card'); await pg.locator('.jsc-b[data-js="work"]').click(); await sleep(800); OK(`   ${tag} works in ${await ev(() => G.scene.roomId || G.scene.id)}`);
     if (lvl === 4) { const r = await workShift(8); OK(`${tag}: senior shift started, games in 8 steps: ${Object.keys(r.games).join(', ')}`); await shot(tag + '_hud'); const tz = (await toasts()).filter(t => SP.tiers.some(x => x.tease.some(q => t.includes(q.slice(0, 30))))); if (tz.length) BAD(`${tag}: a tease about a next tier at the top level: ${tz[0]}`); break; }
     let shotHud = false; const r = await workShift(90, async (n) => { if (!shotHud && n >= 3) { shotHud = true; await shot(tag + '_hud'); } if (n === 6) await ev(([l, need]) => { G.state.jobs.job.points = need; }, [lvl, NEED[lvl]]); });
     const played = Object.keys(r.games), newG = SP.games.filter(g => g.tier === tierN).map(g => g.id), above = SP.games.filter(g => g.tier > tierN).map(g => g.id);
@@ -200,6 +200,25 @@ S.pace = async () => {
       await closePay().catch(() => { }); await ev(() => { const fill = () => { for (const nd of ['hunger', 'energy', 'hygiene', 'bladder', 'social', 'fun']) try { G.needs.set(nd, 90); } catch (e) { } }; fill(); for (let q = 0; q < 9 && !G.jobs.onShift(); q++) { G.advance(120); fill(); } if (G.jobs.onShift()) { G.jobs.quiet = true; G.jobs.leaveEarly(); } }); await sleep(300);
     }
   }
+};
+/* ------------------------------------------------------------------ 4c. the office building: lift both ways, listings, the cubicle and the office */
+S.office = async () => {
+  const JOBS = ['accountant', 'drafter', 'claims_adjuster', 'copywriter', 'trip_planner']; await boot(10); await skillsUp(); await ev(() => { G.state.player.name = 'Robin'; });
+  const L = await ev(J => J.map(id => { const l = G.jobs.listings('computer').concat(G.jobs.listings('phone')).find(x => x.jobId === id); return l ? `${id}: ${l.name} at ${l.venueName}, $${l.hourly}/h, ${l.hours}` : id + ': NOT LISTED'; }), JOBS); for (const l of L) (/NOT LISTED/.test(l) ? BAD : OK)(l);
+  const menu = async label => { await sleep(500); const b = pg.locator('.opt', { hasText: label }).first(); if (!(await b.count())) { BAD('lift menu: no "' + label + '"'); return; } await b.click(); await sleep(1500); };
+  const use = async re => { const ok = await ev(src => { const r = new RegExp(src), i = G.scene.interactables.find(q => r.test(q.label || '')); if (!i) return false; i.use(); return true; }, re.source); if (!ok) BAD('no interactable ' + re + ' in ' + await ev(() => G.scene.roomId)); return ok; };
+  const at = async want => { const r = await ev(() => G.scene.roomId || G.scene.id); (r === want ? OK : BAD)(`   now in ${r}` + (r === want ? '' : ' (wanted ' + want + ')')); };
+  await ev(() => G.go('int:lobby:7', { poi: 'door:lobby:7' })); await sleep(1500); await at('lobby:7'); await shot('office_lobby');
+  if (await use(/^Lifts/)) { await sleep(400); await shot('office_liftmenu'); await menu('9 '); await at('meridian_open'); await shot('office_open_visitor'); }
+  if (await use(/^Lift$/)) { await menu('21 '); await at('meridian_top'); await shot('office_top_visitor'); }
+  if (await use(/^Lift$/)) { await menu('G '); await at('lobby:7'); }
+  if (await use(/^Exit/)) { await sleep(1500); OK('   out on the street: ' + await ev(() => G.scene.id)); }
+  for (const id of JOBS) { const r = await ev(j => { G.state.jobs.job = null; const ok = G.jobs.apply(j), c = G.jobs.current(); return { ok, venue: c && c.venueName, room: G.jobs.job(j).room }; }, id); (r.ok && r.room === 'meridian_open' ? OK : BAD)(`apply ${id}: ${JSON.stringify(r)}`); }
+  await ev(() => { G.state.jobs.job = null; G.jobs.apply('accountant'); G.go('int:meridian_open'); }); await sleep(1500); OK('   open floor as a junior: ' + (await ev(() => G.scene.interactables.map(i => i.label).filter(l => /cubicle|office/i.test(l || '')).join(' | ')))); await shot('office_open_mine');
+  await ev(() => { G.state.jobs.job.level = 3; }); OK('   level 3 work room: ' + await ev(() => G.jobs.job('accountant').room)); await ev(() => G.go('int:meridian_top')); await sleep(1500);
+  if (await use(/corner/)) { await sleep(400); await shot('office_thing_menu'); await menu('A tall plant'); } await sleep(600); OK('   top floor at level 3: ' + (await ev(() => G.scene.interactables.map(i => i.label).filter(l => /cubicle|office|corner/i.test(l || '')).join(' | '))) + ' · thing ' + await ev(() => G.meridian.thing()));
+  await shot('office_top_mine'); await ev(() => { G.save(); }); const kept = await ev(() => { const raw = localStorage.getItem('maplebay.save.v1') || ''; return /"meridian":\{"thing":"plant"\}/.test(raw) || raw.includes('"thing":"plant"'); }); (kept ? OK : BAD)('   the chosen thing is in the save: ' + kept);
+  await pg.setViewportSize({ width: 1500, height: 1000 }); await ev(() => G.setZoom(2)); await sleep(700); await shot('office_top_mine_wide'); await ev(() => G.go('int:meridian_open')); await sleep(1500); await ev(() => G.setZoom(2)); await sleep(500); await shot('office_open_wide');
 };
 /* ------------------------------------------------------------------ 5. the classic switch */
 S.classic = async () => {

@@ -9,6 +9,7 @@ import { withBye } from './_librarian_base.js';
 
 const BLUE = '#24467a', LINE = '#cfe0f4', grid = g => { R(g, 0, 9, 180, 101, BLUE); for (let x = 10; x < 180; x += 10) R(g, x, 9, 1, 101, '#2c5290'); for (let y = 10; y < 110; y += 10) R(g, 0, y, 180, 1, '#2c5290'); };
 const seg = (g, a, b, col) => K.line(g, a[0], a[1], b[0], b[1], col || LINE);
+const arc = (g, cx, cy, r) => { for (let k = 0; k <= r * 2; k++) { const t = k / (r * 2) * Math.PI / 2; R(g, Math.round(cx + Math.cos(t) * r), Math.round(cy - Math.sin(t) * r), 1, 1, LINE); } };   /* a door's quarter circle: up and to the right of its hinge */
 
 function trace(E, ctx) {
   return drag(E, { n: 3, time: 11, cap: 'Drag the open end of the wall onto the point the brief marks.',
@@ -24,7 +25,7 @@ function scale(E, ctx) {
     good: r => r.target + ' MM. TRUE TO SCALE.', bad: r => 'IT IS ' + r.target + ' MM' });
 }
 
-const SYM = [['DOOR', (g, x, y) => { R(g, x, y + 30, 30, 2, LINE); K.ring(g, x, y + 30, 30, LINE); R(g, x - 32, y, 32, 30, BLUE); R(g, x, y + 31, 32, 32, BLUE); R(g, x, y, 2, 30, '#fff'); }], ['WINDOW', (g, x, y) => { R(g, x - 4, y + 12, 40, 2, LINE); R(g, x - 4, y + 18, 40, 2, LINE); R(g, x - 4, y + 12, 2, 8, LINE); R(g, x + 34, y + 12, 2, 8, LINE); R(g, x - 4, y + 15, 40, 1, '#fff'); }],
+const SYM = [['DOOR', (g, x, y) => { R(g, x, y + 30, 30, 2, LINE); arc(g, x, y + 30, 30); R(g, x, y, 2, 30, '#fff'); }], ['WINDOW', (g, x, y) => { R(g, x - 4, y + 12, 40, 2, LINE); R(g, x - 4, y + 18, 40, 2, LINE); R(g, x - 4, y + 12, 2, 8, LINE); R(g, x + 34, y + 12, 2, 8, LINE); R(g, x - 4, y + 15, 40, 1, '#fff'); }],
   ['STAIR', (g, x, y) => { for (let k = 0; k < 6; k++) R(g, x + k * 6, y, 1, 30, LINE); R(g, x, y, 31, 1, LINE); R(g, x, y + 30, 31, 1, LINE); K.line(g, x + 2, y + 15, x + 28, y + 15, '#fff'); K.line(g, x + 28, y + 15, x + 23, y + 11, '#fff'); K.line(g, x + 28, y + 15, x + 23, y + 19, '#fff'); }],
   ['SINK', (g, x, y) => { box(g, x, y + 4, 32, 22, BLUE); R(g, x, y + 4, 32, 1, LINE); R(g, x, y + 25, 32, 1, LINE); R(g, x, y + 4, 1, 22, LINE); R(g, x + 31, y + 4, 1, 22, LINE); K.ring(g, x + 16, y + 15, 7, LINE); R(g, x + 15, y + 6, 2, 5, '#fff'); }]];
 function symbols(E, ctx) {
@@ -46,8 +47,8 @@ function clash(E, ctx) {
   const OB = ['WC', 'BED', 'RAD', 'SINK'];
   return pick(E, { n: 3, time: 12, cap: 'One door swings into something. Tap that door.',
     make() { const bad = K.irnd(0, 3); return { bad, ob: K.shuffle(OB.slice()), opts: [0, 1, 2, 3].map(k => ({ r: [8 + (k % 2) * 86, 14 + Math.floor(k / 2) * 46, 78, 42], ok: k === bad })) }; },
-    draw(g, r) { grid(g); r.opts.forEach((q, k) => { const [x, y, w, h] = q.r; R(g, x, y, w, h, '#1c3a68'); R(g, x, y, w, 1, LINE); R(g, x, y + h - 1, w, 1, LINE); R(g, x, y, 1, h, LINE); R(g, x + w - 1, y, 1, h, LINE); K.ring(g, x + 6, y + h - 2, 26, LINE); R(g, x - 26, y + h - 1, 26, 30, BLUE); R(g, x + 1, y + h, 80, 30, BLUE); R(g, x + 6, y + h - 28, 2, 26, '#fff');
-      const hit = k === r.bad, ox = hit ? x + 16 : x + 46, oy = hit ? y + h - 18 : y + 6; box(g, ox, oy, 22, 12, '#e8dcc4'); T(g, r.ob[k], ox + 11, oy + 4, INK, { align: 'c' }); }); R(g, 0, 106, 180, 4, BLUE); },
+    draw(g, r) { grid(g); r.opts.forEach((q, k) => { const [x, y, w, h] = q.r; R(g, x, y, w, h, '#1c3a68'); R(g, x, y, w, 1, LINE); R(g, x, y + h - 1, w, 1, LINE); R(g, x, y, 1, h, LINE); R(g, x + w - 1, y, 1, h, LINE); arc(g, x + 6, y + h - 2, 26); R(g, x + 6, y + h - 28, 2, 26, '#fff');
+      const hit = k === r.bad, ox = hit ? x + 16 : x + 46, oy = hit ? y + h - 18 : y + 6; box(g, ox, oy, 22, 12, '#e8dcc4'); T(g, r.ob[k], ox + 11, oy + 4, INK, { align: 'c' }); }); },
     good: r => 'THE DOOR HITS THE ' + r.ob[r.bad], bad: r => 'IT WAS THE ONE BY THE ' + r.ob[r.bad] });
 }
 

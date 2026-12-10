@@ -1163,3 +1163,6 @@ Continue
 Take yourself and two Fable workers and make 10 more jobs and new enterable buildings to coincidence. Leta focus on a few quite jobs with interesting requirements to get hired. Then let's have a few office focused jobs with office building ans a cubicle then as you get promoted you get a full office to yourself. 
 
 Another thing I want to look at is to make sues the jobs are like little games onto them selves. They should be paced well and explained. Everything youre doing should he interesting and relevant to the job. No answering questions as a gate agent.  You shoild be announcing boarding ans taking tickets. Evening should be immersion forward this way. We news good tutorials for each job. Alao each job should have uniqie characters with a good amoint of dialouge. I want to be able to play any career ans feel like its own game. Flesh each out, think about thier tutorial and immersion. Round 2 on job overhaul. Also when you add buildings for jobs repurpose unenterable buildings where possible. Don't change buildings. If tou think if a careers tjats needs a building we dont have, expand the city. Also quick note the grocery stores sidewalk doesn't connect to the parking lot fix it please good luck
+
+## 290 (2026-12-10)
+Each office job shoild have its own office. Or maybe not one for each but several offices for office jobs

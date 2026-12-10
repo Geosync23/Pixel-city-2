@@ -376,3 +376,4 @@ Doors answer to the door itself, not the mat in front. If a place sells somethin
 - Every career should feel like its own game: a tutorial that explains it (first shift, and each new mechanic when a tier unlocks), good pacing, and ONLY work that belongs to the job (a gate agent announces boarding and takes tickets; no generic question-answering). Immersion first.
 - Every job has its own characters with a good amount of dialogue.
 - Ten more jobs (to 45), each in a new enterable building: repurpose buildings that cannot be entered today, never change existing buildings, expand the city where a career needs a place we do not have. Some quiet jobs with interesting hiring requirements; some office jobs where you start in a cubicle and earn your own office by promotion.
+- Owner msg 290 (2026-12-10): office jobs are spread over SEVERAL distinct offices (ideally one each), not one shared floor.
