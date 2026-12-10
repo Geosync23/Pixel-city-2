@@ -23,7 +23,7 @@ export const JOB = {
         T('test_story', 'Test the Story', 'files', 6, 'work', 1.5, 'A true story matches on every line.', { unlockLevel: 2 }),
         T('make_offer', 'Make the Offer', 'desk', 9, 'work', 3, 'By telephone. Door shut. Fair.', { unlockLevel: 3 }),
         T('big_review', 'The Claims Review', 'meet', 10, 'work', 3, 'The day in the order it happened.', { unlockLevel: 3 }),
-        T('file_claims', 'File the Claims', 'files', 3, 'work', 0.5, 'Closed, stamped, away.'),
+        T('file_claims', 'File the Claims', 'files', 14, 'work', 0.5, 'Closed, stamped, away.'),
       ],
       flow: 'The overnight box, the morning calls, the files before lunch, the afternoon rush to pay, files away.', special: 'The first gale of autumn. Four hundred roofs.' },
     texts: { offer: 'Dov Marsh, Osprey Mutual. You read the small print in your own contract before signing. Nobody does that. Monday, nine, Meridian Towers, ninth floor.',

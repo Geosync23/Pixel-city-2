@@ -23,7 +23,7 @@ export const JOB = {
         T('radio_spot', 'Cut the Radio Spot', 'desk', 6, 'work', 1.5, 'Thirty seconds. Not thirty-one.', { unlockLevel: 2 }),
         T('rewrite_line', 'Rewrite with Punch', 'desk', 8, 'work', 2.5, 'Shorter, and the fact still in it.', { unlockLevel: 3 }),
         T('the_pitch', 'The Pitch', 'meet', 10, 'work', 3, 'The pause is everything.', { unlockLevel: 3 }),
-        T('file_proofs', 'File the Proofs', 'files', 3, 'work', 0.5, 'Every ad we ever ran, in order.'),
+        T('file_proofs', 'File the Proofs', 'files', 14, 'work', 0.5, 'Every ad we ever ran, in order.'),
       ],
       flow: 'Coffee and briefs, first drafts, the client before lunch, the printer\'s deadline, pens down.', special: 'Pitch day. Cleo wears the red jacket.' },
     texts: { offer: 'CLEO LOUD. LOUD & CLEAR. YOUR APPLICATION WAS ONE SENTENCE LONG AND I REMEMBER IT. MONDAY. NINE. MERIDIAN TOWERS, FOURTEENTH FLOOR. BRING A PENCIL.',

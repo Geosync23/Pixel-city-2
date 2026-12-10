@@ -35,12 +35,25 @@ const UNI = {
   job_city_clerk: { bag: null, top: 'cardigan', topColor: '#6a7a8a', innerColor: W, neck: 'lanyard', neckColor: NAVY, bottom: 'slacks', bottomColor: '#4a4a58', shoes: '#2f2c3a', shoeType: 'loafer', hat: null, scarf: null },
   job_software_developer: { top: 'hoodie', topColor: '#4a4a58', neck: 'neckphones', neckColor: INK },
   job_cinema_projectionist: { bag: null, top: 'shirt', topColor: W, outer: 'blazer', outerColor: '#7a2e3a', neck: 'bowtie', neckColor: INK, bottom: 'slacks', bottomColor: INK, shoes: '#2f2c3a', shoeType: 'oxford', hat: null, scarf: null },
+  /* round 2: the five office firms and the five quiet jobs, again only from existing pieces */
+  job_accountant: { bag: null, top: 'cardigan', topColor: '#4a6a5a', innerColor: W, neck: 'tie', neckColor: '#5a2f3f', glasses: 'reading', bottom: 'slacks', bottomColor: '#4a4a58', shoes: '#6a4428', shoeType: 'oxford', hat: null, scarf: null },
+  job_drafter: { bag: null, top: 'shirt', topColor: '#cfe0f4', outer: 'gilet', outerColor: '#24467a', bottom: 'chinos', bottomColor: '#7a6a58', shoes: '#6a4428', shoeType: 'loafer', hat: null, scarf: null },
+  job_claims_adjuster: { bag: null, top: 'shirt', topColor: W, neck: 'tie', neckColor: '#2f6f6a', bottom: 'slacks', bottomColor: GREY, shoes: '#2f2c3a', shoeType: 'oxford', hat: null, scarf: null },
+  job_copywriter: { bag: null, top: 'turtleneck', topColor: INK, glasses: 'reading', bottom: 'slacks', bottomColor: INK, shoes: W, shoeType: 'sneaker', hat: null, scarf: null },
+  job_trip_planner: { bag: null, top: 'shirt', topColor: W, outer: 'blazer', outerColor: '#7a55b0', neck: 'job_scarfknot', neckColor: '#f2c230', bottom: 'slacks', bottomColor: NAVY, shoes: '#2f2c3a', shoeType: 'loafer', hat: null, scarf: null },
+  job_clockmaker: { bag: null, top: 'job_apron', topColor: '#7a5238', topColor2: '#5a3a26', glasses: 'reading', bottom: 'slacks', bottomColor: '#4a4a58', shoes: '#6a4428', shoeType: 'oxford', hat: null, scarf: null },
+  job_bookbinder: { bag: null, top: 'job_apron', topColor: '#e8e2d4', topColor2: '#5a2f3f', bottom: 'chinos', bottomColor: '#7a5238', shoes: '#6a4428', shoeType: 'loafer', hat: null, scarf: null },
+  job_park_ranger: { bag: null, top: 'shirt', topColor: '#c8b88a', outer: 'fieldjacket', outerColor: '#5a7a4a', bottom: 'cargo', bottomColor: '#6a5a3a', shoes: '#6a4428', shoeType: 'boot', hat: 'flatcap', hatColor: '#5a7a4a', scarf: null },
+  job_weather_observer: { bag: null, top: 'sweater', topColor: '#e8e2d4', outer: 'raincoat', outerColor: '#f2c230', bottom: 'cargo', bottomColor: NAVY, shoes: '#33303f', shoeType: 'rainboot', hat: 'beanie', hatColor: '#c8322c', scarf: null },
+  job_piano_tuner: { bag: null, top: 'shirt', topColor: W, outer: 'gilet', outerColor: '#3a3028', neck: 'bowtie', neckColor: '#7a2e3a', bottom: 'slacks', bottomColor: INK, shoes: '#2f2c3a', shoeType: 'oxford', hat: null, scarf: null },
 };
 for (const k in UNI) if (!LOOKS[k]) LOOKS[k] = UNI[k];
 export const JOB_WEAR = { gate_agent: 'job_gate_agent', baggage_handler: 'job_baggage_handler', station_agent: 'job_station_agent', retail_associate: 'job_retail_associate', museum_guide: 'job_museum_guide', florist: 'job_florist', aquarist: 'job_aquarist', gull_cook: 'chef',
   hotel_bell: 'job_hotel_bell', observatory_guide: 'job_observatory_guide', hair_stylist: 'job_hair_stylist', firefighter: 'job_firefighter', radio_dj: 'job_radio_dj', teacher: 'job_teacher', reporter: 'job_reporter',
   fishmonger: 'job_fishmonger', conservatory_gardener: 'job_conservatory_gardener', arena_usher: 'job_arena_usher', postal_clerk: 'job_postal_clerk', lifeguard: 'job_lifeguard',
-  stagehand: 'job_stagehand', lighthouse_keeper: 'job_lighthouse_keeper', city_clerk: 'job_city_clerk', software_developer: 'job_software_developer', cinema_projectionist: 'job_cinema_projectionist' };
+  stagehand: 'job_stagehand', lighthouse_keeper: 'job_lighthouse_keeper', city_clerk: 'job_city_clerk', software_developer: 'job_software_developer', cinema_projectionist: 'job_cinema_projectionist',
+  accountant: 'job_accountant', drafter: 'job_drafter', claims_adjuster: 'job_claims_adjuster', copywriter: 'job_copywriter', trip_planner: 'job_trip_planner',
+  clockmaker: 'job_clockmaker', bookbinder: 'job_bookbinder', park_ranger: 'job_park_ranger', weather_observer: 'job_weather_observer', piano_tuner: 'job_piano_tuner' };
 export const UNIFORMS = UNI;
 
 /* ---------- the people ---------- */

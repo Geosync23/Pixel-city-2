@@ -158,3 +158,11 @@ No ferry exists and Old Town has no building left without a door, so no ferry de
   Tested: jobs_check + validate OK; every game by the bot (5 jobs, 36 games); bot shifts L1 + L3 (all must tickets); hire_check both ways for all five (test: pass and fail path);
   doors in and out; real-play L2 for all five (4.1 to 4.9 min, 0 stuck after the clock wall fix). Real-play found: the clock wall station was behind the benches (fixed: its `use` spot).
   Kiosk signs re-lettered in src/world/_dress.js (CLOCKS / BINDERY / RANGERS). Not done: READY list (the lead's file), JOB_WEAR looks, landscape look at the rooms.
+
+# PHASE 2 (2026-12-10): tutorial + character pass, 22 jobs
+- teach on every game, SPEC.firstDay (real phase ids), welcome on tiers 2 and 3: my eleven + lane A's eleven. Content lives in the SPEC files; it was written as data and injected by a script
+  (scratchpad only). Lane A teach lines were checked against each file's DESIGN header and hints; four were corrected after that check (barista order / steam / pastry, hair bench, florist orders).
+- Characters: every one of the 22 now has 4+ people, 30+ shift lines, 5+ beats. New people: Inez (baggage, tug driver), Dario (lifeguard, plant engineer), Nadia (stagehand, first cello),
+  Pilar (lighthouse, harbor radio). Two new beats each for postal_clerk, lifeguard, stagehand, lighthouse_keeper, fishmonger, conservatory_gardener, arena_usher (3 -> 5).
+- Driver: `tools/jobplay_real.mjs --teach` sets window.__jobTeach, shoots and clicks the teach cards, records their text in the report (`teachCards`).
+- Checked: jobgames_check --noshift --strict --game <one> for all 22 (no tutorial line missing, ALL PASS); jobs_check + validate OK; teach cards + first-day hello seen on screen for lifeguard, barista, courier.

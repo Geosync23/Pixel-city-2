@@ -23,7 +23,7 @@ export const JOB = {
         T('door_swings', 'Check the Door Swings', 'files', 5, 'work', 1.25, 'A door must open into air.', { unlockLevel: 2 }),
         T('review_set', 'Review the Drawings', 'desk', 9, 'work', 2.5, 'Brief against drawing, with the door shut.', { unlockLevel: 3 }),
         T('client_walk', 'The Client Walk-Through', 'meet', 10, 'work', 3, 'Their order, not yours.', { unlockLevel: 3 }),
-        T('roll_plans', 'Roll the Plans', 'files', 3, 'carry', 0.5, 'Into the tube, label out.'),
+        T('roll_plans', 'Roll the Plans', 'files', 14, 'carry', 0.5, 'Into the tube, label out.'),
       ],
       flow: 'Sharpen up, the morning on the board, a check before lunch, the afternoon issue at four, pencils down.', special: 'Mrs. Abernathy rings with an idea. She always has an idea.' },
     texts: { offer: 'Iris Quoin, Quoin & Lintel. Straight lines, nothing rubbed out. Monday, nine, the Net Loft on Dock Street, top of the stairs. Bring your own pencils.',

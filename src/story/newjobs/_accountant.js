@@ -24,7 +24,7 @@ export const JOB = {
         T('check_invoice', 'Check the Invoice', 'copier', 5, 'work', 1.25, 'Against the order. They always change one number.', { unlockLevel: 2 }),
         T('month_close', 'Close the Month', 'desk', 10, 'work', 3, 'Bank, accruals, trial balance, review, lock.', { unlockLevel: 3 }),
         T('set_reserve', 'Set the Reserve', 'meet', 8, 'work', 2.5, 'What must be put by before anybody spends it.', { unlockLevel: 3 }),
-        T('file_papers', 'File the Papers', 'files', 3, 'work', 0.5, 'A paper filed is a paper found.'),
+        T('file_papers', 'File the Papers', 'files', 14, 'work', 0.5, 'A paper filed is a paper found.'),
       ],
       flow: 'Coats off and the shoebox, the morning post, the ledger before lunch, the afternoon pile, covers on.', special: 'April. Nobody speaks of April.' },
     texts: { offer: 'Agatha Penny, Penny & Co. Your sums were right and you showed your working. Monday, nine, 421 Park Street, up one flight. There is a desk with your name on it.',

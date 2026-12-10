@@ -23,7 +23,7 @@ export const JOB = {
         T('plan_route', 'Plan the Route', 'copier', 6, 'work', 1.5, 'Never the same mile twice.', { unlockLevel: 2 }),
         T('rescue_call', 'The Rescue Call', 'desk', 9, 'work', 3, 'Door shut. Do not hang up.', { unlockLevel: 3 }),
         T('family_plan', 'The Family Plan', 'meet', 10, 'work', 3, 'Five opinions, one holiday.', { unlockLevel: 3 }),
-        T('stock_brochures', 'Straighten the Brochures', 'files', 3, 'carry', 0.5, 'Islands at the top. Deserts at the bottom.'),
+        T('stock_brochures', 'Straighten the Brochures', 'files', 14, 'carry', 0.5, 'Islands at the top. Deserts at the bottom.'),
       ],
       flow: 'Brochures out, the morning walk-ins, the timetable changes before lunch, the afternoon rush, timetables shut.', special: 'The first wet Tuesday of spring. Everybody books at once.' },
     texts: { offer: 'Wren Faraway, Far & Wide! You asked where I would go. Nobody asks. Monday, nine, Market Street, the shop with the purple sign. Bring curiosity.',
