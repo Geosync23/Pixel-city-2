@@ -371,3 +371,8 @@ Doors answer to the door itself, not the mat in front. If a place sells somethin
 - The old simple shift of every job stays in the game as "classic" and can be switched back per job. Skip / Auto-work, Auto on every game and "mini-games off" still hold: nobody is ever blocked.
 - Station agent: boards the commuter train (its own interior) and checks tickets; the information desk is a lookup with reference material, not a guess.
 - 35 jobs (25 + 10 new). Full plan and contract: docs/JOBS_OVERHAUL.md.
+
+## Direction update (owner msg 289, 2026-12-10): JOBS ROUND 2
+- Every career should feel like its own game: a tutorial that explains it (first shift, and each new mechanic when a tier unlocks), good pacing, and ONLY work that belongs to the job (a gate agent announces boarding and takes tickets; no generic question-answering). Immersion first.
+- Every job has its own characters with a good amount of dialogue.
+- Ten more jobs (to 45), each in a new enterable building: repurpose buildings that cannot be entered today, never change existing buildings, expand the city where a career needs a place we do not have. Some quiet jobs with interesting hiring requirements; some office jobs where you start in a cubicle and earn your own office by promotion.
