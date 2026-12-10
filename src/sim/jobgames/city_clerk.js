@@ -243,8 +243,8 @@ const SPEC = {
     const s = h.s, t = h.tier;
     const win = () => { const f = K.pick(FORMS); return { title: 'At the window: ' + f[1].toLowerCase(), custAt: { tag: 'clerk_window' }, steps: [s('serve_window', { any: 1, game: 'counter', data: { form: f[0] } })] }; };
     const chk = title => ({ title, steps: [s('check_form', { game: 'checkform' })] }), fil = title => ({ title, steps: [s('file_away', { any: 1, game: 'file' })] });
-    /* REAL-PLAY (lane B): `counter` was 12 of 26 games: every third person at the window brings a filled form to look over instead */
-    let wn = K.irnd(0, 2); const win0 = win, winOr = () => (++wn % 3 === 0 ? { title: 'At the window: "is this filled in right?"', custAt: { tag: 'clerk_window' }, steps: [s('serve_window', { any: 1, game: 'checkform', name: 'Look the Form Over' })] } : win0());
+    /* REAL-PLAY (lane B): `counter` was 12 of 26 games: every third person at the window asks for a folder from the drawer instead */
+    let wn = K.irnd(0, 2); const win0 = win, winOr = () => (++wn % 3 === 0 ? { title: 'At the window: a copy from the drawer, please', custAt: { tag: 'clerk_window' }, steps: [s('serve_window', { any: 1, game: 'file', name: 'Find the Folder' })] } : win0());
     const num = { id: 'num', filler: 1, make: () => ({ title: 'Now serving', steps: [s('call_number')] }) };
     return [
       { id: 'open', name: 'Doors at nine', share: .12, say: 'Ms. Oyelaran: "A form is a kindness that somebody wrote down."',

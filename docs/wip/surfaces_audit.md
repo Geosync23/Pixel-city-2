@@ -59,3 +59,47 @@ FIXED by me in the pay card (`src/ui/jobs.js` `showResults`, `src/ui/jobs.css`),
 - The old pink PLAY ticket still appears in a job-games shift in story mode and opens the old play game ("Heavy to Light" at the grocery): as the overhaul doc says it should. The QA bot presses its Auto button.
 - While a test shift is forced by `debugStart`, the "NEXT" chip and the phone's "Next shift" say "Tomorrow 09:00": a test artifact, not a defect.
 - Jumping 20 hours ahead without sleep in a test ends in the clinic (passed out): the tool now walks to the next morning in 2 hour steps with the needs filled.
+
+## Round 2: the findings fixed (worker C)
+
+| # | fix | where |
+|---|---|---|
+| H1 | the name block shrinks, the pay never leaves the card (seen: Glasshouse Gardener, Fishmonger, Keeper's Assistant) | `src/ui/jobs.css` `.jb-top>div`, `.jb-pay` |
+| H2 | "Free light rail, always." | `src/story/jobs_new.js` station_agent perk |
+| H3 | the pay card's modal sits above the phone banners (z 65 over 60): a boss text can no longer cover "Promoted!"; the text stays in Messages | `src/ui/jobs.css` `.modal:has(.win.jobres)` |
+| H4 | rows now add up as read: Wages, Task bonuses (goals excluded), one "Goal: ..." row each, Tips, Paid. The tool checks wages + task bonuses + goal rows + tips = paid | `src/ui/jobs.js` `showNow` |
+| H5 | when hours x rate x multiplier is not the amount paid, the row says ", to the quarter" | same |
+| H6 | short name "Mr. Fairweather" | `src/story/newjobs/_postal_clerk.js` |
+| H7 | the row carries `venueLabel: 'Slack Water Software'`; NOT shown yet: it needs one line of the lead's, `src/sim/jobs.js:53`: `const vname = job => job.venueLabel || (...)` | `src/story/newjobs/_software_developer.js` |
+| H8 | "Tier 3 of 3: X · Senior" at level 4 (seen on the nurse ladder) | `src/sim/jobstory.js` clock-in card |
+| H9 | `storyIdle()`: a station game (real play and `debugPlay`) waits while a story beat is running, 2 minutes at most | `src/sim/_jobs_work.js` |
+| H10 | `showResults` waits until the game sheet is gone (3 s at most), then builds the card | `src/ui/jobs.js` |
+
+Re-run after: `paycard grocery_clerk` (sum ok, picture looked at), `saveload barista` (no findings), `promo nurse` L1 to L4 (no findings), `board` (pictures looked at).
+
+## Promotion pace (measured, nothing changed)
+
+How points work (`src/sim/jobs.js` endShift): a shift adds `score x share of the shift worked` (0 to 100) to the job's points; at `WORK_RULES.promotion.pointsToReachLevel[level]` points AND the next level's `requires` skills, the level goes up and the points go back to 0. Score = 45 + mood (-20..15) + 3 per skill level above the requirement (max 15) + 5 on time + up to 30 for tasks + -5..10 for the station games.
+
+Measured with `node tools/jobs_surfaces.mjs pace <job> 2` (two full bot-played shifts per level, skills only AT each level's requirement, needs kept fed, points untouched):
+
+| job | score L1 / L2 / L3 | xp per shift from the job |
+|---|---|---|
+| grocery_clerk | 95, 98 / 98, 98 / 98, 98 | handiness 139, charisma 58 |
+| barista | 95, 98 / 98, 98 / 95, 95 | charisma 139, cooking 40 |
+| librarian | 95, 98 / 95, 98 / 95, 95 | logic 150, creativity 46, charisma 0 |
+
+(xp is 1.65 x the data rate because the bot's mood is at the top; a player in an ordinary mood gets about 84 / 84 / 91 of the main skill and scores about 85 to 90.)
+
+Shifts a good player needs today: level 2 after 5 (450 points), level 3 after 12 more (1100), level 4 after 21 more (2000). At a score of 85: 6, 13, 24.
+
+Skills, as a cumulative shift count at which the job's own training reaches the requirement (top mood / ordinary mood):
+- grocery_clerk: L2 1 / 2, L3 2 / 3, L4 8 / 13: never the limit.
+- barista: L2 1 / 2, L3 4 / 6, L4 8 / 12: never the limit.
+- librarian: logic L2 1 / 2, L3 4 / 7, L4 9 / 15, but **charisma 2 for level 3 and 4 for level 4 is never trained by the job: a wall** unless the player talks to people a lot elsewhere.
+- The same wall by the data (job does not train a skill its ladder asks for): software_developer (charisma 2 at L3, 4 at L4), stagehand (fitness 3 at L3); at L4 only: line_cook (charisma 3), courier (logic 3), firefighter (charisma 3). Slow but not walled for tier 3 in an ordinary mood: observatory_guide (shift 15), aquarist and radio_dj (13), fitness_trainer (12).
+
+PROPOSAL (for tier 2 after about 5 good shifts, tier 3 after 9 to 10 more):
+1. `src/data/jobs.js` line 68: `pointsToReachLevel: [0, 450, 1100, 2000]` -> `[0, 400, 850, 1600]` (score 95: 5 / 9 / 17 shifts; score 85: 5 / 10 / 19), and the comment on line 69.
+2. Walls, `trains.xpPerHour` of the rows: librarian `+ charisma: 5` (`src/data/jobs.js`), software_developer `+ charisma: 4` (`src/story/newjobs/_software_developer.js`), stagehand `+ fitness: 5`, line_cook `+ charisma: 3`, courier `+ logic: 4`, firefighter `+ charisma: 3`. Alternative for librarian and software_developer: drop charisma from `levels[2].requires` and keep it for level 4 only.
+3. observatory_guide: `levels[2].requires.logic` 6 -> 5 (or logic 13 -> 16 an hour), so tier 3 is not held back past shift 14.

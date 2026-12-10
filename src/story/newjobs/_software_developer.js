@@ -10,7 +10,7 @@ export const JOB = {
     hoursNote: 'Monday to Friday, ten till six. Nobody ships on a Friday.',
     requires: { logic: 3 }, shifts: { days: [0, 1, 2, 3, 4], start: 10, end: 18 },
     levels: L4(['Junior Developer', 18, { logic: 3 }], ['Developer', 22, { logic: 5 }], ['Senior Developer', 27, { logic: 7, charisma: 2 }], ['Tech Lead', 31, { logic: 9, charisma: 4 }]),
-    trains: { primary: 'logic', secondary: 'creativity', xpPerHour: { logic: 15, creativity: 4 } },
+    trains: { primary: 'logic', secondary: 'creativity', xpPerHour: { logic: 15, creativity: 4, charisma: 4 } },
     uniform: 'none', workDrain: { energy: -1, fun: -1, social: 1.5, hygiene: 0 }, tips: null,
     perk: 'The good coffee machine, a duck on your monitor, and Low Water on your phone a week before the town gets it.',
     workLoop: { summary: 'Find the box that sends it the wrong way, fix it, check it, and tell the others in one line.', stations: ['dev_desk', 'dev_board', 'dev_table', 'dev_server', 'dev_coffee'], targetTasksPerHour: 2.5,

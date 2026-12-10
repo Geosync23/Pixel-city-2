@@ -65,8 +65,8 @@ export const WORK_RULES = {
   // ---- PROMOTION: each completed shift adds its score to promotion points. ----
   promotion: {
     pointsPerShift: 'score',            // 0..100
-    pointsToReachLevel: [0, 450, 1100, 2000], // points needed (since the last promotion) to reach level 1,2,3,4
-    // => level 2 after ~5-7 shifts, level 3 after another ~11-17, level 4 after another ~20-30.
+    pointsToReachLevel: [0, 400, 850, 1600], // points needed (since the last promotion) to reach level 1,2,3,4
+    // => level 2 (tier 2) after ~5 good shifts, level 3 (tier 3) after another ~9-10, level 4 (senior) after another ~17-19. Was [0, 450, 1100, 2000] (5 / 12 / 21) until 2026-12-10: the jobs overhaul's tiers are the point of a job now (owner msg 287), measured by lane C (docs/wip/surfaces_audit.md 'Promotion pace').
     alsoNeeds: 'levels[n].requires skills',
     onPromotion: { moodlet: 'promoted', bonus: 'one shift of pay at the new rate' },
   },
@@ -152,7 +152,7 @@ export const JOBS = [
       { level: 3, title: 'Sous Chef', hourly: 20, requires: { cooking: 6 } },
       { level: 4, title: 'Head Chef', hourly: 26, requires: { cooking: 8, charisma: 3 } },
     ],
-    trains: { primary: 'cooking', secondary: null, xpPerHour: { cooking: 18 } },
+    trains: { primary: 'cooking', secondary: null, xpPerHour: { cooking: 18, charisma: 3 } },
     uniform: 'cook',
     workDrain: { energy: -2, fun: -1, social: 2, hygiene: -3 },
     tips: { perShift: [4, 10] },
@@ -216,7 +216,7 @@ export const JOBS = [
       { level: 3, title: 'Express Courier', hourly: 17, requires: { fitness: 4 } },
       { level: 4, title: 'Route Captain', hourly: 21, requires: { fitness: 6, logic: 3 } },
     ],
-    trains: { primary: 'fitness', secondary: null, xpPerHour: { fitness: 16 } },
+    trains: { primary: 'fitness', secondary: null, xpPerHour: { fitness: 16, logic: 4 } },
     uniform: 'courier',
     workDrain: { energy: -2.5, fun: 0.5, social: 2, hygiene: -3, fitnessPerHour: 1 },
     tips: { perShift: [5, 15] },
@@ -279,7 +279,7 @@ export const JOBS = [
       { level: 3, title: 'Librarian', hourly: 20, requires: { logic: 5, charisma: 2 } },
       { level: 4, title: 'Head Librarian', hourly: 26, requires: { logic: 7, charisma: 4 } },
     ],
-    trains: { primary: 'logic', secondary: 'creativity', xpPerHour: { logic: 13, creativity: 4 } },
+    trains: { primary: 'logic', secondary: 'creativity', xpPerHour: { logic: 13, creativity: 4, charisma: 5 } },
     uniform: 'librarian',
     workDrain: { energy: -0.5, fun: -0.5, social: 2, hygiene: 0 },
     tips: null,

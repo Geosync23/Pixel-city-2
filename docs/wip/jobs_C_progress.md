@@ -78,3 +78,12 @@
 
 - Tool: `tools/jobs_surfaces.mjs` (scenarios board, apply, clockin, promo, paycard, classic, saveload, auto, beat). Findings and coverage: `docs/wip/surfaces_audit.md`.
 - Fixed by me outside the job files: pay card (`src/ui/jobs.js` showResults: senior line at level 4, no classic "new:" names on a job-games shift; `src/ui/jobs.css`: right-hand value of a row never wraps); `_cinema_projectionist.js` Lottie's surname (Marlowe, not Vance).
+
+## Round after the surfaces QA (fixes + tuning)
+
+- H1-H10: see `docs/wip/surfaces_audit.md` "Round 2". H7 waits for one line in `src/sim/jobs.js:53`.
+- Patience: x2.2 in librarian, aquarist, observatory_guide, city_clerk; museum_guide x2.4 (110 / 130 / 110); nurse x1.5 (180 / 165 / 135: lane B's later measure asked for "+20 %", the lead for x2.2).
+- Every last phase of the 11 jobs has a filler ticket (`id: 'endf'`), so the HUD is not empty while the last minutes run out.
+- Rebalance (lane B, docs/wip/realplay_findings.md): reporter telephone tickets take turns (picture, brief, fact check) and come more often, the last must is a picture: headline 4 of 15 games at L3 (was 8 to 10); software_developer every second bug ticket is a check or a review: bug 4 of 19 at L2 (was 11 of 23); city_clerk every third window customer asks for a folder: counter 7, file 7, checkform 6 of 25; observatory_guide has late-arrival tickets: 17 games at L2 (was 15) and its shift now passes the check tool.
+- Closing lines: `withBye(SPEC, BYE)` in `_librarian_base.js`; every one of the 82 games has a good and a poor line from the cast (under 80 characters), written to the caption when the game is done. Seen in the browser for nurse chart, librarian returns, cinema thread.
+- Checks: `--noshift` ALL PASS for the 11 jobs (after the closing lines); bot shifts ALL PASS: nurse L3, librarian L3, teacher L3, city_clerk L3, reporter L2 + L3, software_developer L2, observatory_guide L2.

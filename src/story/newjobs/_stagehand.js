@@ -10,7 +10,7 @@ export const JOB = {
     hoursNote: 'Wednesday to Sunday, four in the afternoon till eleven.',
     requires: { handiness: 2 }, shifts: { days: [2, 3, 4, 5, 6], start: 16, end: 23 },
     levels: L4(['Runner', 14, { handiness: 2 }], ['Stagehand', 17, { handiness: 3 }], ['Flyman', 21, { handiness: 5, fitness: 3 }], ['Deputy Stage Manager', 28, { handiness: 6, fitness: 3, logic: 4 }]),
-    trains: { primary: 'handiness', secondary: 'logic', xpPerHour: { handiness: 11, logic: 6 } },
+    trains: { primary: 'handiness', secondary: 'logic', xpPerHour: { handiness: 11, logic: 6, fitness: 5 } },
     uniform: 'blacks', workDrain: { energy: -2, fun: 0.5, social: 2, hygiene: -1, fitnessPerHour: 0.4 }, tips: null,
     perk: 'You hear every concert from the wings, for nothing, standing next to the harp.',
     workLoop: { summary: 'Set it, cue it, strike it, and never be seen.', stations: ['stage_chairs', 'fly_rail', 'prompt_corner', 'stage_piano', 'podium'], targetTasksPerHour: 3,
