@@ -128,3 +128,6 @@ The owner asked whether the project can still be moved across accounts from the 
 - Team: the owner gave 3 Fable workers for this project. Lanes by kind of place (food / transport / public service) so each worker stays in one vocabulary; one file per job so nobody collides; workers test against the source tree with a bot that only loads their job file (another worker's half-written file cannot break their run) and never build or commit.
 - I wrote the grocery clerk myself first: it is the owner's own example and it proved the contract before nine more jobs were written against it.
 - Read "you and 2 other Fable workers ... let's make it 3 ... you and 3 workers total" as three workers plus this session.
+
+## 2026-12-10: promotion pace
+Decided without asking (msg 287: 'You don't need to consult me'): pointsToReachLevel [0,450,1100,2000] -> [0,400,850,1600] and extra skill training in six jobs, because lane C measured 5 / 12 / 21 good shifts per level and found ladders that demand a skill the job never trains. Reported to the owner in the Stage 140 note; the old numbers are in the comment in src/data/jobs.js if he wants them back.
