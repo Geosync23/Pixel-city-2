@@ -9,6 +9,7 @@
 // guard, flicking out, not in. Tier 3 (Stylist) adds COLOR (mix parts from three tubes until the bowl matches the swatch) and the BENCH: you decide who sits in whose
 // chair, Pops's, Renee's or your own. The set piece people remember: a full consult, cut and reveal in the mirror on your oldest friend, who said "don't go mad".
 import { K } from '../_jobkit.js';
+import { quicker } from './_station_agent_kit.js';
 import { base as base0, NO, tap, mid, sweep, bigFace } from './_barista_base.js';
 const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Pops: "Take your time. But not all of his."' });   /* the closing line when a game runs out of time */
 
@@ -194,7 +195,7 @@ const SPEC = {
       : { title: 'A customer for Pops', custAt: CHAIR, steps: [s('shampoo', { game: 'shampoo' }), s('mirror', { name: 'Hold the Mirror for Pops', game: 'mirror' }), s('ring_up', { game: 'till', custLeave: 1 })] });
     const tk = (a, b, max) => ({ id: 'cust', every: [a, b], first: 2, max, patience: 150, make: cust });
     const floor = { id: 'floor', every: [34, 46], first: 16, max: 1, make: () => ({ title: 'Hair on the floor', steps: [s('sweep', { game: 'sweep' })] }) };
-    const wash = { id: 'wash', tier: 2, every: [30, 40], first: 10, max: 1, patience: 140, make: () => ({ title: 'Renee\'s customer needs a wash', custAt: CHAIR, steps: [s('shampoo', { game: 'shampoo' }), s('hot_towel', { custLeave: 1 })] }) };
+    const wash = { id: 'wash', tier: 2, every: [22, 30], first: 6, max: 1, patience: 150, make: () => ({ title: 'Renee\'s customer needs a wash', custAt: CHAIR, steps: [s('shampoo', { game: 'shampoo' }), s('mirror', { name: 'Hold the Mirror for Renee', game: 'mirror', custLeave: 1 })] }) };
     const dye = { id: 'dye', tier: 3, every: [40, 55], first: 12, max: 1, patience: 145, make: () => ({ title: 'A color, by appointment', custAt: CHAIR, steps: [s('color', { game: 'color' }), s('ring_up', { game: 'till', custLeave: 1 })] }) };
     const towels = { id: 'towels', filler: 1, make: () => ({ title: 'An empty chair', steps: [s('hot_towel', { any: 1, name: 'Fold the Towels' })] }) };
     return [
@@ -204,9 +205,9 @@ const SPEC = {
       { id: 'build', name: 'Morning regulars', share: .22, say: 'Deacon Mills: "Hot towel first. A man ought to be warm before he is improved."', stream: [tk(20, 28, 1), floor, wash, towels] },
       { id: 'rush', name: 'The lunch hour', share: .26, say: 'Renee: "Bench is full. Every man in Old Town has remembered he has hair."', must: [
         { id: 'bench', tier: 3, par: true, make: () => ({ title: 'The bench is full', steps: [s('bench', { game: 'bench' })] }) },
-        { id: 'kit', tier: 2, par: true, make: () => ({ title: 'Kit wants a trim. "Don\'t go mad."', custAt: CHAIR, steps: [s('consult', { game: 'consult', data: { say: 'JUST A TRIM. DON\'T GO MAD.', who: 618 } }), s('the_cut', { game: 'cut' }), s('mirror', { name: 'The Reveal', game: 'mirror', data: { who: 618 }, custLeave: 1 })] }) }], stream: [tk(13, 18, 2), floor, dye] },
+        { id: 'kit', tier: 2, par: true, make: () => ({ title: 'Kit wants a trim. "Don\'t go mad."', custAt: CHAIR, steps: [s('consult', { game: 'consult', data: { say: 'JUST A TRIM. DON\'T GO MAD.', who: 618 } }), s('the_cut', { game: 'cut' }), s('mirror', { name: 'The Reveal', game: 'mirror', data: { who: 618 }, custLeave: 1 })] }) }], stream: [tk(13, 18, 2), floor, wash, dye] },
       { id: 'lull', name: 'Mr. Sethi\'s hour', share: .2, say: 'Mr. Sethi: "I do not need a haircut. I need a witness. And your queen is hanging, Clarence."', must: [
-        { id: 'sethi', par: true, make: () => ({ title: 'Mr. Sethi: a sixteenth of an inch', custAt: CHAIR, steps: [s('mirror', { name: 'Show Him the Sixteenth', game: 'mirror' }), s('ring_up', { game: 'till', custLeave: 1 })] }) }], stream: [tk(24, 32, 1), floor, dye, towels] },
+        { id: 'sethi', par: true, make: () => ({ title: 'Mr. Sethi: a sixteenth of an inch', custAt: CHAIR, steps: [s('mirror', { name: 'Show Him the Sixteenth', game: 'mirror' }), s('ring_up', { game: 'till', custLeave: 1 })] }) }], stream: [tk(24, 32, 1), floor, wash, dye, towels] },
       { id: 'close', name: 'Closing', share: .2, say: 'Pops: "Sweep toward the door. Then we count what the day thought of us."', must: [
         { id: 'sweep', make: () => ({ title: 'The last sweep', steps: [s('sweep', { name: 'Sweep Toward the Door', game: 'sweep' })] }) },
         { id: 'till', make: () => ({ title: 'Ring off the till', steps: [s('ring_up', { name: 'The Last Ticket', game: 'till' })] }) }], stream: [towels] }];
@@ -224,4 +225,4 @@ const SPEC = {
   pace: 4,
 };
 export const order = 142;
-export function init(G) { G.jobGames.register(SPEC); }
+export function init(G) { G.jobGames.register(quicker(SPEC, G, { the_cut: 5, shampoo: 2, sweep: 1, ring_up: 1, hot_towel: 1 })); }   /* real-play QA: more (and more varied) games in a shift */

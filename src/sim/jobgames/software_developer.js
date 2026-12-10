@@ -200,20 +200,22 @@ const SPEC = {
   shift: (level, h) => {
     const s = h.s, t = h.tier; let coffee = false;
     const bugT = title => ({ title, steps: [s('fix_bug', { game: 'bug' })] }), chk = title => ({ title, steps: [s('pass_check', { game: 'pipe' })] }), up = title => ({ title, steps: [s('standup', { game: 'standup' })] });
+    /* REAL-PLAY (lane B): `bug` was 11 of 23 games: every second bug ticket is now a check to make pass (tier 1) or a review (from tier 2) */
+    let bn = K.irnd(0, 1); const bugT0 = bugT, bugOr = title => (++bn % 2 ? bugT0(title) : t >= 2 ? { title: K.pick(['Toby asks for a review', 'A review before lunch', 'Ingrid wants a second pair of eyes']), steps: [s('review', { game: 'review' })] } : chk(K.pick(['A check went red', 'The timetable check fails'])));
     const cof = { id: 'coffee', filler: 1, when: () => !coffee, make: () => { coffee = true; return { title: 'The good coffee', steps: [s('coffee')] }; } }, srv = { id: 'srv', filler: 1, make: () => ({ title: 'The server hums', steps: [s('server', { name: 'Listen to the Server' })] }) };
     return [
       { id: 'open', name: 'Stand-up', share: .1, say: 'Ravi: "Stand-up is one line each. I have a bell. I am not afraid to use the bell."',
         must: [{ id: 'up', make: () => up('Stand-up at the board') }, { id: 'red', make: () => chk('The check is red from last night') }] },
       { id: 'bugs', name: 'Morning bugs', share: .28, say: 'Toby: "I have named it haddock. It haddocks the timetable. You will see."',
         must: [{ id: 'hunt', tier: 2, par: true, make: () => ({ title: 'It worked on Monday', steps: [s('bisect', { game: 'bisect' })] }) }],
-        stream: [{ id: 'bug', every: [34, 44], first: 2, make: () => bugT(K.pick(['A bug in haddock', 'Sunday shows no ferries', 'The tide is in the wrong bin'])) }, { id: 'chk', every: [48, 60], first: 24, make: () => chk('A check for the new timetable') }, cof, srv] },
+        stream: [{ id: 'bug', every: [34, 44], first: 2, make: () => bugOr(K.pick(['A bug in haddock', 'Sunday shows no ferries', 'The tide is in the wrong bin'])) }, { id: 'chk', every: [48, 60], first: 24, make: () => chk('A check for the new timetable') }, cof, srv] },
       { id: 'lull', name: 'After lunch', share: .2, say: 'Ingrid: "I turned the phone sideways and it fell over. The app, not the phone."',
         must: [t >= 2 ? { id: 'rev', par: true, make: () => ({ title: 'Review Toby\'s change', steps: [s('review', { game: 'review' })] }) } : { id: 'snow', par: true, make: () => chk('A check for the snow timetable') },
           { id: 'root', tier: 3, par: true, make: () => ({ title: 'Three reports, one cause', steps: [s('root_cause', { game: 'rootcause' })] }) }],
-        stream: [{ id: 'bug', every: [44, 56], first: 25, make: () => bugT('A small bug, found by Ingrid') }, cof, srv] },
+        stream: [{ id: 'bug', every: [44, 56], first: 25, make: () => bugOr('A small bug, found by Ingrid') }, cof, srv] },
       { id: 'rush', name: 'The release', share: .27, say: 'Ravi: "Make it work, then make it right. And nobody ships on a Friday."',
-        must: [t >= 3 ? { id: 'launch', par: true, make: () => ({ title: 'The launch', steps: [s('launch', { game: 'launch' })] }) } : { id: 'last', par: true, make: () => bugT('One bug stands between us and the release') }],
-        stream: [{ id: 'bug', every: [24, 32], first: 12, make: () => bugT('A bug from the support box') }, { id: 'chk', every: [34, 44], first: 20, make: () => chk('The release check is red') }, srv] },
+        must: [t >= 3 ? { id: 'launch', par: true, make: () => ({ title: 'The launch', steps: [s('launch', { game: 'launch' })] }) } : { id: 'last', par: true, make: () => bugOr('One bug stands between us and the release') }],
+        stream: [{ id: 'bug', every: [24, 32], first: 12, make: () => bugOr('A bug from the support box') }, { id: 'chk', every: [34, 44], first: 20, make: () => chk('The release check is red') }, srv] },
       { id: 'close', name: 'Green before home', share: .15, say: 'Ravi: "If you make it red, you make it green again before you go home."',
         must: [{ id: 'green', make: () => chk('Make it green before home') }, { id: 'line', make: () => up('One line for tomorrow') }],
         stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'The server hums', steps: [s('server', { name: 'Listen to the Server' })] }) }] },

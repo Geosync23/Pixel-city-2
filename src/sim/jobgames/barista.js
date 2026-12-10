@@ -9,6 +9,7 @@
 // first). Tier 3 (Shift lead) adds dialing in the grinder (test shots, read the seconds, find the notch) and the order sheet (stock, use per day, delivery days and the
 // forecast note: decide what Bean & Gone buys). The set piece people remember: The 8:15, three cups deep, and a swan that looks like a boot.
 import { K } from '../_jobkit.js';
+import { quicker } from './_station_agent_kit.js';
 import { base as base0, NO, tap, mid, sweep, bigFace } from './_barista_base.js';
 const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Marlow: "The queue saw that. Quicker next time."' });   /* the closing line when a game runs out of time */
 
@@ -271,7 +272,8 @@ const SPEC = {
         { id: 'test', make: () => ({ title: 'Wake the Duchess', steps: [s('make_drink', { name: 'Pull a Test Shot', game: 'pull', data: { shotN: 1, test: 1 } })] }) },
         { id: 'case', make: () => ({ title: 'Fill the pastry case', steps: [s('stock_case', { game: 'pastry', data: { fill: 1 } })] }) }] },
       { id: 'build', name: 'First regulars', share: .2, say: 'Marlow: "Doors. Warm the cup. If the cup is cold the coffee has already lost."', stream: [
-        { id: 'order', every: [9, 13], first: 1, max: 2, patience: 120, make: drink(false) }, { id: 'usual', every: [14, 20], first: 10, limit: 1, patience: 130, make: usual }, wipe] },
+        { id: 'order', every: [9, 13], first: 1, max: 2, patience: 120, make: drink(false) }, { id: 'usual', every: [14, 20], first: 10, limit: 1, patience: 130, make: usual },
+        { id: 'pastry', every: [16, 22], first: 6, max: 1, patience: 120, make: pastry }, { id: 'here', tier: 2, every: [22, 30], first: 14, max: 1, patience: 130, make: forHere }, wipe] },
       { id: 'rush', name: 'The 8:15', share: .28, say: 'Tobi: "The 8:15 is in. They are ALL looking at their watches."', stream: [
         { id: 'order', every: [4, 7], first: 0, max: 3, patience: 110, make: drink(true) }, cups, { id: 'pastry', every: [14, 20], first: 6, max: 1, patience: 110, make: pastry }] },
       { id: 'lull', name: 'Mid-morning lull', share: .22, say: 'Suki: "It has gone quiet. Do not look at my screen."', stream: [
@@ -294,4 +296,4 @@ const SPEC = {
     { id: 'sheet', tier: 3, text: 'An order sheet Marlow does not correct', bonus: 5, test: s => s.best('sheet') >= .85 }],
 };
 export const order = 126;
-export function init(G) { G.jobGames.register(SPEC); }
+export function init(G) { G.jobGames.register(quicker(SPEC, G, { take_order: 1, make_drink: 2, plate_pastry: 1, serve: 1, wipe_tables: 2 })); }   /* real-play QA: more (and more varied) games in a shift */

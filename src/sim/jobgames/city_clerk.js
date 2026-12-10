@@ -243,19 +243,21 @@ const SPEC = {
     const s = h.s, t = h.tier;
     const win = () => { const f = K.pick(FORMS); return { title: 'At the window: ' + f[1].toLowerCase(), custAt: { tag: 'clerk_window' }, steps: [s('serve_window', { any: 1, game: 'counter', data: { form: f[0] } })] }; };
     const chk = title => ({ title, steps: [s('check_form', { game: 'checkform' })] }), fil = title => ({ title, steps: [s('file_away', { any: 1, game: 'file' })] });
+    /* REAL-PLAY (lane B): `counter` was 12 of 26 games: every third person at the window brings a filled form to look over instead */
+    let wn = K.irnd(0, 2); const win0 = win, winOr = () => (++wn % 3 === 0 ? { title: 'At the window: "is this filled in right?"', custAt: { tag: 'clerk_window' }, steps: [s('serve_window', { any: 1, game: 'checkform', name: 'Look the Form Over' })] } : win0());
     const num = { id: 'num', filler: 1, make: () => ({ title: 'Now serving', steps: [s('call_number')] }) };
     return [
       { id: 'open', name: 'Doors at nine', share: .12, say: 'Ms. Oyelaran: "A form is a kindness that somebody wrote down."',
         must: [{ id: 'tray', make: () => chk('The overnight tray') }, { id: 'file', make: () => fil('Yesterday\'s permits') }] },
       { id: 'queue', name: 'The morning queue', share: .26, say: 'Tilly: "Number forty-one! Forty-one? Going once."',
         must: [{ id: 'deed', tier: 2, par: true, make: () => ({ title: 'A deed, from half an address', steps: [s('find_record', { any: 1, game: 'records' })] }) }],
-        stream: [{ id: 'win', every: [16, 22], first: 2, max: 2, patience: 110, make: win }, { id: 'chk', every: [34, 44], first: 18, make: () => chk('A form left on the table') }, num] },
+        stream: [{ id: 'win', every: [16, 22], first: 2, max: 2, patience: 110, make: winOr }, { id: 'chk', every: [34, 44], first: 18, make: () => chk('A form left on the table') }, num] },
       { id: 'lull', name: 'The filing hour', share: .2, say: 'Desmond: "Somebody filed 1987 under 1978. I found it in four minutes. I timed myself."',
         must: [{ id: 'file', par: true, make: () => fil('The morning\'s folders') }, { id: 'vote', tier: 2, par: true, make: () => ({ title: 'Tuesday\'s council votes', steps: [s('take_minutes', { game: 'minutes' })] }) }, { id: 'board', tier: 3, par: true, make: () => ({ title: 'The notice board is full', steps: [s('post_notice', { game: 'notice' })] }) }],
-        stream: [{ id: 'win', every: [34, 44], first: 20, max: 1, patience: 130, make: win }, t < 3 && { id: 'pin', filler: 1, make: () => ({ title: 'A notice to pin up', steps: [s('post_notice', { name: 'Pin Up a Notice' })] }) }, num].filter(Boolean) },
+        stream: [{ id: 'win', every: [34, 44], first: 20, max: 1, patience: 130, make: winOr }, t < 3 && { id: 'pin', filler: 1, make: () => ({ title: 'A notice to pin up', steps: [s('post_notice', { name: 'Pin Up a Notice' })] }) }, num].filter(Boolean) },
       { id: 'after', name: 'The afternoon', share: .22, say: 'Ms. Oyelaran: "Read the box they left empty first. That is where the story is."',
         must: [{ id: 'clash', tier: 3, par: true, make: () => ({ title: 'Two permits, one street', steps: [s('permit_clash', { any: 1, game: 'clash' })] }) }],
-        stream: [{ id: 'win', every: [14, 19], first: 2, max: 2, patience: 100, make: win }, { id: 'chk', every: [30, 40], first: 12, make: () => chk('Check it before they queue again') }, num] },
+        stream: [{ id: 'win', every: [14, 19], first: 2, max: 2, patience: 100, make: winOr }, { id: 'chk', every: [30, 40], first: 12, make: () => chk('Check it before they queue again') }, num] },
       { id: 'rush', name: 'Five to five', share: .2, say: 'Ms. Oyelaran: "We shut at five. Not five past. Five past is how it starts."',
         must: [{ id: 'five', make: () => ({ title: 'Five to five: the queue is at the door', steps: [s('five_to_five', { any: 1, game: 'rush' })] }) }, { id: 'last', make: () => fil('The last folder of the day') }],
         stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'Blinds down, stamps away', steps: [s('call_number', { name: 'Tidy the Counter' })] }) }] },

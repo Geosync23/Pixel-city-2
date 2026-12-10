@@ -205,7 +205,11 @@ const SPEC = {
   shift: (level, h) => {
     const s = h.s, t = h.tier;
     const one = (id, task, game, title, o, so) => Object.assign({ id, make: () => ({ title: typeof title === 'function' ? title() : title, steps: [s(task, Object.assign({ game, any: 1 }, so))] }) }, o);
-    const fill = { id: 'fill', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1); return n % 4 === 0 ? { title: 'The radio wants the weather', steps: [s('chalk_board'), s('weather_report')] } : n % 4 === 1 ? { title: 'Lights off the point', steps: [s('log_ships', { game: 'ships' })] } : n % 4 === 2 ? { title: 'Chalk up the ship board', steps: [s('chalk_board')] } : { title: 'The weight is nearly down', steps: [s('wind_clockwork', { game: 'wind' })] }; } };
+    const fill = { id: 'fill', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1) % 6;   /* six in turn, so no game crowds the watch */
+      return n === 1 ? { title: 'Lights off the point', steps: [s('log_ships', { game: 'ships' })] } : n === 2 ? { title: 'Chalk up the ship board', steps: [s('chalk_board')] }
+        : n === 3 ? (t >= 2 ? { title: 'A bank of fog off the point', steps: [s('fog_signal', { game: 'fog', any: 1 })] } : { title: 'The weight is nearly down', steps: [s('wind_clockwork', { game: 'wind' })] })
+        : n === 4 ? { title: 'The radio wants the weather', steps: [s('chalk_board'), s('weather_report')] } : n === 5 ? (t >= 2 ? { title: 'A hoist from a passing ship', steps: [s('answer_flags', { game: 'flags', any: 1 })] } : { title: 'Something inbound, slowly', steps: [s('log_ships', { game: 'ships' })] })
+        : { title: 'The weight is nearly down', steps: [s('wind_clockwork', { game: 'wind' })] }; } };
     return [
       { id: 'open', name: 'Dusk', share: .15, say: 'Silas: "You are punctual. Good. Forty turns. Then the lamp. Then we watch."', must: [one('wind', 'wind_clockwork', 'wind', 'Wind the clockwork'), { id: 'light', make: () => ({ title: 'Light the lamp before the sun goes', steps: [s('light_up', { run: lightUp, as: 'lighting' })] }) }] },
       { id: 'build', name: 'Evening traffic', share: .22, say: 'Silas: "Red over white: fishing. White over red: pilot. You will dream of them."', stream: [

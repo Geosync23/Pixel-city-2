@@ -58,3 +58,12 @@ export function closing(SPEC, B) {
       return game; }; });
   return SPEC;
 }
+
+/* quicker(SPEC, GG, { taskId: minutes }): the same task rows with fewer shift-clock minutes for this SPEC only (a station game step already costs GAME_MIN_STREAM on top), so a shift of short
+   games holds more of them. Read lazily: the job row is not there yet when the SPEC is made. */
+export function quicker(SPEC, GG, m) {
+  const prev = SPEC.tasks || []; let c = null;
+  Object.defineProperty(SPEC, 'tasks', { configurable: true, enumerable: true, get() { if (c) return c; let job = null; try { job = GG.jobs && GG.jobs.job(SPEC.job); } catch (e) { job = null; } if (!job || !job.workLoop) return prev;
+    c = prev.map(t => (m[t.id] !== undefined ? Object.assign({}, t, { minutes: m[t.id] }) : t)).concat(job.workLoop.tasks.filter(t => m[t.id] !== undefined && !prev.some(q => q.id === t.id)).map(t => Object.assign({}, t, { minutes: m[t.id] }))); return c; } });
+  return SPEC;
+}

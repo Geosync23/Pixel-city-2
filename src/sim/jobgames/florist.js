@@ -10,6 +10,7 @@
 // nothing is left on the bench (ORDERS), and build the wedding centerpieces to match the sample from memory (CENTERPIECE). The set piece people remember: the wedding
 // at City Hall, out of the white bucket that nobody touches.
 import { K } from '../_jobkit.js';
+import { quicker } from './_station_agent_kit.js';
 import { base as base0, NO, tap, mid } from './_barista_base.js';
 const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Pet: "The flowers will not wait. Nor will Hank."' });   /* the closing line when a game runs out of time */
 
@@ -202,16 +203,17 @@ const SPEC = {
     const boxes = { id: 'boxes', every: [30, 42], first: 14, max: 1, make: () => ({ title: 'More boxes at the gate', steps: [s('condition', { any: 1, game: 'condition' })] }) };
     const van = id => ({ id, par: true, make: () => ({ title: 'Hank is at the gate', steps: T3 >= 2 ? [s('load_van', { game: 'van' })] : [s('cooler', { name: 'Fetch the Orders', game: 'cooler', carry: 'box' }), s('load_van')] }) });
     const water = { id: 'water', filler: 1, make: () => ({ title: 'A quiet bench', steps: [s('condition', { any: 1, name: 'Change the Water', game: 'condition' })] }) };
+    const stock = { id: 'stock', every: [34, 46], first: 8, max: 1, make: () => ({ title: 'A gap in the cooler', steps: [s('cooler', { name: 'Face Up the Cooler', game: 'cooler' })] }) };
     const ord = (a, b) => ({ id: 'order', every: [a, b], first: 3, max: 2, patience: 155, make: order(null) });
     return [
       { id: 'open', name: 'The morning boxes', share: .18, say: 'Pet: "On the slant. Under water. I am cold till nine, and so is the water."', must: [
         { id: 'cond', make: () => ({ title: 'The morning boxes', steps: [s('condition', { any: 1, game: 'condition' })] }) },
         { id: 'cool', make: () => ({ title: 'Oldest to the front', steps: [s('cooler', { game: 'cooler' })] }) },
         { id: 'book', tier: 3, make: () => ({ title: 'Today\'s order book', steps: [s('order_book', { game: 'orders' })] }) }] },
-      { id: 'build', name: 'The shop opens', share: .2, say: 'Wendell: "The doors are open. The tour stops at every house. That is not slow."', stream: [ord(18, 26), boxes, water] },
+      { id: 'build', name: 'The shop opens', share: .2, say: 'Wendell: "The doors are open. The tour stops at every house. That is not slow."', stream: [ord(18, 26), boxes, stock, water] },
       { id: 'rush', name: 'The ten o\'clock van', share: .24, say: 'Hank: "Petunia is running. She does not like to idle. Neither do I."', must: [van('van1'),
-        { id: 'wed', tier: 3, par: true, make: () => ({ title: 'The wedding at City Hall', steps: [s('arrange', { name: 'The Bride\'s Bouquet', game: 'arrange', data: { brief: 'THE BRIDE' } }), s('centerpieces', { game: 'centerpiece' })] }) }], stream: [ord(12, 17)] },
-      { id: 'lull', name: 'A quiet bench', share: .18, say: 'Mr. Babbage: "Is it the first Friday? It is not? I simply like it in here."', must: [{ id: 'bab', par: true, make: order('MR. BABBAGE\'S WIFE') }], stream: [ord(22, 30), boxes, water] },
+        { id: 'wed', tier: 3, par: true, make: () => ({ title: 'The wedding at City Hall', steps: [s('arrange', { name: 'The Bride\'s Bouquet', game: 'arrange', data: { brief: 'THE BRIDE' } }), s('centerpieces', { game: 'centerpiece' })] }) }], stream: [ord(14, 19), stock, boxes] },
+      { id: 'lull', name: 'A quiet bench', share: .18, say: 'Mr. Babbage: "Is it the first Friday? It is not? I simply like it in here."', must: [{ id: 'bab', par: true, make: order('MR. BABBAGE\'S WIFE') }], stream: [ord(22, 30), stock, boxes, water] },
       { id: 'close', name: 'Second van and close', share: .2, say: 'Pet: "Half past twelve. Whatever is not on the van is ours to look at all weekend."', must: [van('van2'),
         { id: 'cool2', make: () => ({ title: 'Close the cooler', steps: [s('cooler', { name: 'Rotate for Tomorrow', game: 'cooler' })] }) }], stream: [water] }];
   },
@@ -228,4 +230,4 @@ const SPEC = {
   pace: 4,
 };
 export const order = 141;
-export function init(G) { G.jobGames.register(SPEC); }
+export function init(G) { G.jobGames.register(quicker(SPEC, G, { arrange: 4, condition: 2, cooler: 1, wrap: 1, load_van: 1 })); }   /* real-play QA: more (and more varied) games in a shift */

@@ -247,20 +247,25 @@ const SPEC = {
     const s = h.s, t = h.tier, si = K.irnd(0, STORIES.length - 1), st = STORIES[si], d = { story: si }, other = () => ({ story: (si + K.irnd(1, STORIES.length - 1)) % STORIES.length });
     const brief = (title, file) => ({ title, steps: [s('brief', { game: 'headline', data: other() }), file && s('file', { name: 'Hand It to Max' })] });
     const pic = title => ({ title, steps: [s('crop_photo', { game: 'crop', data: other() }), s('file', { name: 'Show It to Max' })] });
+    /* REAL-PLAY (lane B): the headline was 10 of 15 games. The telephone tickets now take turns: a picture, a brief, and from tier 2 a fact to check in the morgue */
+    let pn = K.irnd(0, 2); const phone = () => { pn++; const k = t >= 2 ? pn % 3 : pn % 2;
+      return k === 0 ? pic(K.pick(['Lev has a picture for page five', 'A picture for the late page', 'A reader sent a photograph']))
+        : k === 1 ? brief(K.pick(['150 words from the telephone', 'Edwina has a line for you', 'A late brief']), true)
+          : { title: K.pick(['Mr. Quill doubts a date', 'A name to check before print', 'Is that street spelled right?']), steps: [s('morgue', { game: 'facts', data: other(), name: 'Check It in the Morgue' })] }; };
     const field = async ctx => { const a = await ctx.play('interview', { data: d }); if (a === null || a === undefined) return null; const b = await ctx.play('crop', { data: d }); return b === null || b === undefined ? a : (a + b) / 2; };
     return [
       { id: 'open', name: 'Morning conference', share: .12, say: 'Max: "Who cares? I\'m asking. It\'s the question."',
         must: [{ id: 'brief', make: () => brief('An overnight brief from the telephone') }, { id: 'pic', make: () => ({ title: 'Lev left a picture on your desk', steps: [s('crop_photo', { game: 'crop', data: other() })] }) }] },
       { id: 'out', name: 'Out on the story', share: .28, say: 'Max: "Go and stand in the place. You can\'t telephone a street."',
         must: [{ id: 'story', make: () => ({ title: 'Assignment: ' + st.slug, steps: [s('take_assignment'), s('go_and_look', { name: 'Go to ' + st.place.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()), run: field, as: 'field', data: d }), t >= 2 && s('morgue', { game: 'facts', name: 'Check It in the Morgue' })] }) }],
-        stream: [{ id: 'phone', every: [60, 80], first: 75, make: () => brief('150 words from the telephone', true) }, { id: 'tidy', filler: 1, make: () => ({ title: 'Between stories', steps: [s('write_it', { name: 'Check Every Name' })] }) }] },
+        stream: [{ id: 'phone', every: [40, 55], first: 35, make: phone }, { id: 'tidy', filler: 1, make: () => ({ title: 'Between stories', steps: [s('write_it', { name: 'Check Every Name' })] }) }] },
       { id: 'lull', name: 'At the desk', share: .2, say: 'Mr. Quill: "I am writing nine hundred words about a soup. Do not speak to me. It is a serious soup."',
         must: [t >= 2 ? { id: 'write', make: () => ({ title: 'Write it: ' + st.slug, steps: [s('write_it', { game: 'pyramid', data: d })] }) } : { id: 'write', make: () => ({ title: 'A headline for ' + st.slug, steps: [s('write_it', { game: 'headline', data: d, name: 'Write the Headline' })] }) }],
-        stream: [{ id: 'phone', every: [50, 65], first: 30, make: () => (Math.random() < .5 ? pic('Lev has a picture for page five') : brief('Edwina has a line for you', true)) }, { id: 'tidy', filler: 1, make: () => ({ title: 'A quiet newsroom', steps: [s('write_it', { name: 'Check Every Name' })] }) }] },
+        stream: [{ id: 'phone', every: [38, 50], first: 20, make: phone }, { id: 'tidy', filler: 1, make: () => ({ title: 'A quiet newsroom', steps: [s('write_it', { name: 'Check Every Name' })] }) }] },
       { id: 'rush', name: 'The five o\'clock deadline', share: .25, say: 'Max: "Your first line is your last chance. Nobody reads a second line out of politeness."',
         must: [t >= 2 ? { id: 'head', par: true, make: () => ({ title: 'The headline has to fit', steps: [s('brief', { game: 'headline', data: d, name: 'Fit the Headline' }), s('file')] }) } : { id: 'pic', par: true, make: () => ({ title: 'Lev\'s picture for your story', steps: [s('crop_photo', { game: 'crop', data: d }), s('file')] }) },
           { id: 'cut', tier: 3, par: true, make: () => ({ title: 'Twelve lines over', steps: [s('cut_copy', { game: 'cut' })] }) }],
-        stream: [{ id: 'phone', every: [32, 42], first: 20, make: () => (Math.random() < .5 ? pic('A picture for the late page') : brief('A late brief', true)) }, { id: 'tidy', filler: 1, make: () => ({ title: 'Waiting on the proof', steps: [s('write_it', { name: 'Read It Once More' })] }) }] },
+        stream: [{ id: 'phone', every: [32, 42], first: 20, make: phone }, { id: 'tidy', filler: 1, make: () => ({ title: 'Waiting on the proof', steps: [s('write_it', { name: 'Read It Once More' })] }) }] },
       { id: 'close', name: 'The page goes', share: .15, say: 'Lev: "Front page, above the fold."',
         must: [{ id: 'front', tier: 3, make: () => ({ title: 'Tomorrow\'s front page', steps: [s('front_page', { game: 'layout' })] }) }, { id: 'last', make: () => brief('One last brief before the page goes', true) }],
         stream: [{ id: 'endf', filler: 1, make: () => ({ title: 'Waiting on the proof', steps: [s('write_it', { name: 'Read It Once More' })] }) }] },

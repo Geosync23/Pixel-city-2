@@ -205,7 +205,10 @@ const SPEC = {
     const s = h.s, t = h.tier;
     const truck = title => ({ title, steps: [s('truck_run', { run: truckRun, as: 'truck', data: { color: K.pick(COLK) } })] });
     const one = (id, task, game, title, o) => Object.assign({ id, make: () => ({ title: typeof title === 'function' ? title() : title, steps: [s(task, { game, any: 1 })] }) }, o);
-    const sweep = { id: 'sweep', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1); return n % 3 === 0 ? { title: 'Waiting on a truck', steps: [s('check_manifest', { any: 1, name: 'Read the Manifest' })] } : n % 3 === 1 ? { title: 'A pallet wants squaring up', steps: [s('stack_crate', { any: 1, game: 'stack', name: 'Square Up a Pallet' })] } : { title: 'A sheet that does not add up', steps: [s('check_manifest', { any: 1, game: 'manifest' })] }; } };
+    const sweep = { id: 'sweep', filler: 1, make: w => { const n = (w.cnt.fill = (w.cnt.fill || 0) + 1) % 4;   /* four in turn: the trucks already bring plenty of stacking and manifests */
+      return n === 1 ? { title: 'A stray crate on the apron', steps: [s('unload_crate', { any: 1, game: 'unload', name: 'Shift a Stray Crate' })] } : n === 2 ? { title: 'A pallet wants squaring up', steps: [s('stack_crate', { any: 1, game: 'stack', name: 'Square Up a Pallet' })] }
+        : n === 3 ? (t >= 2 ? { title: 'Bertha has an empty hook', steps: [s('signal_crane', { any: 1, game: 'crane', name: 'Bring the Hook Round' })] } : { title: 'Waiting on a truck', steps: [s('check_manifest', { any: 1, name: 'Read the Manifest' })] })
+        : { title: 'A sheet that does not add up', steps: [s('check_manifest', { any: 1, game: 'manifest' })] }; } };
     return [
       { id: 'open', name: 'First truck', share: .12, say: 'Gus: "Coffee is there." (He points. That was four of today\'s nine words.)', must: [{ id: 'first', make: () => truck('The first truck of the morning') }] },
       { id: 'build', name: 'Morning freight', share: .22, say: 'Annie: "Requests are open! I do sea shanties, show tunes, and one hymn!"', stream: [

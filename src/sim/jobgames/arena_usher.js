@@ -8,6 +8,7 @@
 // the break ends. Tier 3 (Aisle captain) is the house: post tonight's ushers so that each door has the person it needs (POST), and at the final buzzer steer four
 // sections down three stairs so that none of them backs up (EXIT). The set piece people remember: the buzzer, the wall of noise, and the wall starting to walk.
 import { K } from '../_jobkit.js';
+import { quicker } from './_station_agent_kit.js';
 import { base as base0, NO, tap, mid, bigFace } from './_barista_base.js';
 const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Mr. Vance: "The crowd moved before you did."' });   /* the closing line when a game runs out of time */
 
@@ -161,13 +162,15 @@ const SPEC = {
     const tk = (a, b) => ({ id: 'seat', every: [a, b], first: 2, max: 1, patience: 90, make: seat(false) });
     const rope = { id: 'rope', tier: 2, every: [26, 34], first: 8, max: 1, make: () => ({ title: 'Your aisle, during play', steps: [s('hold_aisle', { game: 'aisle' })] }) };
     const walk = { id: 'walk', filler: 1, make: () => ({ title: 'Walk the concourse', steps: [s('click_gate', { name: 'Check the Gate' })] }) };
+    const gate = { id: 'gate', every: [30, 40], first: 10, max: 1, make: () => ({ title: 'A crowd at gate two', steps: [s('click_gate', { name: 'Click Them Through', game: 'count' })] }) };
+    const mop = { id: 'mop', tier: 2, every: [45, 60], first: 18, max: 1, make: () => ({ title: 'Somebody dropped a tray', steps: [s('spill_round', { any: 1, game: 'spill' })] }) };
     return [
       { id: 'open', name: 'Doors', share: .2, say: 'Mr. Vance: "In forty minutes, nine thousand people. They are not a crowd. They are a liquid."', must: [
         { id: 'post', tier: 3, make: () => ({ title: 'Tonight\'s roster', steps: [s('post_ushers', { game: 'post' })] }) }, { id: 'count', make: () => ({ title: 'Gate two is open', steps: [s('click_gate', { game: 'count' })] }) }] },
-      { id: 'build', name: 'The first half', share: .2, say: 'Lupe: "One click per person. A baby is a person. A foam finger is not."', must: [{ id: 'abern', par: true, make: seat(true) }], stream: [tk(16, 22), rope, walk] },
+      { id: 'build', name: 'The first half', share: .2, say: 'Lupe: "One click per person. A baby is a person. A foam finger is not."', must: [{ id: 'abern', par: true, make: seat(true) }], stream: [tk(22, 30), gate, rope, mop, walk] },
       { id: 'rush', name: 'The break', share: .2, say: 'Dmitri: "They are ALL coming out. All of them. At once. Is that allowed?"', must: [
-        { id: 'child', par: true, make: () => ({ title: 'A lost child at the otter statue', steps: [s('lost_child', { game: 'lost' })] }) }, { id: 'spill', tier: 2, par: true, make: () => ({ title: 'The spill round', steps: [s('spill_round', { any: 1, game: 'spill' })] }) }], stream: [tk(14, 18)] },
-      { id: 'lull', name: 'The second half', share: .18, say: 'Mrs. Abernathy: "That referee needs your flashlight more than you do."', stream: [tk(18, 24), rope, walk] },
+        { id: 'child', par: true, make: () => ({ title: 'A lost child at the otter statue', steps: [s('lost_child', { game: 'lost' })] }) }, { id: 'spill', tier: 2, par: true, make: () => ({ title: 'The spill round', steps: [s('spill_round', { any: 1, game: 'spill' })] }) }], stream: [tk(18, 24), gate] },
+      { id: 'lull', name: 'The second half', share: .18, say: 'Mrs. Abernathy: "That referee needs your flashlight more than you do."', stream: [tk(24, 32), rope, gate, mop, walk] },
       { id: 'close', name: 'The final buzzer', share: .22, say: 'Mr. Vance: "It goes to the last second. Then they all stand up at once. Ready."', must: [
         { id: 'exit', tier: 3, make: () => ({ title: 'The north stairs are yours', steps: [s('run_exit', { game: 'exit' })] }) }, { id: 'out', make: () => ({ title: 'Count them out', steps: [s('click_gate', { name: 'Count Them Out', game: 'count' })] }) }], stream: [walk] }];
   },
@@ -184,4 +187,4 @@ const SPEC = {
   pace: 4,
 };
 export const order = 152;
-export function init(G) { G.jobGames.register(SPEC); }
+export function init(G) { G.jobGames.register(quicker(SPEC, G, { click_gate: 1, show_seat: 1, hold_aisle: 1, lost_child: 1, spill_round: 1 })); }   /* real-play QA: more (and more varied) games in a shift */

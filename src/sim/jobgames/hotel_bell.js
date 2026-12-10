@@ -9,6 +9,7 @@
 // Tier 3 (Concierge) is Odile's desk: build a whole EVENING for a guest out of real places, with times that actually join up, and post the room BOARD on a full
 // night: who gets the suite, and who, gently, is walked to the sister hotel. The set piece people remember: the lost reservation at the height of the rush.
 import { K } from '../_jobkit.js';
+import { quicker } from './_station_agent_kit.js';
 import { base as base0, NO, tap, mid, bigFace } from './_barista_base.js';
 const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Odile: "A guest should never see us run out of time."' });   /* the closing line when a game runs out of time */
 
@@ -193,16 +194,17 @@ const SPEC = {
     const tk = (a, b) => ({ id: 'arr', every: [a, b], first: 2, max: 1, patience: 130, make: arrive });
     const ask = { id: 'ask', tier: 2, every: [34, 46], first: 12, max: 1, patience: 100, make: () => ({ title: 'A guest at the desk: "Where can I...?"', custAt: { tag: 'hotel_concierge' }, steps: [s('where_can_i', { game: 'where' })] }) };
     const eve = { id: 'eve', tier: 3, every: [40, 55], first: 15, max: 1, patience: 110, make: () => ({ title: 'A guest wants an evening planned', custAt: { tag: 'hotel_concierge' }, steps: [s('plan_evening', { game: 'evening' })] }) };
+    const key = { id: 'key', every: [30, 40], first: 8, max: 1, patience: 120, make: () => ({ title: 'A guest is locked out of 204', custAt: DESK, steps: [s('fetch_key', { name: 'Find the Spare Key', game: 'keys', custLeave: 1 })] }) };
     const lift = { id: 'lift', filler: 1, make: () => ({ title: 'A quiet lobby', steps: [s('call_lift', { any: 1 })] }) };
     return [
       { id: 'open', name: 'Before check-in', share: .12, say: 'Gus: "Good afternoon. Welcome to the Grand Maple. Four hundred and one."', must: [
         { id: 'cart', make: () => ({ title: 'The morning\'s bags, to storage', steps: [s('bags_up', { name: 'Load the Cart', game: 'cart' })] }) }, { id: 'keys', make: () => ({ title: 'Keys for the early arrivals', steps: [s('fetch_key', { name: 'Pull the Keys', game: 'keys' })] }) }] },
-      { id: 'build', name: 'Check-in time', share: .26, say: 'Odile: "Three o\'clock. A suitcase tells you everything. Read it before you lift it."', stream: [tk(20, 28), ask, lift] },
+      { id: 'build', name: 'Check-in time', share: .26, say: 'Odile: "Three o\'clock. A suitcase tells you everything. Read it before you lift it."', stream: [tk(20, 28), ask, key, lift] },
       { id: 'rush', name: 'The evening rush', share: .24, say: 'Odile: "The house is full tonight. Nobody is told that they look wet."', must: [
         { id: 'lost', tier: 2, par: true, make: () => ({ title: '"My booking is not in your book"', custAt: DESK, steps: [s('lost_booking', { game: 'lost' }), s('fetch_key', { game: 'keys' })] }) },
-        { id: 'board', tier: 3, par: true, make: () => ({ title: 'A full house: post the board', steps: [s('room_board', { game: 'board' })] }) }], stream: [tk(14, 20), ask, eve] },
+        { id: 'board', tier: 3, par: true, make: () => ({ title: 'A full house: post the board', steps: [s('room_board', { game: 'board' })] }) }], stream: [tk(16, 22), ask, key, eve] },
       { id: 'lull', name: 'The brass bell', share: .18, say: 'Mrs. Voss, by telephone: "I rang for a lemon. Forty minutes ago. I have had to drink it plain."', must: [
-        { id: 'bell', par: true, make: () => ({ title: 'The brass bell: 710', steps: [s('bell_710', { game: 'bell' })] }) }], stream: [eve, tk(26, 34), lift] },
+        { id: 'bell', par: true, make: () => ({ title: 'The brass bell: 710', steps: [s('bell_710', { game: 'bell' })] }) }], stream: [eve, tk(26, 34), ask, key, lift] },
       { id: 'close', name: 'Night handover', share: .2, say: 'Marisol: "Golden hour is over. Everybody is their real age again. Good night."', must: [
         { id: 'late', make: () => ({ title: 'The last arrival', steps: [s('fetch_key', { name: 'The Last Key', game: 'keys' }), s('bags_up', { name: 'The Last Cart', game: 'cart' })] }) },
         { id: 'tomorrow', tier: 3, make: () => ({ title: 'Mrs. Voss wants tomorrow planned', steps: [s('plan_evening', { name: 'An Evening for 710', game: 'evening' })] }) }], stream: [lift] }];
@@ -220,4 +222,4 @@ const SPEC = {
   pace: 4,
 };
 export const order = 144;
-export function init(G) { G.jobGames.register(SPEC); }
+export function init(G) { G.jobGames.register(quicker(SPEC, G, { bags_up: 2, check_in: 2, where_can_i: 2, bell_710: 3, call_lift: 1 })); }   /* real-play QA: more (and more varied) games in a shift */

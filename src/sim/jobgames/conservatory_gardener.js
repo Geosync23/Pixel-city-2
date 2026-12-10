@@ -9,6 +9,7 @@
 // BED (tall at the back, nothing beside its twin, the keeper's favorite in twice) and sits the vigil on the one evening the night-blooming cereus opens (BLOOM):
 // every lit telephone that reaches the flower sets it back. The set piece people remember: twelve visitors whispering in the dark, and the smell of vanilla.
 import { K } from '../_jobkit.js';
+import { quicker } from './_station_agent_kit.js';
 import { base as base0, NO, tap, mid } from './_barista_base.js';
 const base = (E, secs) => Object.assign(base0(E, secs), { late: 'Miss Marsh: "The plants set the pace. You were behind it."' });   /* the closing line when a game runs out of time */
 
@@ -162,13 +163,14 @@ const SPEC = {
     const snip = { id: 'snip', filler: 1, make: () => ({ title: 'Dead-head as you pass', steps: [s('prune', { name: 'Dead-Head', game: 'prune' })] }) };
     const drip = one('drip', 'Bram left a valve open', 'set_water', 'valves', { t: { every: [40, 55], first: 12, max: 1 } }), hours = one('hours', 'The orchids want their hours', 'mist_clock', 'clock', { t: { every: [36, 50], first: 6, max: 1 } });
     const pots = one('pots', 'Root-bound on the bench', 'repot', 'repot', { t: { tier: 2, every: [34, 46], first: 10, max: 1 } });
+    const bugs = one('bugs', 'Something is eating the cactus', 'pest_patrol', 'pest', { t: { tier: 2, every: [40, 55], first: 14, max: 1 } });
     return [
       { id: 'open', name: 'The afternoon round', share: .2, say: 'Miss Marsh: "Four houses. Each believes it is the only one. Let them."', must: [one('water', 'The afternoon water', 'set_water', 'valves'), one('prune', 'The tropics need a haircut', 'prune', 'prune')] },
-      { id: 'build', name: 'Visitors in', share: .2, say: 'Bram: "That one is Geoffrey. Please tell the visitors not to water Geoffrey."', stream: [hours, pots, drip, snip] },
+      { id: 'build', name: 'Visitors in', share: .2, say: 'Bram: "That one is Geoffrey. Please tell the visitors not to water Geoffrey."', stream: [hours, pots, drip, bugs, snip] },
       { id: 'rush', name: 'The tour comes through', share: .2, say: 'Wendell: "The tour stops at every house. If you prune while I am talking, prune quietly."', must: [
         one('lens', 'Greenfly in the desert house', 'pest_patrol', 'pest', { t: { tier: 2, par: true } }), one('mist', 'Mist before the tour arrives', 'mist_clock', 'clock', { t: { par: true } })], stream: [drip, pots, snip] },
       { id: 'lull', name: 'The potting bench', share: .18, say: 'Miss Marsh: "One size up. Not the biggest pot. One size up."', must: [
-        one('bench', 'Four for the bench', 'repot', 'repot', { t: { tier: 2, par: true } }), one('bed', 'Draw the seasonal bed', 'plan_bed', 'bed', { t: { tier: 3, par: true } })], stream: [hours, snip] },
+        one('bench', 'Four for the bench', 'repot', 'repot', { t: { tier: 2, par: true } }), one('bed', 'Draw the seasonal bed', 'plan_bed', 'bed', { t: { tier: 3, par: true } })], stream: [hours, bugs, drip, snip] },
       { id: 'close', name: 'The gold hour', share: .22, say: 'Mrs. Quince: "The light is going gold. Do not stand in it, dear. I have paid for the stool."', must: [
         one('eve', 'The evening water', 'set_water', 'valves', { step: { name: 'Set the Evening Water' } }), one('night', 'The night misting', 'mist_clock', 'clock', { step: { name: 'Set the Night Clock' } }),
         one('cereus', 'The cereus is opening', 'vigil', 'bloom', { t: { tier: 3 } })], stream: [snip] }];
@@ -186,4 +188,4 @@ const SPEC = {
   pace: 3,
 };
 export const order = 151;
-export function init(G) { G.jobGames.register(SPEC); }
+export function init(G) { G.jobGames.register(quicker(SPEC, G, { set_water: 1, prune: 1, mist_clock: 1, repot: 1, pest_patrol: 1 })); }   /* real-play QA: more (and more varied) games in a shift */
