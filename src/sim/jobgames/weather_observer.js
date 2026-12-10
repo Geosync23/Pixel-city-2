@@ -63,7 +63,7 @@ function synopGame(E) {
   const FORM = ['TEMP', 'WIND', 'PRESSURE', 'CLOUD'];
   return inOrder(E, { n: 2, secs: 15, cap: 'Tamsin is on the line. Read her the groups in the order of the form: temperature, wind, pressure, cloud.',
     round() { const v = [K.irnd(2, 24) + ' C', K.pick(DIRS) + ' ' + K.irnd(3, 28) + ' KT', K.irnd(992, 1031) + ' HPA', K.irnd(0, 8) + '/8'], slots = K.shuffle([0, 1, 2, 3]); return { items: v.map((t, i) => ({ r: [6 + (slots[i] % 2) * 86, 30 + Math.floor(slots[i] / 2) * 34, 82, 30], label: t })), seq: [0, 1, 2, 3] }; },
-    pic(g, r) { ground(g, '#dde6ea'); K.card(g, 4, 4, 172, 22); FORM.forEach((f, i) => { K.text(g, (i + 1) + '. ' + f, 8 + i * 43, 8, i < r.at ? '#2f7a2a' : i === r.at ? RED : '#5b6470'); }); K.text(g, 'THE FORM: ALWAYS THIS ORDER', 90, 17, '#8a98a8', { align: 'c' }); } });
+    pic(g, r) { ground(g, '#dde6ea'); K.card(g, 4, 4, 172, 22); FORM.forEach((f, i) => { K.text(g, (i + 1) + '. ' + f, [8, 44, 82, 136][i], 8, i < r.at ? '#2f7a2a' : i === r.at ? RED : '#5b6470'); }); K.text(g, 'THE FORM: ALWAYS THIS ORDER', 90, 17, '#8a98a8', { align: 'c' }); } });
 }
 /* 6. tomorrow's forecast: glass, wind, sky */
 const CASES = [[['GLASS FALLING FAST', 'WIND BACKING SOUTH-WEST', 'CLOUD THICKENING, LOWERING'], 'RAIN BY MORNING'], [['GLASS RISING', 'WIND VEERED NORTH-WEST', 'CLOUD BREAKING UP'], 'BRIGHTER, COOLER'], [['GLASS HIGH AND STEADY', 'LIGHT EAST WIND', 'CLEAR SKY AT DUSK'], 'FINE. COLD NIGHT'], [['GLASS FALLING SLOWLY', 'WIND SOUTH, FRESHENING', 'HIGH STREAKS, THEN A VEIL'], 'RAIN LATER TOMORROW'], [['GLASS STEADY', 'CALM', 'TOWERS BUILDING BY NOON'], 'HEAVY SHOWERS, THUNDER']];

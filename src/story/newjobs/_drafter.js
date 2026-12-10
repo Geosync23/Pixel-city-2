@@ -4,10 +4,10 @@ import { bundle, who, n, o, pick, B, L, P } from '../_jobs_kit.js';
 import { L4, T } from './_kit.js';
 import { MER_STATIONS } from './_accountant.js';
 
-const ID = 'drafter', [IR, MA, TE, AB] = who('iris_quoin', 'magda_plan', 'teo_lintel', 'abernathy');
+const ID = 'drafter', [IR, MA, TE, AB] = who('iris_quoin', 'magda_plan', 'teo_lintel', 'winnie_abernathy');
 export const JOB = {
   row: { id: ID, name: 'Architect\'s Drafter', venue: 'lobby:32', venueLabel: 'Quoin & Lintel, the Net Loft', room: 'quoin_studio', boss: 'iris_quoin', listedOn: 'computer',
-    blurb: 'Quoin & Lintel draw houses for people who have saved for twenty years. They need a steady hand at a drawing board in a loft over the harbour.',
+    blurb: 'Quoin & Lintel draw houses for people who saved twenty years. They need a steady hand at a drawing board in a loft by the harbour.',
     hoursNote: 'Monday to Friday, nine to five. Drawings go out at four.',
     requires: { creativity: 2 }, shifts: { days: [0, 1, 2, 3, 4], start: 9, end: 17 },
     levels: L4(['Junior Drafter', 15, { creativity: 2 }], ['Drafter', 18, { creativity: 3 }], ['Project Architect', 24, { creativity: 5, logic: 3 }], ['Associate', 31, { creativity: 7, logic: 5 }]),
@@ -26,7 +26,7 @@ export const JOB = {
         T('roll_plans', 'Roll the Plans', 'files', 3, 'carry', 0.5, 'Into the tube, label out.'),
       ],
       flow: 'Sharpen up, the morning on the board, a check before lunch, the afternoon issue at four, pencils down.', special: 'Mrs. Abernathy rings with an idea. She always has an idea.' },
-    texts: { offer: 'Iris Quoin, Quoin & Lintel. Your lines are straight and you rubbed nothing out. Monday, nine, the Net Loft on Dock Street, top of the stairs. Bring your own pencils if you are particular.',
+    texts: { offer: 'Iris Quoin, Quoin & Lintel. Straight lines, nothing rubbed out. Monday, nine, the Net Loft on Dock Street, top of the stairs. Bring your own pencils.',
       firstDay: 'First day. The Net Loft, Dock Street: up the stairs to the studio. Your board is the one with your name on the partition. Start with a wall.',
       goodShift: 'Every drawing out at four and nothing came back. Magda initialled your sheet without a word. That is her applause.',
       promotion: ['{level}. Stairs and doors are yours. Magda will check your risers. She checks mine.', '{level}. Your own office: the mezzanine room, up the little stair. Your name is on the door. Reviews happen with it shut.', '{level}. Associate. Your initials go in the title block of everything that leaves this firm.'],
@@ -39,7 +39,7 @@ export const JOB = {
       P('iris_quoin', 'Iris Quoin', 'Iris', 'Partner, Quoin & Lintel', 'Fifty, precise, wry. Draws with a clutch pencil she has had since college. Believes a house is a promise.', { look: 'Tall, cropped gray hair, black polo neck, round tortoiseshell glasses, a clutch pencil in her breast pocket.' }),
       P('magda_plan', 'Magda Wozniak', 'Magda', 'Senior drafter', 'Sixty, strict, exact, secretly proud of everybody she trains. Initials a good sheet in silence.', { look: 'Small, steel-gray bun, navy work coat, a scale rule sticking out of the pocket, reading glasses on a cord.' }),
       P('teo_lintel', 'Teo Lintel', 'Teo', 'Model maker, the partner\'s nephew', 'Twenty-six, cheerful, covered in glue. Builds every house in card before anyone pours concrete.', { look: 'Lanky, paint-flecked green apron, a scalpel behind his ear, balsa dust in his curly hair.' }),
-      P('abernathy', 'Mrs. Winifred Abernathy', 'Mrs. Abernathy', 'Client, 14 Hillcrest Rise', 'Seventy-one, widowed, decisive in a different direction every week. Has saved twenty years for this house.', { look: 'Lilac coat, pearl brooch, a handbag full of magazine cuttings, sensible shoes.' }),
+      P('winnie_abernathy', 'Mrs. Winifred Abernathy', 'Mrs. Abernathy', 'Client, 14 Hillcrest Rise', 'Seventy-one, widowed, decisive in a different direction every week. Has saved twenty years for this house.', { look: 'Lilac coat, pearl brooch, a handbag full of magazine cuttings, sensible shoes.' }),
     ] },
     arc: { title: 'The House with the Grand Staircase', premise: 'Mrs. Abernathy wants a grand staircase in a house that has room for a ladder.', beats: [
       B('draft_first', 'A Board That Tilts', { shifts: 1 }, 'clockin', [
@@ -47,7 +47,7 @@ export const JOB = {
         MA('I am Magda. I check every sheet that leaves. If I initial it, it is right. If I say nothing, it is also right.'),
         TE('Teo! I build the models. If your wall is wrong I find out with glue on my hands, so, you know. No pressure.'),
         AB('Is this the young person who will draw my staircase? I want it grand. Like in the films.'),
-        pick('draft_start', o('grand', 'Then we will find room for grand, Mrs. Abernathy.', [AB('I knew I liked you. I have cuttings. So many cuttings.')], { rel: { abernathy: 2 } }),
+        pick('draft_start', o('grand', 'Then we will find room for grand, Mrs. Abernathy.', [AB('I knew I liked you. I have cuttings. So many cuttings.')], { rel: { winnie_abernathy: 2 } }),
           o('sums', 'Magda, I will bring you sheets worth your initials.', [MA('We shall see. Sharpen your pencil.')], { rel: { magda_plan: 2 } })),
       ], { rel: { iris_quoin: 1 }, mood: 'job_belong', text: 'draft_teo_model' }),
       B('draft_cuttings', 'Cuttings', { shifts: 3 }, 'mid', [
@@ -56,12 +56,12 @@ export const JOB = {
         MA('The hall is two metres forty wide. A curve wants four. I say this with love.'),
         TE('I could build both in card? Then she can see it.'),
         IR('Build both, Teo. People cannot argue with card.'),
-      ], { rel: { abernathy: 1 }, mood: 'job_tender' }),
+      ], { rel: { winnie_abernathy: 1 }, mood: 'job_tender' }),
       B('draft_riser', 'Nineteen Centimetres', { shifts: 6 }, 'mid', [
         MA('Your stair fits the hall. Count the risers for me. Out loud.'),
         n('Fourteen steps. Nineteen centimetres each. It fits. It also climbs like a ladder.'),
         pick('draft_riser', o('redo', 'Her knees are seventy. I will find two more steps.', [MA('Good. A stair is for the oldest person who will ever climb it.'), IR('Take the cupboard under the landing. She will not miss a cupboard.')], { rel: { magda_plan: 2, iris_quoin: 1 }, flag: 'draft_kind_stair' }),
-          o('ask', 'Shall we ask her what she can climb?', [AB('Nobody has asked me that in years, dear. Sixteen centimetres. I measured the library steps.')], { rel: { abernathy: 3 } })),
+          o('ask', 'Shall we ask her what she can climb?', [AB('Nobody has asked me that in years, dear. Sixteen centimetres. I measured the library steps.')], { rel: { winnie_abernathy: 3 } })),
       ], { rel: { magda_plan: 1 }, mood: 'job_belong', text: 'draft_abernathy_steps' }),
       B('draft_card', 'In Card', { promoted: 2, orShifts: 10 }, 'clockin', [
         TE('Ta-da. Two halls. One with the palace curve, one with yours. Mind the glue.'),
@@ -69,7 +69,7 @@ export const JOB = {
         AB('Oh. Oh, the little landing. With the window. Harold would have put a chair there.'),
         MA('She chose the one that fits. People do, when they can see it.'),
         IR('Put a chair on the landing in the drawing. Draw it properly. It is the whole house, that chair.'),
-      ], { rel: { teo_lintel: 2, abernathy: 2 }, mood: 'job_proud' }),
+      ], { rel: { teo_lintel: 2, winnie_abernathy: 2 }, mood: 'job_proud' }),
       B('draft_door', 'A Door of Your Own', { promoted: 3, orShifts: 22 }, 'clockin', [
         IR('Up the little stair. The mezzanine. Go and read the door.'),
         n('Your name. And inside, on the desk, a card model of a hall with a landing, a window and a very small chair.'),
@@ -88,13 +88,13 @@ export const JOB = {
       L('teo_lintel', 'I have glue on my elbow. I do not know how.'), L('teo_lintel', 'People cannot argue with card.'), L('teo_lintel', 'I built a bungalow this morning. It took forty minutes. Real ones are slower.'),
       L('teo_lintel', 'If the model falls over, the house has a problem. Or I do.'), L('teo_lintel', 'Everybody draws one door into a toilet. Mine was in my first week.'), L('teo_lintel', 'Snow! I am putting cotton wool on every roof in the shop.', 'weather:snow'),
       L('teo_lintel', 'The little chair is still on your desk? I knew it would be.', 'flag:draft_arc_done'), L('teo_lintel', 'Balsa is forgiving. Concrete holds a grudge.'),
-      L('abernathy', 'I have had an idea, dear.'), L('abernathy', 'Could the kitchen face the morning? I am a morning person now.'), L('abernathy', 'My Harold drew our first house on an envelope.'),
-      L('abernathy', 'I brought cuttings. Only eleven this time.'), L('abernathy', 'Sixteen centimetres. I measured the library steps with my umbrella.'), L('abernathy', 'I sit on the landing every evening. It is the best chair I own.', 'flag:draft_arc_done'),
-      L('abernathy', 'Is a turret very expensive? I only ask.'),
+      L('winnie_abernathy', 'I have had an idea, dear.'), L('winnie_abernathy', 'Could the kitchen face the morning? I am a morning person now.'), L('winnie_abernathy', 'My Harold drew our first house on an envelope.'),
+      L('winnie_abernathy', 'I brought cuttings. Only eleven this time.'), L('winnie_abernathy', 'Sixteen centimetres. I measured the library steps with my umbrella.'), L('winnie_abernathy', 'I sit on the landing every evening. It is the best chair I own.', 'flag:draft_arc_done'),
+      L('winnie_abernathy', 'Is a turret very expensive? I only ask.'),
     ],
     texts: {
       draft_teo_model: { from: 'teo_lintel', after: 3, text: 'Teo here! Built your first wall in card. It stood up. That is not nothing, mine fell on Magda. Welcome to the loft.' },
-      draft_abernathy_steps: { from: 'abernathy', after: 6, text: 'Winifred Abernathy. I went up the library steps three times to be sure. Sixteen centimetres is comfortable. Seventeen at a pinch. Thank you for asking, dear.' },
+      draft_abernathy_steps: { from: 'winnie_abernathy', after: 6, text: 'Winifred Abernathy. I went up the library steps three times to be sure. Sixteen centimetres is comfortable. Seventeen at a pinch. Thank you for asking, dear.' },
       draft_iris_door: { from: 'iris_quoin', after: 5, text: 'Iris. Shut the door for reviews, open it otherwise. The model stays on your desk: every drawing you sign should deserve that chair.' },
       draft_coda: { from: 'iris_quoin', on: 'promoted:4', text: 'Associate. Your initials go in the title block from Monday. Draw a house you would grow old in. That is the only brief. - Iris' },
     },

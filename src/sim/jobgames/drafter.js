@@ -74,7 +74,7 @@ const SPEC = {
   tiers: [
     { name: 'Junior drafter', does: 'Draw walls to the brief, work to scale, read the symbols',
       tease: [{ who: 'magda_plan', text: 'A stair is arithmetic you climb. You will draw them when I trust your sums.' }, { who: 'teo_lintel', text: 'Wait till you draw a door that opens into a toilet. Everybody does one.' },
-        { who: 'iris_quoin', text: 'Drafters check where doors swing. Juniors draw the walls the doors hang in.' }, { who: 'abernathy', text: 'Will you be the one who draws my staircase, dear? I want it grand.' }] },
+        { who: 'iris_quoin', text: 'Drafters check where doors swing. Juniors draw the walls the doors hang in.' }, { who: 'winnie_abernathy', text: 'Will you be the one who draws my staircase, dear? I want it grand.' }] },
     { name: 'Drafter', does: 'Stairs that fit and doors that do not clash', welcome: { by: 'magda_plan', text: 'Stairs and doors: where a drawing meets knees and elbows. Watch me do one, then you.' },
       tease: [{ who: 'iris_quoin', text: 'A project architect signs drawings off. Behind a door. I have one spare.' }, { who: 'teo_lintel', text: 'The mezzanine has a room with nobody in it. Just saying.' },
         { who: 'magda_plan', text: 'Walking a client through a plan is theatre. You will learn it upstairs.' }, { who: 'iris_quoin', text: 'Soon you say yes or no to other people\'s lines. It is harder than drawing.' }] },

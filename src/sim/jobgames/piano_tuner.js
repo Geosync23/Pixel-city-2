@@ -7,7 +7,7 @@
 // temperament round the fifths, and check the pitch against the fork. What people remember: a note that breathes, and the moment it stops.
 //
 // GAMES (id, tier): mutes 1 (tap the two strings to silence), beats 1 (turn the pin until the wobble is still), keys 1 (tap the keys that are not level),
-// voice 2 (too bright, too dull, or right), letoff 2 (stop the hammer a hair below the string), temper 3 (the fifths in order from A), pitch 3 (how far
+// voice 2 (too bright, too dull, or right), letoff 2 (stop the hammer a hair below the string), temper 3 (the fifths in the order of the card, from A), pitch 3 (how far
 // from the fork). THE SET PIECE: `recital` (a `run` step, noted 'recital'): mutes -> beats -> keys at the grand.
 import { G } from '../../core/game.js';
 import { K } from '../_jobkit.js';
@@ -29,7 +29,7 @@ function mutesGame(E) {
 function beatsGame(E) {
   return dial(E, { n: 3, secs: 14, minus: 'LOOSEN', plus: 'TIGHTEN', there: 'STILL. HANDS OFF.', cap: 'Two strings a hair apart make the note wobble. Turn the pin until the wobble slows down and stops.',
     round() { return { v: K.pick([-1, 1]) * K.irnd(2, 3 + Math.round(E.d * 2)), target: 0, tol: 0, step: 1 }; },
-    pic(g, r, S) { ground(g, '#1b2630'); const beat = Math.abs(r.v) * 1.1, amp = r.v === 0 ? 1 : .55 + .45 * Math.cos(S.e * beat * 3.1416); for (let x = 0; x < 168; x++) { const y = Math.sin(x * .55 + S.e * 9) * 18 * amp; K.R(g, 6 + x, 34 + Math.round(y), 1, 2, r.v === 0 ? '#8fd07a' : '#7fb8dc'); }
+    pic(g, r, S) { ground(g, '#1b2630'); const beat = Math.abs(r.v) * 1.1, amp = r.v === 0 ? 1 : .55 + .45 * Math.cos(S.e * beat * 3.1416); let py = 34; for (let x = 0; x < 168; x++) { const y = 34 + Math.round(Math.sin(x * .2 + S.e * 7) * 18 * amp); if (x) K.line(g, 5 + x, py, 6 + x, y, r.v === 0 ? '#8fd07a' : '#7fb8dc'); py = y; }
       K.text(g, r.v === 0 ? 'STILL' : 'WOBBLING ' + Math.abs(r.v) + ' A SECOND', 90, 4, '#f4f0e8', { align: 'c' }); K.text(g, r.v < 0 ? 'THIS STRING IS FLAT' : r.v > 0 ? 'THIS STRING IS SHARP' : 'THE TWO AGREE', 90, 62, '#cfc0a0', { align: 'c' }); } });
 }
 /* 3. level the keys */
@@ -45,7 +45,7 @@ function voiceGame(E) {
   let last = -1;
   return choice(E, { n: 4, secs: 11, cap: 'Strike the note and look at its shape. Spiky is too bright, flat is too dull, round is right. What does the hammer need?',
     round() { let k; do { k = K.irnd(0, 2); } while (k === last); last = k; return { t: k, opts: TONE.map(x => x[1]), k }; },
-    pic(g, r, S) { ground(g, '#1b2630'); for (let x = 0; x < 168; x++) { const ph = x * .3 + S.e * 6; let y = Math.sin(ph); if (r.t === 0) y = Math.asin(Math.sin(ph)) * .64 + Math.sin(ph * 5) * .35; else if (r.t === 1) y = Math.sin(ph) * .35; K.R(g, 6 + x, 32 + Math.round(y * 20), 1, 2, '#f2c230'); } K.text(g, S.wait > 0 ? TONE[r.t][0] : 'LISTEN TO THE SHAPE', 90, 4, '#f4f0e8', { align: 'c' }); K.disc(g, 90, 62, 5, '#f1ede4'); K.R(g, 88, 62, 4, 6, '#8a5a3a'); } });
+    pic(g, r, S) { ground(g, '#1b2630'); let py = 34; for (let x = 0; x < 168; x++) { const ph = x * .14 + S.e * 5; let y = Math.sin(ph); if (r.t === 0) y = Math.asin(Math.sin(ph)) * .64 + Math.sin(ph * 5) * .3; else if (r.t === 1) y = Math.sin(ph) * .3; const yy = 34 + Math.round(y * 18); if (x) K.line(g, 5 + x, py, 6 + x, yy, '#f2c230'); py = yy; } K.text(g, S.wait > 0 ? TONE[r.t][0] : 'LISTEN TO THE SHAPE', 90, 4, '#f4f0e8', { align: 'c' }); K.disc(g, 90, 62, 5, '#f1ede4'); K.R(g, 88, 62, 4, 6, '#8a5a3a'); } });
 }
 /* 5. the let-off: a hair below the string */
 function letoffGame(E) {
@@ -54,9 +54,9 @@ function letoffGame(E) {
     pic(g, r, S, p) { ground(g, GOLD); K.R(g, 0, 8, 180, 2, STEEL); K.text(g, 'THE STRING', 174, 12, WOOD, { align: 'r' }); const y0 = 62, y1 = 12, zy = v => Math.round(y0 + (y1 - y0) * v); K.R(g, 60, zy(r.zone[1]), 60, zy(r.zone[0]) - zy(r.zone[1]), '#f2c230'); const hy = zy(p); K.R(g, 88, hy + 6, 4, 66 - hy, '#8a5a3a'); K.disc(g, 90, hy + 4, 6, '#f1ede4'); K.R(g, 84, hy + 2, 12, 2, FELT); K.text(g, 'A HAIR', 30, zy(r.zone[1]), WOOD, { align: 'c' }); } });
 }
 /* 6. the temperament: round the fifths from A */
-const FIFTHS = ['A', 'E', 'B', 'F#', 'C#', 'G#', 'D#'];
+const FIFTHS = ['A', 'E', 'B', 'D', 'G', 'C'];   /* up two fifths from A, then down three: all white keys (the pixel font has no clear sharp sign) */
 function temperGame(E) {
-  return inOrder(E, { n: 2, secs: 17, cap: 'From the fork, A. Then up a fifth each time, as on the card: tap the notes in that order.',
+  return inOrder(E, { n: 2, secs: 17, cap: 'From the fork, A. Then fifth by fifth as the card says: tap the notes in that order. Each is tuned from the one before.',
     round() { const n = 5 + (E.d > .5 ? 1 : 0), slots = K.shuffle(Array.from({ length: n }, (_, i) => i)), w = Math.floor(172 / n) - 2; return { n, items: Array.from({ length: n }, (_, i) => ({ r: [4 + slots[i] * (w + 2), 34, w, 34], label: FIFTHS[i] })), seq: Array.from({ length: n }, (_, i) => i) }; },
     pic(g, r) { ground(g, WOOD); K.card(g, 4, 4, 172, 24); K.text(g, 'THE CARD:', 10, 8, '#5b4a3a'); FIFTHS.slice(0, r.n).forEach((f, i) => { K.text(g, f, 20 + i * 26, 17, i < r.at ? '#2f7a2a' : i === r.at ? FELT : K.INK, { align: 'c' }); if (i < r.n - 1) K.text(g, '>', 33 + i * 26, 17, '#8a7a6a', { align: 'c' }); }); },
     item(g, it, st, r, pos) { const q = it.r; K.R(g, q[0], q[1], q[2], q[3], st > 0 ? '#cfe8c0' : st < 0 ? '#f0b8b0' : IVORY); K.R(g, q[0], q[1] + q[3] - 3, q[2], 3, '#b8b0a0'); K.text(g, it.label, q[0] + q[2] / 2, q[1] + 10, K.INK, { align: 'c', s: 2 }); } });

@@ -43,7 +43,8 @@ export const JOB = {
     ] },
     arc: { title: 'The Quay Street Claim', premise: 'A warehouse fire on Quay Street: a large claim, a tidy story, and one time on the file that will not sit still.', beats: [
       B('claim_first', 'The Overnight Box', { shifts: 1 }, 'clockin', [
-        DO('This is your cubicle. Your name is on it. Every file that lands here is somebody having the worst week of their year. Remember that and you will be fine.'),
+        DO('This is your cubicle. Your name is on it. Every file that lands here is somebody having the worst week of their year.'),
+        DO('Remember that and you will be fine.'),
         PI('Pilar. I look for the stories that wobble. Most do not. Do not let me make you suspicious: it is bad for the skin.'),
         FE('Fenwick. I keep... the files. And the corners. I know... every corner.'),
         GU('Good morning! Tremblay. I have lost an umbrella. In a gale. I have the handle, if that helps.'),

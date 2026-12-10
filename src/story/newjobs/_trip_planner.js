@@ -7,7 +7,7 @@ import { MER_STATIONS } from './_accountant.js';
 const ID = 'trip_planner', [WR, AN, DT, PE] = who('wren_faraway', 'ansel_rail', 'dotty_visa', 'pemberton');
 export const JOB = {
   row: { id: ID, name: 'Trip Planner', venue: 'lobby:29', venueLabel: 'Far & Wide Travel, Market Street', room: 'farwide_shop', boss: 'wren_faraway', listedOn: 'computer',
-    blurb: 'Far & Wide Travel send Maple Bay everywhere else. Timetables, visas, a wall of brochures, and a man who has been about to go to Saint Oda for eleven years.',
+    blurb: 'Far & Wide Travel send Maple Bay everywhere else. Timetables, visas, brochures, and a man who has been about to go for eleven years.',
     hoursNote: 'Monday to Friday, nine to five. The phones never quite stop.',
     requires: { charisma: 2 }, shifts: { days: [0, 1, 2, 3, 4], start: 9, end: 17 },
     levels: L4(['Junior Agent', 14, { charisma: 2 }], ['Travel Agent', 17, { charisma: 3 }], ['Trip Planner', 22, { charisma: 4, logic: 3 }], ['Senior Planner', 29, { charisma: 6, logic: 5 }]),
@@ -26,7 +26,7 @@ export const JOB = {
         T('stock_brochures', 'Straighten the Brochures', 'files', 3, 'carry', 0.5, 'Islands at the top. Deserts at the bottom.'),
       ],
       flow: 'Brochures out, the morning walk-ins, the timetable changes before lunch, the afternoon rush, timetables shut.', special: 'The first wet Tuesday of spring. Everybody books at once.' },
-    texts: { offer: 'Wren Faraway, Far & Wide! You asked where I would go, in your interview. Nobody asks. Monday, nine, Copper Kettle Court on Market Street, the shop with the purple sign. Bring curiosity.',
+    texts: { offer: 'Wren Faraway, Far & Wide! You asked where I would go. Nobody asks. Monday, nine, Market Street, the shop with the purple sign. Bring curiosity.',
       firstDay: 'First day! Market Street, the purple sign. Your desk has your name on and a map of everywhere. Start with a connection.',
       goodShift: 'Nobody stranded, nobody at the wrong quay, and a postcard came for you already. Gull Isle. "Wish you were here." That is the job.',
       promotion: ['{level}. Whole trips are yours now. Ansel will check your routes. Let him: it makes his day.', '{level}. Your own office: the room upstairs, over the shop. Your name is on the door. I have put a globe in it.', '{level}. Senior Planner. The hard ones come to you. Send them somewhere they will talk about for thirty years.'],
@@ -58,7 +58,8 @@ export const JOB = {
         WR('Do not push him. A trip is not a thing you can sell a person. They have to be ready to leave.'),
       ], { rel: { pemberton: 1 }, mood: 'job_tender' }),
       B('trip_route', 'Four Minutes at Marlow Junction', { shifts: 6 }, 'mid', [
-        n('You work it out anyway, in a quiet hour: the ferry, two trains, the coast bus. The bakery above the harbour is still there. It lets one room.'),
+        n('You work it out anyway, in a quiet hour: the ferry, two trains, the coast bus.'),
+        n('The bakery above the harbour is still there. It lets one room.'),
         pick('trip_route', o('show', 'Mr. Pemberton, I priced it. Only to see. Would you like to look?', [PE('...One room. Above the bakery. She would have laughed. May I keep this paper?'), WR('Gently done. Now leave it with him.')], { rel: { pemberton: 3, wren_faraway: 1 }, flag: 'trip_showed' }),
           o('ansel', 'Ansel, does the 14:10 still meet the 14:25?', [AN('By four minutes. I have stood on that platform to be sure. It is the only journey I have ever made for work.')], { rel: { ansel_rail: 3 } })),
       ], { rel: { ansel_rail: 1 }, mood: 'job_belong', text: 'trip_ansel_four' }),

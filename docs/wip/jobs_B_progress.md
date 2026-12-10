@@ -153,3 +153,8 @@ Final list (told to the lead here first). Every building below CANNOT be entered
 | weather_observer | the Hillcrest water tower 36,12 -> the weather station at its foot | ITEM: your own raincoat or umbrella |
 | piano_tuner (tuner's apprentice) | the Hillcrest house at 117,64 -> a piano workshop | REFERENCE: somebody who knows the tuner |
 No ferry exists and Old Town has no building left without a door, so no ferry deckhand and the two workshops are downtown kiosks. No city expansion was needed.
+- Round 2 state (2026-12-10): all five built. Hiring kinds in src/sim/jobs.js (`row.hire`; docs/wip/new_jobs_howto.md 6-7). Places: src/sim/quiet_places.js; rooms src/scenes/rooms/quiet_rooms.js;
+  art src/art/jobs/quiet.js; games on src/sim/jobgames/_quiet_kit.js (choice / picks / order / dial / swing / hold). Tools: tools/hire_check.mjs.
+  Tested: jobs_check + validate OK; every game by the bot (5 jobs, 36 games); bot shifts L1 + L3 (all must tickets); hire_check both ways for all five (test: pass and fail path);
+  doors in and out; real-play L2 for all five (4.1 to 4.9 min, 0 stuck after the clock wall fix). Real-play found: the clock wall station was behind the benches (fixed: its `use` spot).
+  Kiosk signs re-lettered in src/world/_dress.js (CLOCKS / BINDERY / RANGERS). Not done: READY list (the lead's file), JOB_WEAR looks, landscape look at the rooms.

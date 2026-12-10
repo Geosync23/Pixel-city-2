@@ -93,3 +93,18 @@
 - Building: MERIDIAN TWIN TOWERS (218 5th Ave, downtown, `lobby:7`). Every downtown tower already has a lobby and nothing else (G.lobbies.census: none skipped), so the tower keeps its lobby (directory, reception, security gates, lifts) and its lifts now go somewhere: `meridian_open` (9th floor, the open floor: five small firms share it) and `meridian_top` (21st floor, the corner offices).
 - The five jobs (five firms, one floor): `accountant` (Pennywhistle & Daughters), `drafter` (Quoin & Lintel, architects), `claims_adjuster` (Osprey Mutual), `copywriter` (Loud & Clear), `trip_planner` (Far & Wide Travel).
 - The move: tiers 1-2 work at YOUR CUBICLE on 9; tier 3 (levels 3-4) at YOUR OFFICE on 21 (name on the door, one thing you choose, kept in the save).
+
+### Owner msg 290: each office job has its own office (this replaces the "one shared floor" plan above)
+
+| job | firm | building (lobby, address, city x,y) | shared room (tiers 1-2) | room of your own (tier 3) | looks like |
+|---|---|---|---|---|---|
+| claims_adjuster | Osprey Mutual | Meridian Twin Towers, `lobby:7`, 218 5th Ave, (197,163) | `meridian_open` 9th floor | `meridian_top` 21st floor, third door on the left | rows of teal cubicles under department signs, glass meeting room; a corridor of named private offices, the boardroom |
+| copywriter | Loud & Clear | Meridian Twin Towers, 14th floor | `meridian_ad` | `loud_own` the corner office | red studio: storyboards on the walls, client sofas, the pitch room behind glass |
+| accountant | Penny & Co. | The Gablewright building, `lobby:27`, 421 Park St, (133,207), up the stairs | `penny_office` | `penny_own` the back office | green walls, shelves of ledgers, a row of filing cabinets |
+| drafter | Quoin & Lintel | The Net Loft, `lobby:32`, 512 Dock St, (191,319), top of the stairs | `quoin_studio` | `quoin_own` the mezzanine room | brick loft, drawing boards, the model on a plinth |
+| trip_planner | Far & Wide Travel | Copper Kettle Court, `lobby:29`, 423 Market St, (133,237), the shop door in the hall | `farwide_shop` | `farwide_own` the room upstairs | purple shop: wall maps, brochure racks, the counter |
+
+- None of the four buildings is changed: each keeps its lobby; the lobby gets ONE more exit (`up` on its spec in `scenes/rooms/lobbies2.js`, built by one line in `scenes/rooms/lobbies.js`).
+- `sim/meridian.js` (G.meridian): the table of firms, `workRoom(jobId, level)` (every job's `room` is a getter on it), the name plates, the thing you choose for your office (one, kept in the save), the Meridian lift menu.
+- Rooms: `scenes/rooms/meridian.js` (9 rooms; `ownRoom()` builds the four small rooms of your own). Art: `art/venue/meridian_art.js` (`mer.mydesk`, glass fronts, signs, the thing, drawing board, model, wall map, storyboards, ledger shelf).
+- Every room has the same six station kinds (`MER_STATIONS` in `story/newjobs/_accountant.js`), so one job data shape works in the shared room and in the room of your own.

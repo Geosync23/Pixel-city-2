@@ -12,7 +12,7 @@ import { enterRoom } from '../scenes/interior.js';
 import { VENUE_BY_ID } from '../data/venues.js';
 import { getCity } from '../world/_city.js';
 
-export const order = 58;
+export const order = 56;   /* before sim/places.js (58): the doors must exist when the place registry is built */
 const DAILY = (o, c) => [0, 1, 2, 3, 4, 5, 6].map(() => [o, c]);
 export const QUIET = [
   { id: 'clock_kiosk', job: 'clockmaker', name: 'Halloran\'s Clock Repair', asset: 'bld.arts.kiosk', at: [240, 212], district: 'downtown', where: 'Downtown, the little kiosk east of City Hall Plaza', hours: [8, 19], blurb: 'A kiosk the size of a wardrobe, full of ticking. Watches while you wait, clocks by the week.' },

@@ -6,7 +6,7 @@ const R = 'res', O = 'office';
 export const LOBBY_SPECS = {
   /* ---------------- downtown towers ---------------- */
   twin: [
-    { name: 'Meridian Twin Towers', sign: 'MERIDIAN', kind: O, style: 'glass', w: 15, d: 10, f: 'fountain coffee green', up: { x: 10.5, y: 3.3, label: 'Lifts: floors 9 and 21', to: 'int:meridian_open', sys: 'meridian' }, c: { fl: 'f_tile', wc: '#f1ede4', wt: '#b8864a', m: 'brass', a: '#b8864a', s: '#b8864a', s2: '#3a3f4c', lc: '#3a3028', kc: '#3a3028', ka: '#e8c06a', kn: 'MERIDIAN', kl: 'Meridian Espresso', scr: '#3a3028' },
+    { name: 'Meridian Twin Towers', sign: 'MERIDIAN', kind: O, style: 'glass', w: 15, d: 10, f: 'fountain coffee green', up: { x: 10.5, y: 3.3, label: 'Lifts: Osprey Mutual, Loud & Clear', to: 'int:meridian_open', sys: 'meridian' }, c: { fl: 'f_tile', wc: '#f1ede4', wt: '#b8864a', m: 'brass', a: '#b8864a', s: '#b8864a', s2: '#3a3f4c', lc: '#3a3028', kc: '#3a3028', ka: '#e8c06a', kn: 'MERIDIAN', kl: 'Meridian Espresso', scr: '#3a3028' },
       blurb: 'Two bronze-glass towers sharing one enormous atrium, with a fountain you can sit on and an espresso kiosk that keeps the whole building upright.', sig: 'The atrium fountain', tryThis: ['Sit on the rim of the fountain', 'Get a flat white from Meridian Espresso', 'Read the tenant directory'] },
   ],
   twotone: [

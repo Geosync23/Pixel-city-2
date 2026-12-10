@@ -36,7 +36,7 @@ function jobCard(L, redraw) {
     el('div.jb-top', null, el('div', null, el('b.jb-name', { text: L.name }), el('span.jb-venue', { text: L.venueName })), el('b.jb-pay', { text: $(L.hourly) + '/h' + (L.tips ? ' + tips' : '') })),
     el('small.jb-when', { text: `${L.days} · ${L.hours} · starts as ${L.title}` }),
     el('p', { text: L.blurb }),
-    el('div.jb-reqs', null, L.reqs.length ? L.reqs.map(r => el('span.jb-req.' + (r.met ? 'ok' : 'no'), { text: `${r.met ? '✓' : '✗'} ${cap(r.skill)} ${r.need}${r.have < r.need ? ' (you: ' + r.have + ')' : ''}` })) : el('span.jb-req.ok', { text: '✓ No requirements' })),
+    el('div.jb-reqs', null, L.reqs.length ? L.reqs.map(r => el('span.jb-req.' + (r.met ? 'ok' : 'no'), { text: `${r.met ? '✓' : '✗'} ${cap(r.skill)} ${r.need}${r.have < r.need ? ' (you: ' + r.have + ')' : ''}` })) : L.hire && L.hire.length ? null : el('span.jb-req.ok', { text: '✓ No requirements' })),
     L.hire && L.hire.length ? el('div.jb-reqs', null, L.hire.map(h => el('span.jb-req.' + (h.test ? 'test' : h.met ? 'ok' : 'no'), { text: `${h.test ? '✎' : h.met ? '✓' : '✗'} ${h.label}${h.need && !h.met ? ' (you: ' + h.have + ' of ' + h.need + ')' : ''}` }))) : null,
     L.hire && L.hire.some(h => h.test || !h.met) ? el('small.jb-when', { text: L.hire.filter(h => h.test || !h.met).map(h => h.hint).filter(Boolean).join(' ') }) : null,
     el('small.jb-perk', { text: 'Perk: ' + L.perk }),

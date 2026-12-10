@@ -18,7 +18,7 @@ export default [
   J('quiet.clock.wall', T, p => [p.len || 3, .2, 2.5], p => {
     const L = p.len || 3; qy(0, L, .06, .9, 2.3, '#4a3a4a'); lw([0, .07, .9], [L, .07, .9], BRASS);
     for (let x = .35, i = 0; x < L - .2; x += .56, i++) { const z = 1.45 + (i % 2 ? .38 : 0) + hash2(i, 3, 1) * .12, r = .14 + hash2(i, 3, 2) * .08; clockY(x, .08, z, r, { m: i * 1.3, h: i * .7 + 1, rim: i % 3 === 0 ? BRASS : i % 3 === 1 ? WOODD : INK, face: i % 4 === 3 ? '#e8dcc0' : PAPER }); if (i % 3 === 1) { qy(x - .05, x + .05, .08, z - r - .32, z - r, WOODD); discY(x, .09, z - r - .3, .04, BRASS); } }
-  }, Object.assign({ use: { x: 1.2, y: .7 }, variants: [{}] }, W)),
+  }, Object.assign({ use: { x: .75, y: 1.85 }, variants: [{}] }, W)),   /* the benches stand under the clocks: you wind them from in front of the benches */
   J('quiet.clock.case', T, [.7, .5, 2.15], p => {
     bx(.05, .05, 0, .6, .4, .5, WOODD); bx(.12, .1, .5, .46, .3, 1.05, WOOD); qy(.2, .5, .41, .6, 1.45, '#2a2733'); lw([.35, .42, 1.4], [.35, .42, .85], BRASS); discY(.35, .42, .8, .07, BRASS);
     bx(.05, .05, 1.55, .6, .4, .55, WOODD); clockY(.35, .46, 1.83, .2, { m: 2.2, h: .4, rim: BRASS }); qz(.02, .68, .02, .48, 2.1, dk(WOODD, .2));
@@ -101,5 +101,5 @@ export default [
   J('quiet.piano.parts', T, [2.0, .2, 2.3], p => {
     qy(.05, 1.95, .06, .95, 2.1, lt(WOOD, .2)); for (let i = 0; i < 5; i++) { ringY(.28 + i * .34, .08, 1.8, .1 + (i % 2) * .03, i % 2 ? BRASS : '#c9d2d8', 12); discY(.28 + i * .34, .07, 1.93, .02, INK); }
     qy(.2, 1.8, .08, 1.15, 1.22, WOODD); for (let i = 0; i < 16; i++) { lw([.25 + i * .1, .09, 1.22], [.25 + i * .1, .09, 1.5], WOODD); qy(.22 + i * .1, .28 + i * .1, .09, 1.48, 1.56, '#f1ede4'); }
-  }, Object.assign({ use: { x: 1, y: .7 }, variants: [{}] }, W)),
+  }, Object.assign({ use: { x: 1.9, y: 1.7 }, variants: [{}] }, W)),
 ];

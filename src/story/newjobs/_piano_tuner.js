@@ -72,7 +72,7 @@ export const JOB = {
         CH('Turn the width of a thought. Back half a thought. Then leave it alone. Leaving it alone is the hard part.'),
       ], { rel: { okonkwo: 3 }, mood: 'job_proud' }),
       B('first', 'As If It Were the First', { promoted: 3, orShifts: 22 }, 'clockin', [
-        n('The grand stands open. On the music desk, a card in careful capitals: A. E. B. F SHARP. C SHARP. And on, round the circle.'),
+        n('The grand stands open. On the music desk, a card in careful capitals: A. E. B. Then D. G. C. And on, round the circle.'),
         CH('Piano Tuner. Lay the temperament. I shall sit in the kitchen. The walls are thin.'),
         AZ('He has never sat in the kitchen for anybody. I laid my first one with him breathing on my neck.'),
         FO('I have come to listen. I shall not speak. ...I shall speak very little.'),
