@@ -166,3 +166,12 @@ No ferry exists and Old Town has no building left without a door, so no ferry de
   Pilar (lighthouse, harbor radio). Two new beats each for postal_clerk, lifeguard, stagehand, lighthouse_keeper, fishmonger, conservatory_gardener, arena_usher (3 -> 5).
 - Driver: `tools/jobplay_real.mjs --teach` sets window.__jobTeach, shoots and clicks the teach cards, records their text in the report (`teachCards`).
 - Checked: jobgames_check --noshift --strict --game <one> for all 22 (no tutorial line missing, ALL PASS); jobs_check + validate OK; teach cards + first-day hello seen on screen for lifeguard, barista, courier.
+
+# PHASE 3 (2026-12-10)
+- Teach accuracy, lane A's eleven: every game's on-screen rule text, input type and (for the five least trusted) the function body read; 16 cards corrected.
+- Relevance swaps (same tier, same file, teach + closing line, tickets / goals / tasks updated, old function removed): gull_cook sardine -> pinbone (picks), dock_worker crabs -> lash (hold),
+  conservatory_gardener bloom -> pollinate (swing), firefighter chili -> pump (dial). Bot game checks and one L3 bot shift each: ALL PASS.
+- Kiosks: props beside the door from src/sim/quiet_places.js (`props` per place: pedestal clock, trade sign, A-frame; book cart; ranger infoboard, boots); MENU board text via a new `p.menu` in the kiosk art
+  (src/art/civic/campus.js, one token) + the dress rules (TIME / MEND / MAPS). Rooms: 11-14 fixtures each (tool wall, work in progress, stools, kettle, armchair, rug, plant, coat hooks).
+- Real-play with --teach: my five at L1 and clockmaker at L3 clean after one fix (a work table had blocked the spawn cell in two rooms: nothing could be reached; the bot shift test does not see that).
+  Lane C's five: docs/wip/realplay_findings.md.
