@@ -49,7 +49,7 @@ export function init() {
           else if (said === 2 && t > 13.5) { said = 3; caption(null, 'New city. New keys waiting. Almost there.', 3600); }
           if (t > 2.5 && (cab.myTurn() || t > TUNE.CABIN_MAX)) {
             ph = 'free'; cab.release(); if (G.cutscene === cut) G.cutscene = null; cut = null; unseat(); if (un) un(); un = null;
-            c.hint((touch() ? 'Your turn! Hold your finger on the screen and steer to walk. You can also tap a spot to go there.' /* owner msg 274: lead with HOLD */ : 'Your turn! Click where you want to walk (or use WASD / the arrow keys).') + ' Head for the door at the front.', { x: 20.75, y: 1.9, h: 1.9 });
+            c.hint((touch() ? 'Your turn! Hold your finger on the screen and steer to walk. You can also tap a spot to go there.' /* owner msg 274: lead with HOLD */ : 'Your turn! Click where you want to walk (or use WASD / the arrow keys).') + ' Head for the door at the front.', { x: 20.75, y: 1.5, h: 1.9 });
           }
         } else { const a = cab.attendant; if (a && !bye && near(a, 2.8)) { bye = 1; a.pose = 'wave'; a._hold = 4; bubble(a, 'Thanks for flying with us. Welcome to Maple Bay!'); } }
       },

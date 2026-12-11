@@ -82,7 +82,7 @@ const sitHere = (G, at, label, text) => () => { const p = G.player; p.poseOpts =
   for (let i = 0; i < 17; i++) { items.push(A('cabin.seats', 1.5 + i, .5, { c: i < 3 ? '#2f7f86' : NAVY }), A('cabin.seats', 1.5 + i, 3, { c: i < 3 ? '#2f7f86' : NAVY })); }
   mkRoom({ id: 'airport:plane', name: 'Maple Air MB 417', venue: 'airport', w: 22, d: 5, zoom: 0, music: 'quiet', noCrowd: true, floor: GT.f_carpet, wall: { color: '#e6eaee', trim: '#8e9aaa', h: 2.2 }, bg: '#10131c',
     items, npc: [Object.assign(S(19.2, 2.2, 2, 'stand', 'staff'), { outfit: 'pilot', key: 'attendant', label: 'Flight attendant' })],
-    exits: [{ x: 19.75, y: .9, label: 'Leave the plane', use: G => G.go('int:airport:concourse', { x: 6.5 + O, y: 2.3 + O, dir: 1 }) }], spawn: { x: 18.6, y: 2.5, dir: 2 },
+    exits: [{ x: 19.75, y: .5, h: 1.9, face: [0, -1], pushCone: .3, label: 'Leave the plane',   /* owner msg 293: the door is in the wall behind the mat, in a slot between the last seats and the galley: say so, and take a push from a wide angle */ use: G => G.go('int:airport:concourse', { x: 6.5 + O, y: 2.3 + O, dir: 1 }) }], spawn: { x: 18.6, y: 2.5, dir: 2 },
     setup(sc, G) {
       airSeats(sc, G); const st = populate(sc, {}); sc.cabin = cabinLife(sc, { aisleY: 2.5 + O, doorX: 19.75 + O, doorY: .5 + O, seat: { x: 9.9 + O, y: 3.25 + O } }); sc.cabin.attendant = st.list.find(c => c.key === 'attendant');
       for (const x of [3, 8, 13, 18]) sc.world.lights.push({ x: x + O, y: 2.5 + O, z: 0, r: 3.4, c: '#fff1d0' });

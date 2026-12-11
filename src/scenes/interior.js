@@ -70,7 +70,7 @@ export function buildRoom(def, id) {
   for (const ex of def.exits || [{ x: w / 2, y: d - .5 }]) {
     const x = O + ex.x, y = O + ex.y;
     W.placeCustom({ key: 'doormat', size: [1.4, .8, .05], vb: [-.1, -.1, 0, 1.5, .9, .1], solid: false, draw() { R.qz(0, 1.4, 0, .8, .02, '#8a5a3a', '#7a4e2d'); R.qz(.15, 1.25, .12, .68, .03, '#a56b45'); R.lw([0, .8, .02], [1.4, .8, .02], '#5a3a26'); R.lw([1.4, 0, .02], [1.4, .8, .02], '#5a3a26'); } }, x - .7, y - .4, { z: 0 });
-    scene.interactables.push({ x, y, label: ex.label || 'Exit', h: .3, hit: 14, range: 1.1, exit: true, use: () => ex.use ? ex.use(G) : exitRoom(ex) });
+    scene.interactables.push({ x, y, label: ex.label || 'Exit', h: ex.h === undefined ? .3 : ex.h, face: ex.face, pushCone: ex.pushCone, hit: 14, range: 1.1, exit: true,   /* ex.face [dx, dy]: which way the door lies from the mat when the nearest wall is not it (the plane door between a seat row and the galley, owner msg 293); ex.h: a door in a wall (tap the door, not past the mat) */ use: () => ex.use ? ex.use(G) : exitRoom(ex) });
     if (!scene.spawn) scene.spawn = { x, y: y - .2, dir: 3 };
   }
   if (def.spawn) scene.spawn = { x: O + def.spawn.x, y: O + def.spawn.y, dir: def.spawn.dir };

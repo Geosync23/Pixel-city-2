@@ -104,6 +104,7 @@ const onScreenX = (x, y, z) => { const a = WS(x, y, z); return a[0] >= G.cam.x -
    From the stand spot when it has one, else the nearest blocked side (the wall it is in, or the room's front edge for a floor exit). Cached. */
 function doorDir(it) {
   if (it._pd !== undefined && it._pdw === G.world) return it._pd; it._pdw = G.world; let v = null;
+  if (it.face) return (it._pd = { x: it.face[0], y: it.face[1] });   /* told by the room (owner msg 293: the plane door stood nearer to the galley than to its own wall, so 'the nearest blocked side' pointed into the galley) */
   if (it.spot) { const dx = it.x - it.spot.x, dy = it.y - it.spot.y, d = Math.hypot(dx, dy); if (d > .2) v = { x: dx / d, y: dy / d }; }
   if (!v) { let bk = 9; for (const [ax, ay] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) for (const k of [.5, .8, 1.1, 1.4]) { if (k >= bk) break; if (G.world.isBlocked(it.x + ax * k, it.y + ay * k)) { bk = k; v = { x: ax, y: ay }; break; } } }
   return (it._pd = v);
@@ -180,7 +181,7 @@ function pushDoor(steer, dt, px0, py0, k) {
   if (!steer) { pushLock = false; pushT = 0; pushIt = null; return; }
   if (pushLock || G.modal || G.busy || G.cutscene) { pushT = 0; return; }
   const fwd = (p.x - px0) * steer[0] + (p.y - py0) * steer[1], held = fwd < (p.speed || 3.6) * dt * Math.max(.2, k || 1) * PUSH.slow; let best = null, bd = PUSH.near;
-  if (held) for (const it of G.interactables()) { if (!pushable(it)) continue; const d = Math.hypot(it.x - p.x, it.y - p.y); if (d >= bd) continue; const dv = doorDir(it); if (!dv || dv.x * steer[0] + dv.y * steer[1] < PUSH.cone) continue; bd = d; best = it; }
+  if (held) for (const it of G.interactables()) { if (!pushable(it)) continue; const d = Math.hypot(it.x - p.x, it.y - p.y); if (d >= bd) continue; const dv = doorDir(it); if (!dv || dv.x * steer[0] + dv.y * steer[1] < (it.pushCone === undefined ? PUSH.cone : it.pushCone)) continue; bd = d; best = it; }
   if (!best) { pushT = 0; pushIt = null; return; }
   if (best !== pushIt) { pushIt = best; pushT = 0; } pushT += dt; PUSH._t = pushT; PUSH._d = bd;   /* read by tools/pushdoor_check.mjs */
   if (pushT >= PUSH.hold) { pushT = 0; pushIt = null; pushLock = true; p.stop(); p.faceTo(best.x, best.y); G.emit('use', best); best.use(G, best); }

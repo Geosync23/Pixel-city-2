@@ -246,7 +246,7 @@ export const GOAL_LISTS = {
         doneWhen: 'cooked_meal', doneText: 'You made that! It is even food-shaped.' },
       { id: 'ride_train', text: 'Ride the light rail', hint: 'Walk up to any station. Tap your phone at the gate.',
         doneWhen: 'rode_train', doneText: 'All aboard. A train every few minutes, and the loop never gets old.' },
-      { id: 'library_job', text: 'Find a job (the Jobs app, or a library computer)', hint: 'Phone › Jobs › Board: entry jobs hire on the spot. Or the Public Library, Arts Quarter, upstairs.',   /* QA14: the whole board is on the phone; the library is the other way */
+      { id: 'library_job', text: 'Find a job (tomorrow is soon enough)', hint: 'Give yourself a day to settle in: you are seeing Nana Bea in the morning. After that: Phone › Jobs › Board, entry jobs hire on the spot. Or the Public Library, Arts Quarter, upstairs.',   /* owner msg 293: the job can wait until tomorrow */   /* QA14: the whole board is on the phone; the library is the other way */
         doneWhen: 'job_accepted', doneText: 'Your first shift is on My Day.' },
       { id: 'say_hi', text: 'Introduce yourself to 3 people', hint: 'Walk up to someone and tap Talk at the bottom of the screen. Most people here like it.',
         doneWhen: 'met_npcs:3', doneText: 'Three names learned. Only a few thousand to go.' },
@@ -270,7 +270,7 @@ export const FIRST_EVENING = {
                  'A few ideas: take a walk round the block and see what is near. Put your feet up on the sofa with a book. Text Nora that you made it.',
                  'There are always more under Ideas, in the To do menu. And when you are tired, your bed is right there.'],
   tomorrow:     ['Tomorrow morning: go and see Nana Bea. She will have breakfast on. 4 Thimble Street, Old Town, the blue door.',
-                 'After that, perhaps look for a job. The Jobs app on your phone has the whole board. No rush.',
+                 'A job can wait until after that. Give yourself today to settle in; tomorrow, once you have seen Nana, the Jobs app on your phone has the whole board.',
                  'Both are on your To do list for tomorrow.'],
   skip:         'Skip tips',
 };
