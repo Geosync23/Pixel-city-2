@@ -1178,3 +1178,6 @@ Hey, real quick, very small thing. When you first land in the introduction and y
 
 ## 294 (2026-12-11, mid-turn, while the walk-up stations were being drawn)
 Yeah, looking at what you're doing here so far is looking good. But just so you know, let's go back to the original plan. Let's just have a staircase on each side underneath each station, and the arrows will take you to which side you need. So once you go up the stairs, it's like some real life stations don't have a way to transverse to the other side. You have to go back down and out and around. So it's a very short distance and you can access both directions. But if there's, maybe some stations, if there's room, but I'm looking at some of these pictures and you're building sky bridges and doing things that just doesn't look natural. So let's just leave it clean. If you want to change directions, you go back underneath, and there's a staircase on each side for each direction. The staircases, they're already there. Let's just run it that way. I think, with turnstiles on each side. Let's run it that way.
+
+## 295 (2026-12-11, after Stage 144)
+Are thw trains scheduled and simulated or do tney appear/time cut?
