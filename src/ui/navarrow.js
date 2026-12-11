@@ -147,7 +147,18 @@ function objective() {
   return w ? { kind: 'dest', pt: w, goal: w.room ? 'int:' + w.room : 'city' } : null;
 }
 const boardHint = t => t.mode === 'bus' ? `Tap the stop: wait for the ${t.line} bus` : `Tap the station: ${t.line} to ${short(t.alight && t.alight.name)}`;
+/* walk-up stations (owner msg 292): a train trip's boarding target is not the station but, in turn, its stair foot, the gates, and the platform of YOUR direction (sim/stations.js guide) */
+function stationGuide(o) {
+  const t = o.t, S = G.stations, pl = S && S.plan(t.from); if (!pl) return null; const p = G.player, dir = safe(() => G.rail.plan(t.from, t.to).dir, null), g = S.guide(t.from, dir), dest = short(t.alight && t.alight.name);
+  if (!t.at && Math.hypot(pl.foot.x - p.x, pl.foot.y - p.y) < ARRIVE + 2) { t.at = true; const cur = waypoint(); if (cur) arrive(cur, true); }
+  if (!p.lv) { const d = Math.hypot(pl.foot.x - p.x, pl.foot.y - p.y); return pointT(pl.in.x, pl.in.y, d < 14 ? `Up the stairs: ${t.line} to ${dest}` : o.pt.name, { z: pl.g, dist: d < 14 ? null : d, h: 2.6 }); }
+  if (g.stage === 'gate') return pointT(g.x, g.y, 'Tap your phone at the gates', { z: pl.M, dist: null, h: 2.2 });
+  const pf = S.platform(t.from, dir === null ? 0 : dir), b = S.boarding(), here = Math.hypot(pf.x - p.x, pf.y - p.y) < 6 && safe(() => G.world.deckAt(p.x, p.y).kind === 'plat' && G.world.deckAt(p.x, p.y).side === pf.side, false);
+  if (here) return b ? pointT(p.x, p.y, `Step in: ${t.line} to ${dest}`, { z: pl.P, dist: null, h: 2.6, red: true }) : chipT(`${pf.bound} platform: wait here for ${t.line} to ${dest}`);
+  return pointT(pf.x, pf.y, `${pf.bound} platform${pf.side > 0 ? '' : ' (far side)'}: ${t.line} to ${dest}`, { z: pl.P, dist: null, h: 2.4 });
+}
 function cityGuide(o) {
+  if (o.kind === 'board' && o.t && o.t.mode === 'train' && !G.cutscene && !G.busy) { const sg = stationGuide(o); if (sg) return sg; }
   const p = G.player, pt = o.pt, d = Math.hypot(pt.x - p.x, pt.y - p.y), w = G.world;
   if (d < ARRIVE && !G.cutscene && !G.busy) {
     if (o.kind === 'board') { if (!o.t.at) { const cur = waypoint(); arrive(cur || pt, true); o.t.at = true; toast(`${pt.name}. ${boardHint(o.t)}.`, 'good', 3600); } }
