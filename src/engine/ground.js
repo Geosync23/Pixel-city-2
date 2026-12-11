@@ -128,7 +128,7 @@ function chunkDraw(world, cx, cy) {
         if (!T(tx + 1, ty)) R.fq([[tx + 1, ty, b], [tx + 1, ty + 1, c], [tx + 1, ty + 1, c - skirt], [tx + 1, ty, b - skirt]], dk(world.edge, .3));
       }
     }
-    if (!outside) { const dl = world.decals.get(cx + ',' + cy); if (dl) { const zAt = (x, y) => world.heightAt(x, y); for (const d of dl) d.draw(R, zAt); } }
+    if (!outside) { const dl = world.decals.get(cx + ',' + cy); if (dl) { const zAt = (x, y) => (world.groundAt ? world.groundAt(x, y) : world.heightAt(x, y)); for (const d of dl) d.draw(R, zAt); } }
   } };
 }
 let _ox = 0, _oy = 0;

@@ -32,12 +32,38 @@ export class World {
     this.edge = opts.edge || '#7a5a3e';       // colour of the world's cut-away skirt
     this.bg = opts.bg || null;                // background colour override (interiors)
     this.version = 0;                         // bump to invalidate ground chunks
+    this.decks = []; this.deckIx = null;      // DECKS: raised walkable regions (station platforms, stairs, mezzanines), see addDeck
+  }
+  /* ----- decks (owner msg 292: walk up to the platform) -----
+     The world has ONE height field and ONE nav grid. A deck is a rectangle of nav half-cells whose STANDING height comes from the deck instead of the
+     terrain: heightAt() answers the deck there, groundAt() still answers the terrain. The ground under a deck is retired (nobody walks under a walkable
+     deck), so decks must not cover roads (vehicles read heightAt). d = { x0, y0, x1, y1 (world units, multiples of .5), z (flat), or
+     ramp: { axis: 'x' | 'y', a, b, za, zb } (height za at coordinate a to zb at b, clamped) }. sealDecks() then blocks every deck half-cell that has a
+     4-neighbour standing more than `step` higher or lower (railings, platform edges), which leaves open exactly the places where levels meet. */
+  addDeck(d) {
+    if (!this.deckIx) this.deckIx = new Uint16Array(this.nw * this.nh); this.decks.push(d); const n = this.decks.length;
+    const gx0 = Math.max(0, Math.round(d.x0 * 2)), gy0 = Math.max(0, Math.round(d.y0 * 2)), gx1 = Math.min(this.nw, Math.round(d.x1 * 2)), gy1 = Math.min(this.nh, Math.round(d.y1 * 2));
+    for (let gy = gy0; gy < gy1; gy++) for (let gx = gx0; gx < gx1; gx++) { if (d.skip && d.skip((gx + .5) / 2, (gy + .5) / 2)) continue; this.deckIx[gy * this.nw + gx] = n; this.nav[gy * this.nw + gx] = 0; }
+    return d;
+  }
+  deckAt(x, y) { if (!this.deckIx) return null; const gx = Math.floor(x * 2), gy = Math.floor(y * 2); if (gx < 0 || gy < 0 || gx >= this.nw || gy >= this.nh) return null; const n = this.deckIx[gy * this.nw + gx]; return n ? this.decks[n - 1] : null; }
+  deckZ(d, x, y) { const r = d.ramp; if (!r) return d.z; const t = Math.max(0, Math.min(1, ((r.axis === 'x' ? x : y) - r.a) / (r.b - r.a))); return r.za + (r.zb - r.za) * t; }
+  sealDecks(step = .45) {
+    if (!this.deckIx) return; const W = this.nw, H = this.nh, hz = (gx, gy) => this.heightAt((gx + .5) / 2, (gy + .5) / 2), seal = [];
+    for (let gy = 1; gy < H - 1; gy++) for (let gx = 1; gx < W - 1; gx++) { if (!this.deckIx[gy * W + gx]) continue; const z = hz(gx, gy);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Math.abs(hz(gx + dx, gy + dy) - z) > step) { seal.push(gy * W + gx); break; } }
+    for (const i of seal) this.nav[i] = 1;
   }
   /* ----- terrain ----- */
   H(ix, iy) { ix = ix < 0 ? 0 : ix > this.w ? this.w : ix; iy = iy < 0 ? 0 : iy > this.h ? this.h : iy; return this.hv[iy * (this.w + 1) + ix]; }
   setH(ix, iy, z) { if (ix >= 0 && iy >= 0 && ix <= this.w && iy <= this.h) this.hv[iy * (this.w + 1) + ix] = z; }
   /** bilinear terrain height at world position */
   heightAt(x, y) {
+    if (this.deckIx) { const gx = Math.floor(x * 2), gy = Math.floor(y * 2); if (gx >= 0 && gy >= 0 && gx < this.nw && gy < this.nh) { const n = this.deckIx[gy * this.nw + gx]; if (n) return this.deckZ(this.decks[n - 1], x, y); } }
+    return this.groundAt(x, y);
+  }
+  /** the terrain alone (under a deck too) */
+  groundAt(x, y) {
     const ix = Math.max(0, Math.min(this.w - 1, Math.floor(x))), iy = Math.max(0, Math.min(this.h - 1, Math.floor(y)));
     const fx = Math.max(0, Math.min(1, x - ix)), fy = Math.max(0, Math.min(1, y - iy)), W = this.w + 1, i = iy * W + ix, v = this.hv;
     return (v[i] * (1 - fx) + v[i + 1] * fx) * (1 - fy) + (v[i + W] * (1 - fx) + v[i + W + 1] * fx) * fy;
