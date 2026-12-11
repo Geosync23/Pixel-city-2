@@ -32,42 +32,41 @@ export class World {
     this.edge = opts.edge || '#7a5a3e';       // colour of the world's cut-away skirt
     this.bg = opts.bg || null;                // background colour override (interiors)
     this.version = 0;                         // bump to invalidate ground chunks
-    this.decks = []; this.deckIx = null;      // DECKS: raised walkable regions (station platforms, stairs, mezzanines), see addDeck
+    this.decks = []; this.up = null; this.upper = null;   // DECKS: the upper walking level (station platforms, stairs, mezzanines), see addDeck
   }
-  /* ----- decks (owner msg 292: walk up to the platform) -----
-     The world has ONE height field and ONE nav grid. A deck is a rectangle of nav half-cells whose STANDING height comes from the deck instead of the
-     terrain: heightAt() answers the deck there, groundAt() still answers the terrain. The ground under a deck is retired (nobody walks under a walkable
-     deck), so decks must not cover roads (vehicles read heightAt). d = { x0, y0, x1, y1 (world units, multiples of .5), z (flat), or
-     ramp: { axis: 'x' | 'y', a, b, za, zb } (height za at coordinate a to zb at b, clamped) }. sealDecks() then blocks every deck half-cell that has a
-     4-neighbour standing more than `step` higher or lower (railings, platform edges), which leaves open exactly the places where levels meet. */
-  addDeck(d) {
-    if (!this.deckIx) this.deckIx = new Uint16Array(this.nw * this.nh); this.decks.push(d); const n = this.decks.length;
-    const gx0 = Math.max(0, Math.round(d.x0 * 2)), gy0 = Math.max(0, Math.round(d.y0 * 2)), gx1 = Math.min(this.nw, Math.round(d.x1 * 2)), gy1 = Math.min(this.nh, Math.round(d.y1 * 2));
-    for (let gy = gy0; gy < gy1; gy++) for (let gx = gx0; gx < gx1; gx++) { if (d.skip && d.skip((gx + .5) / 2, (gy + .5) / 2)) continue; this.deckIx[gy * this.nw + gx] = n; this.nav[gy * this.nw + gx] = 0; }
-    return d;
-  }
-  deckAt(x, y) { if (!this.deckIx) return null; const gx = Math.floor(x * 2), gy = Math.floor(y * 2); if (gx < 0 || gy < 0 || gx >= this.nw || gy >= this.nh) return null; const n = this.deckIx[gy * this.nw + gx]; return n ? this.decks[n - 1] : null; }
+  /* ----- decks: an UPPER LEVEL over the ground (owner msg 292: walk up to the platform) -----
+     The ground (hv, nav) is untouched: streets, pavements and bus stops under a station stay as they are. The upper level has its own nav grid (this.up.nav,
+     blocked everywhere except on decks and aprons) and its own standing height. An entity with `lv` 1 moves and stands on it: core/char.js hands its
+     movement `world.upper`, a view of this world whose nav / heightAt / isBlocked are the upper level's (everything else is shared).
+     addDeck(d): d = { x0, y0, x1, y1 (world units, multiples of .5), z (flat) or ramp: { axis: 'x' | 'y', a, b, za, zb } (za at coordinate a to zb at b, clamped) }.
+     addApron(rect): ground cells that are also walkable on the upper level at ground height: where a stair meets the street (the level changes there, sim/stations.js).
+     sealDecks(): blocks every deck half-cell with a 4-neighbour standing more than `step` higher or lower (railings, platform edges); levels that meet stay open. */
+  _up() { if (!this.up) { const nav = new Uint8Array(this.nw * this.nh).fill(1), self = this; this.up = { nav, ix: new Uint16Array(this.nw * this.nh) };
+      this.upper = Object.create(this, { nav: { value: nav }, isUpper: { value: true }, heightAt: { value(x, y) { const d = self.deckAt(x, y); return d ? self.deckZ(d, x, y) : self.heightAt(x, y); } } }); }
+    return this.up; }
+  _cells(r, f) { const gx0 = Math.max(0, Math.round(r.x0 * 2)), gy0 = Math.max(0, Math.round(r.y0 * 2)), gx1 = Math.min(this.nw, Math.round(r.x1 * 2)), gy1 = Math.min(this.nh, Math.round(r.y1 * 2)); for (let gy = gy0; gy < gy1; gy++) for (let gx = gx0; gx < gx1; gx++) f(gy * this.nw + gx); }
+  addDeck(d) { const up = this._up(); this.decks.push(d); const n = this.decks.length; this._cells(d, i => { up.ix[i] = n; up.nav[i] = 0; }); return d; }
+  addApron(r) { const up = this._up(); this._cells(r, i => { if (!up.ix[i] && !this.nav[i]) up.nav[i] = 0; }); }
+  upBlock(r, v = 1) { const up = this._up(); this._cells(r, i => { up.nav[i] = v; }); }
+  deckAt(x, y) { if (!this.up) return null; const gx = Math.floor(x * 2), gy = Math.floor(y * 2); if (gx < 0 || gy < 0 || gx >= this.nw || gy >= this.nh) return null; const n = this.up.ix[gy * this.nw + gx]; return n ? this.decks[n - 1] : null; }
   deckZ(d, x, y) { const r = d.ramp; if (!r) return d.z; const t = Math.max(0, Math.min(1, ((r.axis === 'x' ? x : y) - r.a) / (r.b - r.a))); return r.za + (r.zb - r.za) * t; }
   sealDecks(step = .45) {
-    if (!this.deckIx) return; const W = this.nw, H = this.nh, hz = (gx, gy) => this.heightAt((gx + .5) / 2, (gy + .5) / 2), seal = [];
-    for (let gy = 1; gy < H - 1; gy++) for (let gx = 1; gx < W - 1; gx++) { if (!this.deckIx[gy * W + gx]) continue; const z = hz(gx, gy);
+    if (!this.up) return; const W = this.nw, H = this.nh, U = this.upper, hz = (gx, gy) => U.heightAt((gx + .5) / 2, (gy + .5) / 2), seal = [];
+    for (let gy = 1; gy < H - 1; gy++) for (let gx = 1; gx < W - 1; gx++) { if (!this.up.ix[gy * W + gx]) continue; const z = hz(gx, gy);
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Math.abs(hz(gx + dx, gy + dy) - z) > step) { seal.push(gy * W + gx); break; } }
-    for (const i of seal) this.nav[i] = 1;
+    for (const i of seal) this.up.nav[i] = 1;
   }
   /* ----- terrain ----- */
   H(ix, iy) { ix = ix < 0 ? 0 : ix > this.w ? this.w : ix; iy = iy < 0 ? 0 : iy > this.h ? this.h : iy; return this.hv[iy * (this.w + 1) + ix]; }
   setH(ix, iy, z) { if (ix >= 0 && iy >= 0 && ix <= this.w && iy <= this.h) this.hv[iy * (this.w + 1) + ix] = z; }
   /** bilinear terrain height at world position */
   heightAt(x, y) {
-    if (this.deckIx) { const gx = Math.floor(x * 2), gy = Math.floor(y * 2); if (gx >= 0 && gy >= 0 && gx < this.nw && gy < this.nh) { const n = this.deckIx[gy * this.nw + gx]; if (n) return this.deckZ(this.decks[n - 1], x, y); } }
-    return this.groundAt(x, y);
-  }
-  /** the terrain alone (under a deck too) */
-  groundAt(x, y) {
     const ix = Math.max(0, Math.min(this.w - 1, Math.floor(x))), iy = Math.max(0, Math.min(this.h - 1, Math.floor(y)));
     const fx = Math.max(0, Math.min(1, x - ix)), fy = Math.max(0, Math.min(1, y - iy)), W = this.w + 1, i = iy * W + ix, v = this.hv;
     return (v[i] * (1 - fx) + v[i + 1] * fx) * (1 - fy) + (v[i + W] * (1 - fx) + v[i + W + 1] * fx) * fy;
   }
+  /** the terrain (the same as heightAt on the ground level; the upper level's view overrides heightAt only) */
+  groundAt(x, y) { return World.prototype.heightAt.call(this, x, y); }
   /** set all vertices in the tile rect [x0,x1]x[y0,y1] to height z (makes a flat pad / terrace) */
   flat(x0, y0, x1, y1, z) { for (let y = Math.round(y0); y <= Math.round(y1); y++) for (let x = Math.round(x0); x <= Math.round(x1); x++) this.setH(x, y, z); }
   /** linear ramp across the rect: axis 'x' -> height goes zA at x0 to zB at x1; axis 'y' likewise along y */

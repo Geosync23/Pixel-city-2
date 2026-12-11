@@ -82,7 +82,7 @@ function resize() {
 }
 G.setZoom = z => { z = Math.min(G.zmax, Math.max(G.zmin, z)); if (z !== G.zoom) { G.zoom = z; resize(); snapCam(); } };
 /** client (css px) -> world position on the terrain */
-G.toWorld = (clx, cly) => { const r = G.cv.getBoundingClientRect(), lx = (clx - r.left) / r.width * G.W + G.cam.x, ly = (cly - r.top) / r.height * G.H + G.cam.y; let z = 0, x = 0, y = 0; for (let k = 0; k < 6; k++) { const a = lx / U, b = (ly + z * U) / (U / 2); x = (a + b) / 2; y = (b - a) / 2; const hz = G.world.heightAt(x, y); if (Math.abs(hz - z) < .01) break; z = hz; } return { x, y, z, px: lx, py: ly }; };
+G.toWorld = (clx, cly) => { const HW = G.player && G.player.lv && G.world.upper ? G.world.upper : G.world;   /* standing on a station deck: your taps land on the decks */ const r = G.cv.getBoundingClientRect(), lx = (clx - r.left) / r.width * G.W + G.cam.x, ly = (cly - r.top) / r.height * G.H + G.cam.y; let z = 0, x = 0, y = 0; for (let k = 0; k < 6; k++) { const a = lx / U, b = (ly + z * U) / (U / 2); x = (a + b) / 2; y = (b - a) / 2; const hz = HW.heightAt(x, y); if (Math.abs(hz - z) < .01) break; z = hz; } return { x, y, z, px: lx, py: ly }; };
 /** world -> css px relative to the game wrapper (for DOM bubbles/markers) */
 G.toScreen = (x, y, z = 0) => { const s = WS(x, y, z); return { x: (s[0] - G.cam.x - (G.cam.sx || 0)) * G.cssScale, y: (s[1] - G.cam.y - (G.cam.sy || 0)) * G.cssScale }; };
 
@@ -207,7 +207,7 @@ function frame(now) {
       const spd = Math.max(1, G.state.speed || 1), sub = G.cutscene.ride ? Math.min(4, Math.round(spd)) : 1, sdt = dt * spd / sub, sgm = gm / sub;
       for (let q = 0; q < sub; q++) { G.cutscene.update(sub > 1 ? sdt : dt); if (q < sub - 1) { if (G.scene.update) G.scene.update(sdt, sgm); for (const s of G.systems) if (s.update) s.update(sdt, sgm); if (!G.cutscene) break; } }
       if (sub > 1) G._sub = [sdt, sgm]; p.t += dt; }
-    else if (G.busy) { p.moving = false; p.t += dt; p.z = G.world.heightAt(p.x, p.y) + p.zoff; }
+    else if (G.busy) { p.moving = false; p.t += dt; p.z = (p.lv && G.world.upper ? G.world.upper : G.world).heightAt(p.x, p.y) + p.zoff; }
     else {
       let steer = null;
       if (inp.hold) { const w = G.toWorld(inp.hold.x, inp.hold.y); if (Math.hypot(w.x - p.x, w.y - p.y) > .3) { const d = Math.hypot(w.x - p.x, w.y - p.y); steer = [(w.x - p.x) / d, (w.y - p.y) / d]; } G.target = null; G.pending = null; }

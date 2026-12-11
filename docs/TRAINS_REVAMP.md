@@ -48,11 +48,21 @@ run. It is NOT part of this project (it would mean new stations or a cross-town 
 Fallback kept in mind (owner's wording): if real waiting ever feels bad, fade to black on the platform and let the train roll in.
 
 ## 3. Design
-### 3.1 One level, retired ground (engine)
-The world is a single height field with one nav grid. A second walkable layer is too deep a change. Instead: DECKS (src/engine/world.js): regions of nav
-cells whose standing height comes from the deck, not the terrain (`world.addDeck`, `heightAt` answers the deck height there). The ground cells under a deck
-are retired from ground use (nobody walks under a walkable deck). A deck's outer half-cells are blocked (railings) except where it meets the ground or
-another deck at the same height. Decks never cover road cells (vehicles read heightAt).
+### 3.1 An upper level over the street (engine)
+First attempt (dropped the same day): "decks" that replaced the ground height, with the ground beneath retired. It worked, but it cut the pavements under the far
+platforms, three bus stops stand exactly there (Harborside, Airport, Old Town), and removing the old stair buildings shifted the random street furniture of the
+whole city. So:
+- The ground (heights, nav) is NOT touched. Decks are an UPPER LEVEL with its own nav grid (`world.up.nav`, blocked everywhere except on decks and aprons) and its
+  own standing height: `world.addDeck / addApron / upBlock / sealDecks / deckAt / deckZ`, and `world.upper` = a view of the world whose nav / heightAt / isBlocked
+  are the upper level's (src/engine/world.js).
+- An entity with `lv` 1 walks on it: core/char.js (goTo, move) hands its movement `world.upper`; core/game.js uses it for the player's z while busy and for taps.
+  Only the PLAYER goes up for now.
+- Levels change at a station's stair foot: the first half step of the entry stair is the PORTAL (ground walker -> lv 1), the plaza in front of it the APRON
+  (upper walker -> lv 0). sim/stations.js `levels()`; `world.route` (set by stations.js) stages a walk that changes level: first to the stair foot, then on.
+  `G.state.rail.up` saves the level.
+- City generation: the old station pieces are still built in rail.build (so every later step sees the same city and draws the same random numbers) and the LAST
+  build step rail.decks() removes them and builds the walk-up stations. Checked: the object list of the city differs only inside the stations (4 small props under
+  the new entry stairs are gone).
 ### 3.2 Station layout (all seven, parametric: side, end; local coords al = along the track, ac = across)
 - ENTRY STAIR on the plaza side, beside the near platform, foot at the pavement with a tall pylon sign + canopy, rising along the track to the
 - MEZZANINE BAND: a flat level across the station end, under the tracks (about 2.4-2.9 above the street, 3.2 below the platforms): ticket booth, tiled
@@ -79,3 +89,4 @@ Skip-to-your-stop on the train (exists: G.trainRide.skip) checked, and on the bu
 
 ## 5. Status log
 - 2026-12-11: plan written; inquiry done (real trains); worker R started on the ride view; lead on decks + geometry.
+- 2026-12-11 (later): engine upper level + geometry of all seven stations + flow are IN and work end to end in a scripted run on the source (Harborside: street -> tap spot, gate shut before the tap, $2.50 taken, far platform, board the standing train, ride, step off on the Old Town platform, walk down to the street). tools/stations_check.mjs ALL PASS (7 stations). Structures are grey first-pass boxes. NOT done yet: navigator / arrow to the platform, art (stairs, mezzanine, turnstiles, booth, pylon, direction signs), the tap moment's look, real-pointer play, save/load on a platform, the hint texts, old `bld.rail.stairs` interactables (gone with the objects), docs/reports/rail.md.

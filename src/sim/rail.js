@@ -177,8 +177,8 @@ function diagram(cur, sel, onPick, via) {
   return box;
 }
 const mins = m => m < .5 ? 'now' : Math.round(m) + ' min';
-function openStation(stationId) {
-  const N = net(), id = norm(stationId), here = N && N.byId[id]; if (!here) return null;
+function openStation(stationId, opts = {}) {   /* opts.gate = { tap(sel, plan), where(dir) -> text }: the panel at a walk-up station's turnstiles (sim/stations.js): the main button taps you in instead of starting the old hidden wait */
+  const N = net(), id = norm(stationId), here = N && N.byId[id], gate = opts.gate || null; if (!here) return null;
   const m = modal({ title: here.name + ' Station', cls: 'rail-win' }), free = hasPass(), price = FARES.train.single;
   // nav hook: an active navigator trip boarding here pre-selects its destination station
   const navTo = (() => { try { const t = G.nav && G.nav.trip && G.nav.trip(); return t && t.mode === 'train' && t.stage === 0 && norm(t.from) === id && N.byId[norm(t.to)] ? norm(t.to) : null; } catch (e) { return null; } })(); let sel = navTo;
@@ -189,7 +189,10 @@ function openStation(stationId) {
     for (const di of [0, 1]) { const a = nt.filter(q => q.dir === di).slice(0, 2); if (!a.length) continue; rows.append(el('div.rail-row', null, el('b', { text: di ? 'B' : 'A', style: { background: LINE[di].color } }), el('span', { text: (id === 'central' ? 'Platform ' + platformOf(di) + ' · ' : '') + 'toward ' + a[0].toward }), el('i', { text: (a[0].boarding ? 'boarding' : mins(a[0].minutes)) + (a[1] ? ', ' + mins(a[1].minutes) : '') }))); }
     const tk = tickets(), ok = free || tk > 0;
     m.body.append(rows, el('div.rail-note', { text: free ? 'Pass valid: your rides are free.' : tk ? 'You have ' + tk + (tk === 1 ? ' ticket' : ' tickets') + '. One ticket = one ride, any distance.' : 'You need a ticket to board: ' + fmt(price) + ' flat, any distance. Free with a transit pass.' }));
-    m.body.append(el('div.rail-sel', { text: pl ? (sel === navTo ? 'Your trip - to ' : 'To ') + N.byId[sel].name + ': ' + pl.line + ', ' + pl.stops + (pl.stops === 1 ? ' stop' : ' stops') + ', about ' + Math.round(pl.minutes + (pl.boarding ? Math.max(0, pl.departsIn) : DWELL)) + ' min on board. ' + (id === 'central' ? 'Platform ' + platformOf(pl.dir) + '. ' : '') + (pl.boarding ? 'Boarding now.' : 'Train in ' + mins(pl.wait) + '.') : 'Tap a station on the map to choose where to go.' }));
+    m.body.append(el('div.rail-sel', { text: pl ? (sel === navTo ? 'Your trip - to ' : 'To ') + N.byId[sel].name + ': ' + pl.line + ', ' + pl.stops + (pl.stops === 1 ? ' stop' : ' stops') + ', about ' + Math.round(pl.minutes + (pl.boarding ? Math.max(0, pl.departsIn) : DWELL)) + ' min on board. ' + (id === 'central' ? 'Platform ' + platformOf(pl.dir) + '. ' : gate && gate.where ? gate.where(pl.dir) + ' ' : '') + (pl.boarding ? 'Boarding now.' : 'Train in ' + mins(pl.wait) + '.') : 'Tap a station on the map to choose where to go.' }));
+    if (gate) { const can = free || tk > 0 || !G.money || !G.money.canAfford || G.money.canAfford(price);
+      m.body.append(el('div.rail-btns', null, el('button.primary', { text: free ? 'Tap in (pass valid)' : tk ? 'Tap in (uses 1 ticket)' : 'Tap phone to pay ' + fmt(price), 'data-act': 'tap', disabled: !can, onclick: () => { m.close(); gate.tap(sel, pl); } }),
+        !free && el('button', { text: 'Tickets & passes', onclick: () => { m.close(); openTickets(() => openStation(id, opts)); } }))); return; }
     const go = el('button' + (ok ? '.primary' : ''), { text: (id === 'central' && pl ? 'Go to Platform ' + platformOf(pl.dir) : 'Wait on platform') + (!ok ? ' (ticket needed)' : free ? ' (pass valid)' : ' (uses 1 ticket)'), 'data-act': 'board', disabled: !pl || !ok, onclick: () => { m.close(); ride(id, sel); } });
     const buy = !free && el('button' + (ok ? '' : '.primary'), { text: 'Buy ticket ' + fmt(price), 'data-act': 'ticket', onclick: () => { if (buyTicket()) draw(); } });
     m.body.append(el('div.rail-btns', null, buy, go, !free && el('button', { text: 'Tickets & passes', onclick: () => { m.close(); openTickets(() => openStation(id)); } })));
@@ -243,11 +246,23 @@ async function alight(stationId) {
   const N = net(), id = norm(stationId), st = N.byId[id]; if (!st) return; const dir = S.cur ? S.cur.dir : 0; S.cur = null;
   if (G.transit && G.transit.ride && G.transit.ride.kind === 'train') G.transit.ride.destination = id;
   if (id === 'central' && G.scenes.has('int:')) { G.state.flags.lastDoor = 'door:central_station'; try { await G.go(ROOMS_HAS(PLAT) ? PLAT : HALL, ROOMS_HAS(PLAT) ? { arrive: dir } : { x: 15, y: 4.6, dir: 1 }); }   /* onto the platform of your line; the stairs lead down to the hall */ catch (e) { await G.go('city', freeSpot(N.w, st.entrance.x, st.entrance.y)); } }
-  else await G.go('city', freeSpot(N.w, st.entrance.x, st.entrance.y));
+  else await G.go('city', st.walk && G.stations ? G.stations.arrive(id, dir) : freeSpot(N.w, st.entrance.x, st.entrance.y));   /* walk-up stations: you step out onto the platform of your direction */
   toast('Arrived: ' + st.name + ' Station', 'good');
   if (G.transit && G.transit.ride && G.transit.ride.kind === 'train') G.transit.endRide(true);
 }
 
+/** walk-up stations (sim/stations.js): step from the platform into the trainset that is standing there. The fare was paid at the turnstile. */
+function boardAt(from, dir, train, to) {
+  const N = net(); from = norm(from); to = norm(to); if (!N || !N.byId[from] || G.busy || (G.transit && G.transit.ride)) return Promise.resolve(false);
+  if (!to || to === from || !N.byId[to]) { const D = N.dirs[dir], a = D.stops.find(q => q.id === from); to = D.stops[(a.i + 1) % D.stops.length].id; }
+  return new Promise(res => { G.camTarget = null; S.cur = { dir, train, from, to }; S.rides = (S.rides || 0) + 1; if (G.transit && G.transit.beginRide) G.transit.beginRide({ kind: 'train', destination: to, from, fare: 0, resolve: res }); else res(true); G.go('train', { ride: S.cur }); });
+}
+/** which way a direction runs through a station, and on which side of the track centre its track lies: { mx, my (unit move), ox, oy (offset of its track from the station centre), bound, toward, towardId, line, color } */
+function dirAt(stationId, dir) {
+  const N = net(), id = norm(stationId), st = N && N.byId[id]; if (!st) return null; const D = N.dirs[dir], q = posAt(st.s, D.off), mx = D.sg * q.g.dx, my = D.sg * q.g.dy, a = D.stops.find(p => p.id === id), nx = D.stops[(a.i + 1) % D.stops.length];
+  return { mx, my, ox: q.x - st.x, oy: q.y - st.y, bound: Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 'Eastbound' : 'Westbound') : (my > 0 ? 'Southbound' : 'Northbound'), toward: nx.st.name, towardId: nx.id, line: LINE[dir].name, color: LINE[dir].color };
+}
+const useTicket = () => { if (tickets() > 0) { S.tickets = tickets() - 1; return true; } return false; };
 const stairs = [];
 export function init() {
   const boot = () => { S = G.defineState('rail', () => ({ rides: 0, cur: null })); };
@@ -257,7 +272,7 @@ export function init() {
   try { carA = asset('veh.train.car'); } catch (e) { carA = null; }
   if (carA) for (const D of N.dirs) for (let j = 0; j < NSETS; j++) { const set = { dir: D.di, train: j, cars: [], on: false }; for (let k = 0; k < CARS; k++) set.cars.push(mkCar(set, k)); sets.push(set); }
   G.addSystem({ name: 'rail', update: tick });
-  for (const st of N.sts) if (st.id !== 'central') G.addInteractable({ scene: 'city', x: st.entrance.x, y: st.entrance.y, label: st.name + ' Station', h: 1.4, range: 1.8, hit: 16, use: () => openStation(st.id) });
+  for (const st of N.sts) if (st.id !== 'central' && !st.walk) G.addInteractable({ scene: 'city', x: st.entrance.x, y: st.entrance.y, label: st.name + ' Station', h: 1.4, range: 1.8, hit: 16, use: () => openStation(st.id) });
   // the visible stairs / elevators up to each platform are usable too (same panel as the entrance), with the welcome glow
   try {
     const w = N.w, cand = st => { let best = null; for (const ob of w.objs) { if (ob.id !== 'bld.rail.stairs' && ob.id !== 'bld.rail.elevator') continue; const B = ob.B, cx = (B[0] + B[3]) / 2, cy = (B[1] + B[4]) / 2; if (Math.hypot(cx - st.x, cy - st.y) > 16) continue;
@@ -271,7 +286,7 @@ export function init() {
       if (w.poi) w.poi({ type: 'stairs', glow: true, id: 'stairs:' + st.id + ':' + stairs.length, name: label, x: q.f.x, y: q.f.y, station: st.id }); }
   } catch (e) { console.warn('rail stairs: ' + e.message); }
   G.rail = {
-    stairs: () => stairs, buyTicket, tickets, platformOf, hasPass,
+    stairs: () => stairs, buyTicket, tickets, platformOf, hasPass, boardAt, dirAt, useTicket, fareNow: () => (hasPass() ? 0 : FARES.train.single),
     V, DWELL, ACC, NSETS, get LOOP_MIN() { return N.dirs[0].T; }, lines: LINE,
     stations: () => N.sts, station: id => N.byId[norm(id)] || null, nextTrains, plan, trainState, timeTo, trains: t => sets.map(s => trainState(s.dir, s.train, t)),
     openStation, openTickets, buyPass, passes, diagram, ride, alight, sets: () => sets,

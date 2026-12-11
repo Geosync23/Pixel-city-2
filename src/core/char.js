@@ -27,10 +27,11 @@ export class Char {
   face(dx, dy) { if (Math.abs(dx) < 1e-4 && Math.abs(dy) < 1e-4) return; this.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3); }
   faceTo(x, y) { this.face(x - this.x, y - this.y); }
   /** path-find to a point. Returns true if a path was found. */
-  goTo(world, x, y, opts) { const p = findPath(world, this.x, this.y, x, y, opts); this.path = p && p.length ? p : null; return !!p; }
+  goTo(world, x, y, opts) { if (world.route) { const r = world.route(this, x, y, opts); if (r !== undefined) return r; } if (this.lv && world.upper) world = world.upper;   /* lv 1 = on the upper level (station decks, engine/world.js addDeck); world.route: a walk that changes level (sim/stations.js) */ const p = findPath(world, this.x, this.y, x, y, opts); this.path = p && p.length ? p : null; return !!p; }
   stop() { this.path = null; }
   /** advance along the current path / steer toward (sx,sy) if given. Call every frame. */
   move(world, dt, steer) {
+    if (this.lv && world.upper) world = world.upper;
     const ox = this.x, oy = this.y; let moved = 0;
     if (steer) { this.path = null; moved = stepToward(world, this, this.x + steer[0] * 2, this.y + steer[1] * 2, this.speed * dt); }
     else if (this.path) { moved = followPath(world, this, this.path, this.speed * dt); if (!this.path.length) this.path = null; }
