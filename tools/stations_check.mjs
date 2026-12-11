@@ -9,13 +9,13 @@ const w = getCity(), v = process.argv.includes('--v'); let fails = 0; const ok =
 const len = p => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; };
 const U = w.upper, reach = (a, b, W = U) => { const p = findPath(W, a.x, a.y, b.x, b.y, { snap: 1 }); if (!p || !p.length) return null; const e = p[p.length - 1]; return Math.hypot(e[0] - b.x, e[1] - b.y) < .8 ? len(p) : null; };
 for (const st of w.rail.stations) { const pl = st.walk; if (!pl) continue;
-  console.log(`${st.id}: end ${pl.e > 0 ? '+' : '-'}, band from u ${pl.b}, entry width ${pl.ew}, street ${pl.g.toFixed(2)} -> mezzanine ${pl.M.toFixed(2)} -> platform ${pl.P.toFixed(2)}`);
-  ok(reach(pl.out, { x: pl.out.x + (pl.out.x - pl.in.x) * 3, y: pl.out.y + (pl.out.y - pl.in.y) * 3 }, w) !== null && !w.isBlocked(pl.in.x, pl.in.y), 'on the ground: the stair foot (portal) is free and reached from the plaza');
-  const street = pl.out, a = reach(street, pl.tap); ok(a !== null, 'street -> tap spot at the gates' + (a ? ' (' + a.toFixed(1) + ')' : ''));
-  for (const side of [1, -1]) ok(reach(street, pl.spot(side)) === null, 'gate shut: ' + (side > 0 ? 'near' : 'far') + ' platform not reachable');
-  w.upBlock(pl.gate, 0);
-  for (const side of [1, -1]) { const L = reach(street, pl.spot(side)); ok(L !== null, 'gate open: street -> ' + (side > 0 ? 'near' : 'far') + ' platform' + (L ? ' (' + L.toFixed(1) + ' units, ' + (L / 3.76).toFixed(0) + ' s on foot)' : '')); ok(reach(pl.spot(side), street) !== null, 'and back down'); }
-  w.upBlock(pl.gate, 1);
-  ok(Math.abs(U.heightAt(pl.spot(1).x, pl.spot(1).y) - pl.P) < .01 && Math.abs(U.heightAt(pl.spot(-1).x, pl.spot(-1).y) - pl.P) < .01, 'platform spots stand at platform height');
+  for (const sd of pl.sides) { const nm = sd.side > 0 ? 'near' : 'far ';
+    console.log(`${st.id} ${nm}: end ${sd.e > 0 ? '+' : '-'}, platform to u ${sd.pe}, stair ${sd.vo - 3} wide, street ${sd.g.toFixed(2)} -> platform ${pl.P.toFixed(2)}${sd.forced ? '  FORCED (no free ground found)' : ''}`);
+    ok(!sd.forced, 'a free strip of ground for the stair'); ok(!w.isBlocked(sd.in.x, sd.in.y) && !w.isBlocked(sd.out.x, sd.out.y), 'on the ground: the stair foot is free');
+    const a = reach(sd.out, sd.tap); ok(a !== null, 'street -> tap spot at the turnstiles' + (a ? ' (' + a.toFixed(1) + ' units, ' + (a / 3.76).toFixed(0) + ' s)' : ''));
+    ok(reach(sd.out, sd.spot) === null, 'gate shut: platform not reachable'); w.upBlock(sd.gate, 0); const L = reach(sd.out, sd.spot); ok(L !== null, 'gate open: street -> platform' + (L ? ' (' + L.toFixed(1) + ' units)' : '')); ok(reach(sd.spot, sd.out) !== null, 'platform -> street');
+    ok(reach(sd.spot, pl.side(-sd.side).spot) === null, 'no way across upstairs'); w.upBlock(sd.gate, 1);
+    ok(Math.abs(U.heightAt(sd.spot.x, sd.spot.y) - pl.P) < .01, 'platform spot stands at platform height'); }
+  const X = reach(pl.sides[0].out, pl.sides[1].out, w); ok(X !== null, 'on the street: near stair foot -> far stair foot' + (X ? ' (' + X.toFixed(1) + ' units, ' + (X / 3.76).toFixed(0) + ' s)' : ''));
 }
 console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);

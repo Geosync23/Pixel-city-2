@@ -377,3 +377,6 @@ Doors answer to the door itself, not the mat in front. If a place sells somethin
 - Every job has its own characters with a good amount of dialogue.
 - Ten more jobs (to 45), each in a new enterable building: repurpose buildings that cannot be entered today, never change existing buildings, expand the city where a career needs a place we do not have. Some quiet jobs with interesting hiring requirements; some office jobs where you start in a cubicle and earn your own office by promotion.
 - Owner msg 290 (2026-12-10): office jobs are spread over SEVERAL distinct offices (ideally one each), not one shared floor.
+
+## Direction update (owner msgs 292 + 294, 2026-12-11): train stations are walked, and stay simple
+Street stations are real places: a staircase on each side, turnstiles where you tap your phone, the platform of your direction, the real train. No bridges or mezzanines across the tracks: to change direction you go back down and under. Grand Central stays as it is. On board you see the real city outside (the old parallax is kept behind a switch).

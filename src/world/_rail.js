@@ -2,6 +2,7 @@
 import { GT, W, H, RIV, level } from './_ctx.js';
 import { pad } from './_terrain.js';
 import * as R from '../engine/raster.js';
+import * as K from '../art/transit/_walkup.js';
 
 export const RAIL_PATH = [[43, 123], [276, 123], [276, 129], [376, 129], [376, 305], [43, 305]];
 export const LEGS = [ // deck rectangles: axis, centre coordinate, from, to
@@ -37,40 +38,52 @@ const boxPier = h => ({ key: 'pier' + h, size: [1.4, 1.6, h], draw() { R.box(.2,
    e (which end) and b (9, or less where a road or a building is in the way of the entry stair) are found per station. */
 const NOGO = new Set([GT.asphalt, GT.tarmac, GT.water, GT.deepwater, GT.void]);
 export function planStation(c, s) {
-  const w = c.world, X = s.axis === 'x', sd = s.sd || s.side, ew = s.ew || 3, z = deckZ(s.x, s.y), P = z + .6, M = P - 3;
-  const mk = (e, b) => { const T = (u, v) => X ? [s.x + e * u, s.y + sd * v] : [s.x + sd * v, s.y + e * u], rect = (u0, u1, v0, v1) => { const a = T(u0, v0), q = T(u1, v1); return { x0: Math.min(a[0], q[0]), y0: Math.min(a[1], q[1]), x1: Math.max(a[0], q[0]), y1: Math.max(a[1], q[1]) }; };
-    const bad = r => { for (let y = r.y0 + .5; y < r.y1; y++) for (let x = r.x0 + .5; x < r.x1; x++) if (NOGO.has(w.tileType(x, y)) || c.occAt(x, y) === 1) return true; return false; };
-    return { e, b, T, rect, bad }; };
-  let F = null; for (const b of [9, 8, 7, 6]) { for (const e of [1, -1]) { const f = mk(e, b); if (!f.bad(f.rect(b - 8, b + 4, 6, 6 + ew))) { F = f; break; } } if (F) break; }
-  if (!F) F = mk(1, 9);
-  const { e, b, T, rect } = F, foot = T(b - 6.7, 6 + ew / 2), g = w.heightAt(foot[0], foot[1]), ax = X ? 'x' : 'y', rampU = (r, za, zb) => { const a = T(b - 6, 0), q = T(b, 0); return Object.assign(r, { ramp: { axis: ax, a: X ? a[0] : a[1], b: X ? q[0] : q[1], za, zb } }); }, pt = (u, v) => { const q = T(u, v); return { x: q[0], y: q[1] }; };
-  return { e, sd, b, ew, P, M, g, axis: s.axis, T, rect,
-    decks: [Object.assign(rect(-13, b - 6, 3, 6), { z: P, kind: 'plat', side: 1 }), Object.assign(rect(-13, b - 6, -6, -3), { z: P, kind: 'plat', side: -1 }),
-      rampU(Object.assign(rect(b - 6, b, 3, 6), { kind: 'stair', side: 1 }), P, M), rampU(Object.assign(rect(b - 6, b, -6, -3), { kind: 'stair', side: -1 }), P, M),
-      Object.assign(rect(b, b + 4, -6, 6 + ew), { z: M, kind: 'band' }), rampU(Object.assign(rect(b - 6, b, 6, 6 + ew), { kind: 'entry' }), g, M)],
-    foot: { x: foot[0], y: foot[1] }, portal: rect(b - 6, b - 5.5, 6, 6 + ew), apron: rect(b - 7.5, b - 6, 6, 6 + ew), mass: rect(b - 5.5, b, 6, 6 + ew), in: pt(b - 5.75, 6 + ew / 2), out: pt(b - 6.6, 6 + ew / 2),
-    gate: rect(b, b + 4, 5.5, 6), wall: rect(b - 1.5, b, 5.5, 6), tap: pt(b + 2, 6.6), spot: side => pt(b - 9, side > 0 ? 4.4 : -4.4) };
+  /* owner msg 294: ONE plain staircase per side, in line with its platform and under the station's own footprint: street -> stair -> a small tiled landing with the
+     turnstiles -> the platform of that side. No way across upstairs: to change direction you go back down and under the tracks. Each side has its own frame:
+     u along the track (the stair end at +u; e = which world end that is), v = distance out from the track's centre line (3..6 = the platform strip). */
+  const w = c.world, X = s.axis === 'x', sd = s.sd || s.side, z = deckZ(s.x, s.y), P = z + .6, RUN = 12, ax = X ? 'x' : 'y', cl = t => Math.max(0, Math.min(1, t));
+  const mk = (k, e, pe) => { const T = (u, v) => X ? [s.x + e * u, s.y + sd * k * v] : [s.x + sd * k * v, s.y + e * u], rect = (u0, u1, v0, v1) => { const a = T(u0, v0), q = T(u1, v1); return { x0: Math.min(a[0], q[0]), y0: Math.min(a[1], q[1]), x1: Math.max(a[0], q[0]), y1: Math.max(a[1], q[1]) }; }; return { e, pe, T, rect }; };
+  const bad = r => { for (let y = r.y0 + .5; y < r.y1; y++) for (let x = r.x0 + .5; x < r.x1; x++) if (NOGO.has(w.tileType(x, y)) || c.occAt(x, y) === 1) return true; for (const q of w.pois) if (q.type !== 'station' && q.x > r.x0 - .6 && q.x < r.x1 + .6 && q.y > r.y0 - .6 && q.y < r.y1 + .6) return true; return false; };
+  /* vo = the outer edge of the stair: 3 wide where the ground allows (a plaza), 2 wide where the platform overhangs a road and only the sidewalk is free */
+  const sides = [1, -1].map(k => { let F = null; for (const vo of [6, 5]) { for (const pe of [2, 1, 0, -1, -2, -3, -4, -6]) { for (const e of [1, -1]) { const f = mk(k, e, pe); if (!bad(f.rect(pe + 7, pe + 15.5, 3, vo))) { F = f; F.vo = vo; break; } } if (F) break; } if (F) break; } const forced = !F; if (!F) { F = mk(k, 1, 2); F.vo = 5; }
+    const { e, pe, T, rect, vo } = F, vc = (3 + vo) / 2, foot = T(pe + 14.7, vc), g = w.heightAt(foot[0], foot[1]), a = T(pe + 2, 0), q = T(pe + 14, 0), pt = (u, v) => { const o = T(u, v); return { x: o[0], y: o[1] }; };
+    return { side: k, e, pe, vo, vc, g, P, T, rect, forced, bad, zAt: u => P - (P - g) * cl((u - pe - 2) / RUN),
+      decks: [Object.assign(rect(-13, pe, 3, 6), { z: P, kind: 'plat', side: k }), Object.assign(rect(pe, pe + 2, 3, vo), { z: P, kind: 'land', side: k }), Object.assign(rect(pe + 2, pe + 14, 3, vo), { kind: 'stair', side: k, ramp: { axis: ax, a: X ? a[0] : a[1], b: X ? q[0] : q[1], za: P, zb: g } })],
+      foot: { x: foot[0], y: foot[1] }, portal: rect(pe + 13.5, pe + 14, 3, vo), apron: rect(pe + 14, pe + 15.5, 3, vo), mass: rect(pe + 8, pe + 13.5, 3, vo), in: pt(pe + 13.75, vc), out: pt(pe + 14.6, vc),
+      gate: rect(pe, pe + .5, 3, vo), tap: pt(pe + 1.2, vc), spot: pt(Math.min(pe - 3.5, 0), 4.4) }; });
+  return { sd, P, axis: s.axis, sides, side: k => sides[k > 0 ? 0 : 1], foot: sides[0].foot };
 }
-const SLAB = '#b9b4a8', TILE = '#d9d2c0', STEP = '#c9c2b2', STEEL = '#56636b';
 function buildStation(c, s, pl, P_, u) {
-  const w = c.world, { e, b, ew, P, M, g, T, rect } = pl;
-  const span = (id, u0, u1, ac, o) => P_(id, e > 0 ? u0 : -u1, ac, o);   /* a prop that runs along the track from u0 to u1, at world `across` ac */
-  /* platforms, canopies, name signs, benches (the old dressing, cut back to make room for the stairs) */
-  for (const side of [-1, 1]) { const ac = side < 0 ? -6 : 3, len = b + 6, edge = side < 0 ? 'y1' : 'y0';
-    span('prop.rail.platform', -12, -12 + Math.min(16, len), ac, { p: { len: Math.min(16, len), edge }, z: u, solid: false }); if (len > 16) span('prop.rail.platform', 4, -12 + len, ac, { p: { len: len - 16, edge }, z: u, solid: false });
-    const cl = Math.min(16, len - 1); span('prop.rail.canopy', b - 7 - cl, b - 7, ac, { p: { len: cl }, z: u + 1.2, solid: false });
-    span('prop.rail.namesign', -6, -3, side < 0 ? -5.8 : 5.6, { p: { name: s.name.toUpperCase() }, z: u + 1.2, solid: false }); span('prop.rail.bench', -11, -9.4, side < 0 ? -5.6 : 5, { p: {}, z: u + 1.2, solid: false }); }
-  const mine = new Set(), put = (key, r, z0, h, draw, o = {}) => { const ob = w.placeCustom({ key: 'stn_' + key, size: [r.x1 - r.x0, r.y1 - r.y0, h], solid: false, draw, vb: o.vb }, r.x0, r.y0, { z: z0 }); mine.add(ob); return ob; };
-  /* the entry stair stands on the plaza: clear the street furniture from its footprint and apron (the rest of the station is overhead; the street stays as it is) */
-  for (const ob of w.objs.slice()) { const B = ob.B; if (!B || /^prop\.rail\.|^custom:(deck|pier|stn_)/.test(ob.id) || (ob.a && (ob.a.kind === 'vehicle' || ob.a.kind === 'building'))) continue; const cx = (B[0] + B[3]) / 2, cy = (B[1] + B[4]) / 2, r = rect(b - 7.5, b + 4, 6, 6 + ew); if (cx > r.x0 && cx < r.x1 && cy > r.y0 && cy < r.y1) w.remove(ob); }
-  /* structure, first pass: flights as one-unit steps, the band as a slab on posts, gate posts, a booth (art pass follows) */
-  const flight = (key, v0, v1, za, zb, solidBelow) => { for (let k = 0; k < 6; k++) { const r = rect(b - 6 + k, b - 5 + k, v0, v1), zt = za + (zb - za) * (k + .5) / 6, z0 = solidBelow ? Math.min(g, zt - .2) : zt - .35; put(key + k, r, z0, zt - z0, function () { R.box(0, 0, 0, r.x1 - r.x0, r.y1 - r.y0, zt - z0, STEP); }); } };
-  flight('entry', 6, 6 + ew, g, M, true); flight('near', 3, 6, P, M, false); flight('far', -6, -3, P, M, false);
-  { const r = rect(b, b + 4, -6, 6 + ew), dx = r.x1 - r.x0, dy = r.y1 - r.y0; put('band', r, M - .3, .3, function () { R.box(0, 0, 0, dx, dy, .3, SLAB); R.qz(.1, dx - .1, .1, dy - .1, .31, TILE); });
-    for (const [pu, pv] of [[b + .2, 6 + ew - .2], [b + 3.8, 6 + ew - .2], [b + .2, 3.2], [b + 3.8, 3.2], [b + .2, -3.2], [b + 3.8, -3.2]]) { const q = T(pu, pv), gz = w.heightAt(q[0], q[1]), t = w.tileType(q[0], q[1]); if (M - .3 - gz > .3 && !NOGO.has(t)) { put('post', { x0: q[0] - .15, y0: q[1] - .15, x1: q[0] + .15, y1: q[1] + .15 }, gz, M - .3 - gz, function () { R.box(0, 0, 0, .3, .3, M - .3 - gz, STEEL); }); w.block(q[0] - .2, q[1] - .2, q[0] + .2, q[1] + .2); } } }
-  for (const k of [.9, 1.9, 2.9]) { const q = T(b + k, 5.75); put('gate', { x0: q[0] - .15, y0: q[1] - .15, x1: q[0] + .15, y1: q[1] + .15 }, M, .95, function () { R.box(0, 0, 0, .3, .3, .95, STEEL); R.box(0, 0, .8, .3, .3, .15, '#e0453a', { ol: false }); }); }
-  { const r = rect(b + 2.6, b + 3.9, 6 + ew - 1.3, 6 + ew - .1), dx = r.x1 - r.x0, dy = r.y1 - r.y0; put('booth', r, M, 2.1, function () { R.box(0, 0, 0, dx, dy, 1, '#2f6f76'); R.box(0, 0, 1, dx, dy, .8, '#bfe0e6'); R.box(-.1, -.1, 1.8, dx + .2, dy + .2, .3, '#2f6f76'); }); }
-  w.block(pl.mass.x0, pl.mass.y0, pl.mass.x1, pl.mass.y1); w.free(pl.portal.x0, pl.portal.y0, pl.portal.x1, pl.portal.y1); w.free(pl.apron.x0, pl.apron.y0, pl.apron.x1, pl.apron.y1);   /* on the ground the flight is a solid mass; its first half step and the plaza in front of it are free */
+  const w = c.world, { sd, P } = pl, th = K.theme(s.id), RED = '#d2412f', NM = s.name.toUpperCase();
+  for (const S of pl.sides) { const { e, pe, T, rect, g, side: k, zAt, vo, vc } = S, ws = sd * k, tag = k > 0 ? 'n' : 'f';
+    const span = (id, u0, u1, ac, o) => P_(id, e > 0 ? u0 : -u1, ac, o);   /* a prop that runs along the track from u0 to u1, at world `across` ac */
+    /* platform, canopy, name sign, bench (the old dressing, as long as this side's platform) */
+    { const ac = ws < 0 ? -6 : 3, len = pe + 12, edge = ws < 0 ? 'y1' : 'y0', cl = Math.min(16, len - 1);
+      span('prop.rail.platform', -12, pe, ac, { p: { len, edge }, z: u, solid: false }); span('prop.rail.canopy', pe - 1 - cl, pe - 1, ac, { p: { len: cl }, z: u + 1.2, solid: false });
+      const n0 = pe >= -2 ? -6 : -11; span('prop.rail.namesign', n0, n0 + 3, ws < 0 ? -5.8 : 5.6, { p: { name: NM }, z: u + 1.2, solid: false }); if (pe >= -2) span('prop.rail.bench', -11, -9.4, ws < 0 ? -5.6 : 5, { p: {}, z: u + 1.2, solid: false }); }
+    const piece = (key, uv, z0, h, fn, pd = 0) => { const r = rect(uv[0], uv[1], uv[2], uv[3]), dx = r.x1 - r.x0, dy = r.y1 - r.y0; return w.placeCustom({ key: 'stn_' + s.id + '_' + tag + key, size: [dx, dy, h], solid: false, draw() { fn(K.frame(S, r, z0)); }, vb: [-pd, -pd, 0, dx + pd, dy + pd, h + pd] }, r.x0, r.y0, { z: z0 }); };
+    /* the lower half of the stair stands on the street: clear the street furniture from its footprint and apron */
+    for (const ob of w.objs.slice()) { const B = ob.B; if (!B || /^prop\.rail\.|^custom:(deck|pier|stn_)/.test(ob.id) || (ob.a && (ob.a.kind === 'vehicle' || ob.a.kind === 'building'))) continue; const cx = (B[0] + B[3]) / 2, cy = (B[1] + B[4]) / 2, r = rect(pe + 7.5, pe + 15.5, 3, vo); if (cx > r.x0 && cx < r.x1 && cy > r.y0 && cy < r.y1) w.remove(ob); }
+    /* the flight (art: src/art/transit/_walkup.js): one object per unit so people sort right on it; the top half is open underneath, the bottom half a tiled mass. Rails and signs are thin objects of their own */
+    for (let i = 0; i < 12; i++) { const u0 = pe + 2 + i, solid = i >= 6, zb = g - .5, z0 = solid ? zb : zAt(u0 + .75) - .2; piece('st' + i, [u0, u0 + 1, 3, vo], z0, zAt(u0 + .25) - z0, F => K.treads(F, th, u0, 3, vo, zAt, zb, solid, RED)); }
+    for (const [key, v] of [['r0', 3.15], ['r1', vo - .05]]) piece(key, [pe + 2, pe + 14, v - .03, v + .03], g - .5, P + 1.5 - g, F => K.rail(F, pe + 2, pe + 14, v, zAt, RED, pe + 8), .1);
+    piece('land', [pe, pe + 2, 3, vo], P - .3, .3, F => K.band(F, th, pe, pe + 2, 3, vo, P), .05);
+    for (const pv of [3.3, vo - .3]) { const q = T(pe + 1.75, pv), gz = w.heightAt(q[0], q[1]), o = c.occAt(q[0], q[1]); if (P - .3 - gz > .3 && !NOGO.has(w.tileType(q[0], q[1])) && o !== 1) piece('post' + pv, [pe + 1.53, pe + 1.97, pv - .22, pv + .22], gz, P - .3 - gz, F => K.post(F, pe + 1.75, pv, gz, P - .3 - gz)); }
+    for (const [key, v] of [['b0', 3.15], ['b1', vo - .03]]) piece(key, [pe, pe + 2, v - .03, v + .03], P, 1.05, F => K.balustrade(F, [pe, v], [pe + 2, v], P), .05);
+    /* the turnstiles across the landing: three cabinets, two lanes; the flaps are swapped by sim/stations.js when the gate opens */
+    const cv = vo > 5 ? [3.2, 4.5, 5.8] : [3.2, 4.8]; S.flaps = { shut: [], open: [] };
+    for (const [i, v] of cv.entries()) { piece('cab' + i, [pe, pe + .6, v - .15, v + .15], P, .96, F => K.cabinet(F, pe, pe + .6, v - .15, v + .15, P, RED));
+      if (i < cv.length - 1) { const a = [pe + .3, v + .15], q = [pe + .3, cv[i + 1] - .15]; S.flaps.shut.push(piece('flap' + i, [pe + .27, pe + .33, a[1], q[1]], P + .3, .55, F => K.flaps(F, a, q, P, false))); const o = piece('flapo' + i, [pe + .27, pe + .33, a[1], q[1]], P + .3, .55, F => K.flaps(F, a, q, P, true)); o.hidden = true; S.flaps.open.push(o); } }
+    /* the street side: a portal over the stair foot with the station's name (the direction board above it is hung by sim/stations.js, which knows the timetable) */
+    { const PL = Math.max(vo - 3.2, K.tw(NM)), pa = [pe + 14, vc - PL / 2], pb = [pe + 14, vc + PL / 2], p0 = [pe + 14, 3.1], p1 = [pe + 14, vo - .1];
+      for (const [i, p] of [p0, p1].entries()) piece('pp' + i, [p[0] - .1, p[0] + .1, p[1] - .1, p[1] + .1], g, 2.5, F => F.box(p[0] - .1, p[0] + .1, p[1] - .1, p[1] + .1, g, 2.5, K.STEEL));
+      piece('portal', [pe + 13.94, pe + 14.06, pa[1], pb[1]], g + 2.5, .85, F => K.portalBeam(F, NM, pa, pb, p0, p1, g, th, RED), .1); }
+    if (k > 0) {   /* the plaza side: a tall TRAIN pylon and a little ticket booth beside the stair */
+      { const pu = pe + 15.9, pv = 6.5, r = rect(pu - .8, pu + .8, pv - .3, pv + .3); if (!S.bad(r)) { const f = T(pu, pv), gz = w.heightAt(f[0], f[1]); piece('pylon', [pu - .8, pu + .8, pv - .25, pv + .25], gz, 5.3, F => K.pylon(F, NM, [pu - .8, pv], [pu + .8, pv], gz, RED), .6); } }
+      { const uv = [pe + 11.4, pe + 12.7, 6.3, 7.6], r = rect(uv[0], uv[1], uv[2], uv[3]); if (!S.bad(r)) { for (const ob of w.objs.slice()) { const B = ob.B; if (!B || /^prop\.rail\.|^custom:/.test(ob.id) || (ob.a && (ob.a.kind === 'vehicle' || ob.a.kind === 'building'))) continue; const cx = (B[0] + B[3]) / 2, cy = (B[1] + B[4]) / 2; if (cx > r.x0 - .3 && cx < r.x1 + .3 && cy > r.y0 - .3 && cy < r.y1 + .3) w.remove(ob); }
+          const f = T(pe + 12, 7), gz = w.heightAt(f[0], f[1]); piece('booth', uv, gz, 2.35, F => K.booth(F, th, uv[0], uv[1], uv[2], uv[3], gz), .2); w.block(r.x0, r.y0, r.x1, r.y1); S.booth = r; } } }
+    w.block(S.mass.x0, S.mass.y0, S.mass.x1, S.mass.y1); w.free(S.portal.x0, S.portal.y0, S.portal.x1, S.portal.y1); w.free(S.apron.x0, S.apron.y0, S.apron.x1, S.apron.y1);   /* on the ground the low half of the flight is a solid mass; its last half step and the street in front of it are free */
+  }
   return pl.foot;
 }
 /** LAST build step: take the old station pieces away, build the walk-up stations, lay their decks on the upper level, seal the edges, shut the gates */
@@ -80,9 +93,9 @@ export function decks(c) {
     for (const ob of st._old) w.remove(ob); delete st._old; delete st._src;
     const P = (id, along, across, o = {}) => { const a = c.has(id) ? id : null; if (!a) return null; return X ? c.put(a, s.x + along, s.y + across, { p: o.p, z: o.z, solid: o.solid }) : c.put(a, s.x + across, s.y + along, { p: o.p, z: o.z, flip: true, solid: o.solid }); };
     const pl = st.walk = planStation(c, s), ent = buildStation(c, s, pl, P, u); st.entrance = ent; const poi = w.pois.find(q => q.id === 'station:' + s.id); if (poi) { poi.x = ent.x; poi.y = ent.y; }
-    for (const d of pl.decks) w.addDeck(d); }
+    for (const S of pl.sides) for (const d of S.decks) w.addDeck(d); }
   w.sealDecks();
-  for (const st of w.rail.stations) { const pl = st.walk; if (!pl) continue; w.addApron(pl.apron); w.upBlock(pl.wall); w.upBlock(pl.gate); }
+  for (const st of w.rail.stations) { const pl = st.walk; if (!pl) continue; for (const S of pl.sides) { w.addApron(S.apron); w.upBlock(S.gate); } }
 }
 export function build(c) {
   const w = c.world, has = id => c.has(id), r = c.sub(11);

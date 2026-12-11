@@ -97,9 +97,9 @@ function nextTrains(stationId, t = G.state.t) {
   }
   return out.sort((a, b) => a.minutes - b.minutes);
 }
-function plan(from, to, t = G.state.t) {
+function plan(from, to, t = G.state.t, only = null) {   /* only: a direction index = the trip by THAT platform's trains (a walk-up station's side, sim/stations.js) */
   const N = net(); from = norm(from); to = norm(to); if (!N || !N.byId[from] || !N.byId[to] || from === to) return null; let best = null;
-  for (const D of N.dirs) {
+  for (const D of N.dirs) { if (only !== null && only !== undefined && D.di !== only) continue;
     const n = D.stops.length, a = D.stops.find(q => q.id === from), via = []; let mins = 0, i = a.i;
     while (D.stops[i].id !== to) { mins += D.stops[i].run + (i === a.i ? 0 : DWELL); i = (i + 1) % n; via.push(D.stops[i].id); }
     const nt = nextTrains(from, t).find(q => q.dir === D.di), o = { dir: D.di, train: nt.train, wait: nt.minutes, boarding: nt.boarding, departsIn: nt.departsIn, stops: via.length, minutes: mins, via, line: LINE[D.di].name, toward: nt.toward };
@@ -183,10 +183,10 @@ function openStation(stationId, opts = {}) {   /* opts.gate = { tap(sel, plan), 
   // nav hook: an active navigator trip boarding here pre-selects its destination station
   const navTo = (() => { try { const t = G.nav && G.nav.trip && G.nav.trip(); return t && t.mode === 'train' && t.stage === 0 && norm(t.from) === id && N.byId[norm(t.to)] ? norm(t.to) : null; } catch (e) { return null; } })(); let sel = navTo;
   const draw = () => {
-    m.body.textContent = ''; const pl = sel ? plan(id, sel) : null;
+    m.body.textContent = ''; const gd = gate && gate.dir !== undefined ? gate.dir : null, pl = sel ? plan(id, sel, G.state.t, gd) : null;
     m.body.append(diagram(id, sel, s => { sel = s; sfx('click'); draw(); }, pl ? pl.via : null));
     const rows = el('div.rail-rows'), nt = nextTrains(id);
-    for (const di of [0, 1]) { const a = nt.filter(q => q.dir === di).slice(0, 2); if (!a.length) continue; rows.append(el('div.rail-row', null, el('b', { text: di ? 'B' : 'A', style: { background: LINE[di].color } }), el('span', { text: (id === 'central' ? 'Platform ' + platformOf(di) + ' · ' : '') + 'toward ' + a[0].toward }), el('i', { text: (a[0].boarding ? 'boarding' : mins(a[0].minutes)) + (a[1] ? ', ' + mins(a[1].minutes) : '') }))); }
+    for (const di of [0, 1]) { if (gd !== null && di !== gd) continue; const a = nt.filter(q => q.dir === di).slice(0, 2); if (!a.length) continue; rows.append(el('div.rail-row', null, el('b', { text: di ? 'B' : 'A', style: { background: LINE[di].color } }), el('span', { text: (id === 'central' ? 'Platform ' + platformOf(di) + ' · ' : '') + 'toward ' + a[0].toward }), el('i', { text: (a[0].boarding ? 'boarding' : mins(a[0].minutes)) + (a[1] ? ', ' + mins(a[1].minutes) : '') }))); }
     const tk = tickets(), ok = free || tk > 0;
     m.body.append(rows, el('div.rail-note', { text: free ? 'Pass valid: your rides are free.' : tk ? 'You have ' + tk + (tk === 1 ? ' ticket' : ' tickets') + '. One ticket = one ride, any distance.' : 'You need a ticket to board: ' + fmt(price) + ' flat, any distance. Free with a transit pass.' }));
     m.body.append(el('div.rail-sel', { text: pl ? (sel === navTo ? 'Your trip - to ' : 'To ') + N.byId[sel].name + ': ' + pl.line + ', ' + pl.stops + (pl.stops === 1 ? ' stop' : ' stops') + ', about ' + Math.round(pl.minutes + (pl.boarding ? Math.max(0, pl.departsIn) : DWELL)) + ' min on board. ' + (id === 'central' ? 'Platform ' + platformOf(pl.dir) + '. ' : gate && gate.where ? gate.where(pl.dir) + ' ' : '') + (pl.boarding ? 'Boarding now.' : 'Train in ' + mins(pl.wait) + '.') : 'Tap a station on the map to choose where to go.' }));

@@ -12,7 +12,7 @@ genIndex(); const imp = f => import(pathToFileURL(path.join(ROOT, f)));
 await imp('src/art/index.js'); const { getCity } = await imp('src/world/_city.js'); const { LEGS, deckZ } = await imp('src/world/_rail.js');
 const w = getCity(), v = process.argv.includes('--v');
 const rects = LEGS.map(L => L.axis === 'x' ? [L.a, L.c - 3, L.b, L.c + 3] : [L.c - 3, L.a, L.c + 3, L.b]);
-const SKIP = /^prop\.rail\.|^ex\.rail|^custom:(deck|pier)/;
+const SKIP = /^prop\.rail\.|^ex\.rail|^custom:(deck|pier|stn_)/;   /* stn_: the walk-up station kit (stair rails, landings beside the platform, like the platform props) */
 const CLEAR = .25; // above the rail tops = into the train's body
 const bad = [], warn = [], info = [];
 for (const o of w.objs) {
