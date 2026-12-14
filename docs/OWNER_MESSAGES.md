@@ -1184,3 +1184,6 @@ Are thw trains scheduled and simulated or do tney appear/time cut?
 
 ## 296 (2026-12-14)
 Can you please package this up as an Android APK for installation locally? Make sure it's a shareable APK that I can send to someone, and do not put any key on GitHub.
+
+## 297 (2026-12-14)
+Great, but let's, can we change the icon for the APK? We can do better than that. Let's do a little city or something cute. Or a maple leaf, perhaps. I think a little city would be best, a little skyline. A little nighttime skyline, you know, just a few buildings with some lights.
