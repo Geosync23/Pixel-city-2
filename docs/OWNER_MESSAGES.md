@@ -1181,3 +1181,6 @@ Yeah, looking at what you're doing here so far is looking good. But just so you 
 
 ## 295 (2026-12-11, after Stage 144)
 Are thw trains scheduled and simulated or do tney appear/time cut?
+
+## 296 (2026-12-14)
+Can you please package this up as an Android APK for installation locally? Make sure it's a shareable APK that I can send to someone, and do not put any key on GitHub.

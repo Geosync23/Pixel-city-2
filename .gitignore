@@ -1,3 +1,10 @@
 node_modules/
 out/
 .DS_Store
+
+# Android packaging: signing keys and built apps never go to GitHub (owner msg 296)
+*.jks
+*.keystore
+*.p12
+*.apk
+*.idsig
