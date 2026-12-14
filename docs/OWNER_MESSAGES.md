@@ -1187,3 +1187,9 @@ Can you please package this up as an Android APK for installation locally? Make 
 
 ## 297 (2026-12-14)
 Great, but let's, can we change the icon for the APK? We can do better than that. Let's do a little city or something cute. Or a maple leaf, perhaps. I think a little city would be best, a little skyline. A little nighttime skyline, you know, just a few buildings with some lights.
+
+## 298 (2026-12-14)
+Hey, I was just trying it out, and sometimes a different song plays partway through the airport. It starts with the right song and then switches then goes back to it. Once you're grab baggage. I dont think this always happens
+
+## 299 (2026-12-14, mid-turn)
+Also, especially for the intro sequence, I want to rethink the arrows, make them a little bit bigger, a little bit more obvious. Each arrow should take you to each, what do they call it, walkway, and then to each door. But just to be clear, because the song I was speaking to in my last message, it stops playing once you got on the tram.

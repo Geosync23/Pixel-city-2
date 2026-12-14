@@ -171,7 +171,9 @@ let titleSeen = false;
    Day one lasts until 05:00 the next morning: the first night's sleep (any alarm from 05:00 on) or staying up through the night ends it at the same moment. */
 function dayOne() { const m = mus(); if (typeof m.d1 !== 'number') return false; if (G.state.t < (m.d1 + 1) * 1440 + 300) return true; delete m.d1; return false; }
 function oldTrack() {   /* e834cfe wantTrack(), title handled by the caller; 0-5 h is 'night' (the old code fell through to 'day' there by an oversight) */
-  const sc = G.scene, id = String(sc && sc.id || ''); if (/train|tram/.test(id) || rideKind === 'train' || rideKind === 'airtram') return 'train'; if (sc && sc.indoor) return 'interior';
+  const sc = G.scene, id = String(sc && sc.id || '');
+  if (/^airtram/.test(id) || rideKind === 'airtram') return 'interior';   /* owner msg 298: the airport's air tram is part of the airport: the indoor tune carries on through it (it used to switch to the train tune between the concourse and baggage claim, then start the indoor tune over) */
+  if (/train|tram/.test(id) || rideKind === 'train') return 'train'; if (sc && sc.indoor) return 'interior';
   const wk = weatherKind(); if (wk === 'rain' || wk === 'storm') return 'rainy'; const h = G.now().hf; return h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'day' : h >= 17 && h < 21 ? 'evening' : 'night';
 }
 let player = null, cur = null, forced = null, held = null, mwant = null, mood = null, rideKind = null, wound = false, startMs = 0;
@@ -185,7 +187,9 @@ function musicCtx() {
   if (mood && G.state.t < mood.until) return { g: 'mood:' + mood.name, key: mood.name }; mood = null;
   /* QA r15 C-odd 1: a cab / bus ride keeps the tune that is playing (its kind of place carries on); the ride's pool only chooses the NEXT tune */
   if (rideKind === 'taxi') return { g: player && cur ? cur.g : 'ride:cab', key: 'cab' }; if (rideKind === 'bus') return { g: player && cur ? cur.g : 'ride:bus', key: 'bus' };
-  if (/^(train|airtram)/.test(id) || rideKind === 'train' || rideKind === 'airtram') return { g: 'ride:train', key: 'train' };
+  /* owner msg 298: the airport's air tram is part of the airport: the airport tune carries on through the ride (it used to end for a train tune, then start over at the other end) */
+  if (/^airtram/.test(id) || rideKind === 'airtram') return { g: 'in:airport', key: 'out:' + time + ':airport:' + ti.season };
+  if (/^train/.test(id) || rideKind === 'train') return { g: 'ride:train', key: 'train' };
   if (safe(() => G.rel.active(), false)) return { g: 'mood:date', key: 'date' };
   if (safe(() => G.jobs.onShift(), false)) return { g: 'work', key: 'work' };
   if (sc && sc.indoor) {

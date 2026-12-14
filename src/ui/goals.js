@@ -76,13 +76,13 @@ function clearHl() { if (H && H.hl) { H.hl.classList.remove('tut-hl'); H.hl = nu
 const touchy = () => typeof window !== 'undefined' && ('ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0);
 export const tapWords = t => (t && touchy() ? String(t).replace(/\bClick(ing)?\b/g, (m, g) => g ? 'Tapping' : 'Tap').replace(/\bclick(ing)?\b/g, (m, g) => g ? 'tapping' : 'tap') : t);
 export function hint(text, target, opts = {}) {
-  if (H) { clearHl(); H.box.remove(); H.arrow.remove(); H = null; }
+  if (H) { clearHl(); H.box.remove(); H.arrow.remove(); H.ring.remove(); H = null; }
   if (!text) return;
   text = tapWords(text);
   injectCss();
   const box = el('div.tut' + (opts.under ? '.under' : ''), { onclick: () => opts.onTap && opts.onTap() }, el('span', { text }), opts.skip ? el('button.tut-skip', { text: opts.skipLabel || 'Skip intro', onclick: e => { e.stopPropagation(); opts.skip(); } }) : null);
-  const arrow = el('div.tut-arrow', { style: { display: 'none' } });
-  root().append(arrow, box); H = { box, arrow, target, hl: null, world: null, k: 0, low: false, under: !!opts.under }; tickHint();
+  const arrow = el('div.tut-arrow', { style: { display: 'none' } }, el('i')), ring = el('div.tut-ring', { style: { display: 'none' } });
+  root().append(ring, arrow, box); H = { box, arrow, ring, target, hl: null, world: null, k: 0, low: false, under: !!opts.under }; tickHint();
 }
 function tickHint() {
   if (!H) return; let t = H.target; try { if (typeof t === 'function') t = t(); if (typeof t === 'string') t = document.querySelector(t); } catch (e) { t = null; }
@@ -100,10 +100,13 @@ function frame() {
   if (++H.k % 10 === 1) { let low = false; try { if (G.phone && G.phone.isOpen) { const hl = H.hl && H.hl.getBoundingClientRect(); low = !hl || !hl.height || hl.top < innerHeight * .55;
       /* owner msg 110: down there it covered the reply buttons in Messages; if any phone button sits in the band the bubble would take, it stays at the top */
       if (low) { const bh = (H.box.offsetHeight || 60) + 10, y1 = innerHeight - 62, y0 = y1 - bh; for (const b of document.querySelectorAll('button, [role=button], input, textarea')) { if (H.box.contains(b) || !b.offsetParent) continue; const r = b.getBoundingClientRect(); if (r.height && r.bottom > y0 && r.top < y1 && r.width > 30) { low = false; break; } } } } } catch (e) { low = false; } if (low !== H.low) { H.low = low; H.box.classList.toggle('low', low); } }
-  if (!w || G.modal) { H.arrow.style.display = 'none'; return; }
+  if (!w || G.modal) { H.arrow.style.display = 'none'; H.ring.style.display = 'none'; return; }
   /* QA8: 2.7 (a head / door height) left the arrow floating over the player for a floor spot or a bag on the belt; plain points and props get a low arrow */
-  const s = G.toScreen(w.x, w.y, (w.z === undefined ? (G.world ? G.world.heightAt(w.x, w.y) : 0) : w.z) + (w.h || (w.sprite || w.bb || !('label' in w || 'ent' in w || 'name' in w) ? 1.3 : 2.7)));
-  H.arrow.style.display = ''; H.arrow.style.transform = `translate(${Math.round(Math.max(14, Math.min(innerWidth - 14, s.x)))}px,${Math.round(Math.max(30, Math.min(innerHeight - 20, s.y)))}px)`;
+  const z0 = w.z === undefined ? (G.world ? G.world.heightAt(w.x, w.y) : 0) : w.z, s = G.toScreen(w.x, w.y, z0 + (w.h || (w.sprite || w.bb || !('label' in w || 'ent' in w || 'name' in w) ? 1.3 : 2.7))), g = G.toScreen(w.x, w.y, z0);
+  /* owner msg 299: on screen the arrow points down at the spot (with a ring on the ground); off screen it waits at the edge and turns toward it */
+  const mx = 30, top = 110, bot = innerHeight - 90, px = Math.max(mx, Math.min(innerWidth - mx, s.x)), py = Math.max(top, Math.min(bot, s.y)), off = px !== s.x || py !== s.y, rot = off ? Math.round(Math.atan2(s.y - py, s.x - px) * 180 / Math.PI - 90) : 0;
+  H.arrow.style.display = ''; H.arrow.style.transform = `translate(${Math.round(px)}px,${Math.round(py)}px) rotate(${rot}deg)`;
+  H.ring.style.display = off ? 'none' : ''; if (!off) H.ring.style.transform = `translate(${Math.round(g.x)}px,${Math.round(g.y)}px)`;
 }
 export function caption(who, text, ms = 3600) {
   if (cap) { cap.remove(); cap = null; } if (!text) return; injectCss();

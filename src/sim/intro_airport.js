@@ -78,8 +78,10 @@ export function init() {
         if (!s.mv) h = ['move', touch() ? 'Hold and steer to walk, or tap the ground. Stretch those legs!' : 'Click the ground to walk. Stretch those legs!'];
         else if (s.msg && !s.replied && X < 52) h = phoneOpen() ? ['reply', 'Open Messages and tap a reply to send it to Nora.', msgBtn] : ['phone', 'Bzzt! Nora just texted you. Tap your phone to read it.', '.hud-phone'];
         else if (X < 38 && !s.shop && (s.shopT || 0) < 14) { s.shopT = (s.shopT || 0) + dt; h = ['shop', 'No rush: tap a counter (coffee, noodles, books) to buy something. You have $' + Math.round(safe(() => G.state.player.money, 0)) + '.', sc.spots.coffee]; }
-        else if (!s.belt && X < 19) h = ['belt', 'Follow the signs to the Tram. Step onto the moving walkway - it carries you along, and walking on it is even faster.', sc.spots.belt];
-        else h = ['tram', 'Keep following the signs: the tram to Baggage Claim is at the far end of the concourse.', sc.spots.tram];
+        else {   /* owner msg 299: the arrow takes you to EACH moving walkway in turn (the start of the next one ahead of you), then to the tram's door */
+          const bs = (sc.belts || []).filter(b => b.dir > 0).sort((a, b) => a.x0 - b.x0), i = bs.findIndex(b => G.player.x < b.x0 + .8);
+          if (i >= 0) h = ['belt' + i, i === 0 && !s.belt ? 'Follow the signs to the Tram. Step onto the moving walkway - it carries you along, and walking on it is even faster.' : i === bs.length - 1 ? 'One more walkway, then the tram.' : 'Next walkway ahead: step on.', { x: bs[i].x0 + .6, y: (bs[i].y0 + bs[i].y1) / 2 }];
+          else h = ['tram', 'The tram to Baggage Claim: walk in through its doors at the far end.', sc.spots.tram]; }
         if (h[0] !== cur) { cur = h[0]; c.hint(h[1], h[2]); }
       },
       done: () => !!G.scene && (G.scene.id === 'airtram' || room() === 'airport:terminal'),
